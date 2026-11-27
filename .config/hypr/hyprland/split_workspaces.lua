@@ -1,25 +1,114 @@
 -- split_workspaces.lua
-hl.config({
-	plugin = {
-		split_monitor_workspaces = {
-			count = 10,
-			keep_focused = 0,
-			enable_notifications = 0,
-			enable_persistent_workspaces = 1, -- needed so waybar sees workspaces on boot
-			enable_wrapping = 1,
-			link_monitors = 0,
-		},
-	},
-})
+-- Native per-monitor workspaces using only the hl.* API
+-- Monitor 0 (eDP-1)   → workspaces  1-10
+-- Monitor 1 (HDMI-A-1) → workspaces 11-20
+-- Same SUPER+1..0 keybinds work independently on each monitor
+-- Credit: https://forum.hypr.land/t/per-monitor-workspaces-in-lua/1579
 
-local smw = hl.plugin.split_monitor_workspaces
+local workspaces_per_monitor = 10
+local wrap_around = true
 
-for i = 1, 10 do
-	local key = tostring(i % 10) -- 10 → "0"
-	hl.bind("SUPER + " .. key, function()
-		return smw.workspace(i)
-	end)
-	hl.bind("SUPER + SHIFT + " .. key, function()
-		return smw.move_to_workspace_silent(i)
-	end)
+-- Assign 10 workspace rules to a monitor, binding each workspace to that monitor
+local function create_workspaces(monitor)
+    for i = 1, workspaces_per_monitor do
+        hl.workspace_rule({
+            workspace  = tostring(monitor.id * workspaces_per_monitor + i),
+            monitor    = monitor.name,
+            persistent = true,
+            default    = (i == 1),
+        })
+    end
 end
+
+-- Create workspaces for all currently connected monitors at startup
+for _, monitor in ipairs(hl.get_monitors()) do
+    create_workspaces(monitor)
+end
+
+-- Automatically create workspaces when a new monitor is connected
+hl.on("monitor.added", create_workspaces)
+
+-- ── helpers ──────────────────────────────────────────────────────────────────
+
+local function get_active_monitor_id()
+    local monitor = hl.get_active_monitor()
+    return monitor and monitor.id or 0
+end
+
+local function get_relative_workspace_index(forwards)
+    local current_workspace = hl.get_active_workspace()
+    if not current_workspace then return nil end
+    local index = current_workspace.id % workspaces_per_monitor
+    if index == 0 then index = workspaces_per_monitor end
+    if forwards then
+        index = index + 1
+        if index > workspaces_per_monitor then
+            if wrap_around then index = 1 else return nil end
+        end
+    else
+        index = index - 1
+        if index < 1 then
+            if wrap_around then index = workspaces_per_monitor else return nil end
+        end
+    end
+    return index
+end
+
+-- ── dispatch helpers ─────────────────────────────────────────────────────────
+
+local function activate_workspace(number)
+    return function()
+        local id = get_active_monitor_id() * workspaces_per_monitor + number
+        hl.dispatch(hl.dsp.focus({ workspace = tostring(id) }))
+    end
+end
+
+local function move_to_workspace(number)
+    return function()
+        local id = get_active_monitor_id() * workspaces_per_monitor + number
+        hl.dispatch(hl.dsp.window.move({ workspace = tostring(id), follow = true }))
+    end
+end
+
+local function move_to_workspace_silent(number)
+    return function()
+        local id = get_active_monitor_id() * workspaces_per_monitor + number
+        hl.dispatch(hl.dsp.window.move({ workspace = tostring(id), follow = false }))
+    end
+end
+
+local function activate_workspace_relative(forwards)
+    return function()
+        local index = get_relative_workspace_index(forwards)
+        if not index then return end
+        local id = get_active_monitor_id() * workspaces_per_monitor + index
+        hl.dispatch(hl.dsp.focus({ workspace = tostring(id) }))
+    end
+end
+
+local function move_to_workspace_relative(forwards)
+    return function()
+        local index = get_relative_workspace_index(forwards)
+        if not index then return end
+        local id = get_active_monitor_id() * workspaces_per_monitor + index
+        hl.dispatch(hl.dsp.window.move({ workspace = tostring(id), follow = true }))
+    end
+end
+
+-- ── keybinds ─────────────────────────────────────────────────────────────────
+
+for i = 1, workspaces_per_monitor do
+    local key = tostring(i % 10)  -- workspace 10 → key "0"
+    hl.bind("SUPER + " .. key,         activate_workspace(i))
+    hl.bind("SUPER + SHIFT + " .. key, move_to_workspace_silent(i))
+end
+
+-- Scroll through workspaces on the focused monitor
+hl.bind("SUPER + mouse_down", activate_workspace_relative(false))
+hl.bind("SUPER + mouse_up",   activate_workspace_relative(true))
+
+-- Arrow key relative switching
+hl.bind("SUPER + CTRL + right", activate_workspace_relative(true))
+hl.bind("SUPER + CTRL + left",  activate_workspace_relative(false))
+hl.bind("SUPER + ALT + right",  move_to_workspace_relative(true))
+hl.bind("SUPER + ALT + left",   move_to_workspace_relative(false))
