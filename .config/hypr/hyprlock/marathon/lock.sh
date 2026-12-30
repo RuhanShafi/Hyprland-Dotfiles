@@ -7,21 +7,14 @@
 here=$(dirname -- "$(readlink -f -- "$0")")
 run=$HOME/.cache/hyprlock-marathon
 
-mkdir -p "$run/txt" && chmod 700 "$run"
+mkdir -p "$run" && chmod 700 "$run"
 
 # One lock screen at a time.
 exec 9>"$run/lock"
 flock -n 9 || exit 0
 
-# Use the wallpaper slideshow.sh picked last. It stays the same for the whole lock.
-if [[ -s $run/wallpaper.conf ]]; then
-    cp "$run/wallpaper.conf" "$run/background.conf"
-elif [[ ! -s $run/background.conf ]]; then
-    printf 'background {\n    monitor =\n    color = rgb(0B0C0E)\n}\n' >"$run/background.conf"
-fi
-
 # Draws the live parts. It gets a short head start, but never holds up locking.
-rm -f "$run/ready"
+rm -f "$run/ready" "$run/wallpaper.path"
 "$here/render.py" 9>&- &
 renderer=$!
 trap 'kill "$renderer" 2>/dev/null' EXIT
@@ -29,6 +22,19 @@ for _ in {1..20}; do
     [[ -e $run/ready ]] && break
     sleep 0.025
 done
+
+# Start on the wallpaper slideshow.sh picked last, then follow it while locked. render.py
+# puts a copy that fits the screen in wallpaper.path. If a big one is not ready yet, start on
+# the last copy made: fading from the original would stretch it.
+if [[ -s $run/wallpaper.conf ]]; then
+    start=$(cat "$run/wallpaper.path" 2>/dev/null || ls -t "$run"/wallpapers/*.jpg 2>/dev/null | head -n 1)
+    awk -v path="$start" -v live="$run/wallpaper.path" '
+        /^ *path *=/ && path {print "    path = " path; next}
+        /^}/ {print "    reload_time = 1\n    reload_cmd = cat " live " 2>/dev/null"}
+        {print}' "$run/wallpaper.conf" >"$run/background.conf"
+elif [[ ! -s $run/background.conf ]]; then
+    printf 'background {\n    monitor =\n    color = rgb(0B0C0E)\n}\n' >"$run/background.conf"
+fi
 
 started=$SECONDS
 FONTCONFIG_FILE=$here/fonts/fonts.conf hyprlock "$@" 9>&-

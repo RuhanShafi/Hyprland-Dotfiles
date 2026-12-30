@@ -3,14 +3,15 @@
 | File | What it does |
 | --- | --- |
 | `lock.sh` | Locks the screen. Super+L and hypridle both run this. |
-| `../../hyprlock.conf` | The layout: positions, colours, fonts. |
+| `../../hyprlock.conf` | The layout: positions, colours, static text. |
 | `fallback.conf` | Plain lock screen, used only if the main one cannot start. |
-| `render.py` | Draws the live parts while locked. City, colours and outline width are at the top. |
+| `render.py` | Draws the live parts and their text while locked. City, colours and clock size are at the top. |
 | `micro/` | Static graphics, one PNG each. |
 | `build_micro.py` | Draws the placeholder graphics. Skips files that already exist. |
 
 Built for 1920x1080 at scale 1. `slideshow.sh` picks the wallpaper and writes it to
-`~/.cache/hyprlock-marathon/wallpaper.conf`; `lock.sh` copies it when the screen locks.
+`~/.cache/hyprlock-marathon/wallpaper.conf`; the lock screen follows it, so the wallpaper keeps
+changing while locked.
 
 ## Swapping a graphic
 
