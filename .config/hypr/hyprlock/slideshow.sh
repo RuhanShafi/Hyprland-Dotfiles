@@ -12,8 +12,9 @@ function main() {
 
   echo "Selected wallpaper: $wallpaper"
 
-  # Update hyprlock configuration with new background
-  cat >~/.config/hypr/hyprlock.conf <<EOF
+  # Update the wallpaper used by the lock screen (the layout is in hyprlock.conf)
+  mkdir -p ~/.cache/hyprlock-marathon
+  cat >~/.cache/hyprlock-marathon/wallpaper.conf.new <<EOF
 background {
     monitor =
     path = $wallpaper
@@ -25,47 +26,8 @@ background {
     vibrancy = 0.2100
     vibrancy_darkness = 0.0
 }
-
-input-field {
-    monitor =
-    size = 250, 50
-    outline_thickness = 3
-    dots_size = 0.2
-    dots_spacing = 1.00
-    dots_center = true
-    outer_color = rgb(49, 50, 68)
-    inner_color = rgb(49, 50, 68)
-    font_color = rgb(205, 214, 244)
-    fade_on_empty = true
-    placeholder_text = <i>Password...</i>
-    hide_input = false 
-    position = 0, 60
-    halign = center
-    valign = bottom
-}
-
-label {
-    monitor =
-    text = cmd[update:1000] echo "<b><big> \$(date +"%H") </big></b>"
-    color = white
-    font_size = 128
-    font_family = IBM Plex Sans Medium 10
-    position = 0, 20
-    halign = center
-    valign = center
-}
-
-label {
-    monitor =
-    text = cmd[update:1000] echo "<b><big> \$(date +"%M") </big></b>"
-    color = white
-    font_size = 128
-    font_family = IBM Plex Sans Medium 10
-    position = 0, -140
-    halign = center
-    valign = center
-}
 EOF
+  mv ~/.cache/hyprlock-marathon/wallpaper.conf.new ~/.cache/hyprlock-marathon/wallpaper.conf
 
   echo "Hyprlock background updated. Sleeping for 1 minutes..."
   sleep 1m
