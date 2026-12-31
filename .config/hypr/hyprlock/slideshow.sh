@@ -13,8 +13,8 @@ function main() {
   echo "Selected wallpaper: $wallpaper"
 
   # Update the wallpaper used by the lock screen (the layout is in hyprlock.conf)
-  mkdir -p ~/.cache/hyprlock-marathon
-  cat >~/.cache/hyprlock-marathon/wallpaper.conf.new <<EOF
+  mkdir -p ~/.cache/hyprlock-cyberacme
+  cat >~/.cache/hyprlock-cyberacme/wallpaper.conf.new <<EOF
 background {
     monitor =
     path = $wallpaper
@@ -27,7 +27,7 @@ background {
     vibrancy_darkness = 0.0
 }
 EOF
-  mv ~/.cache/hyprlock-marathon/wallpaper.conf.new ~/.cache/hyprlock-marathon/wallpaper.conf
+  mv ~/.cache/hyprlock-cyberacme/wallpaper.conf.new ~/.cache/hyprlock-cyberacme/wallpaper.conf
 
   echo "Hyprlock background updated. Sleeping for 1 minutes..."
   sleep 1m

@@ -11,7 +11,7 @@ hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(programs.menu))
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))
-hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("~/.config/hypr/hyprlock/marathon/lock.sh"))
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("~/.config/hypr/hyprlock/cyberacme/lock.sh"))
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("nwg-displays"))
 
 -- Focus Movement
