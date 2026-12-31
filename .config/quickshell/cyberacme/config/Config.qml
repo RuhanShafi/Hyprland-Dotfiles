@@ -24,7 +24,8 @@ Singleton {
             text: ["PP Fraktion Sans", "Adwaita Sans", "sans-serif"]
         },
         colours: { followWallpaper: true },
-        motion: { enabled: true },
+        // windows: blocks when a window opens or closes.
+        motion: { enabled: true, windows: true },
         osd: { levelMs: 1500, eventMs: 3000 },
         // coverEffect: album covers as moving data, like every other picture.
         media: { coverEffect: true },
@@ -37,6 +38,8 @@ Singleton {
         clipboard: { keep: 100 },
         // How many wallpapers the launcher picks each time, one for each option, and the biggest file it takes.
         launcher: { pictures: 48, maxMb: 20 },
+        // effects: the falling desktop and moving pictures. slideshow: a new picture every so many minutes.
+        lock: { effects: true, slideshow: true, minutes: 1, pictures: "~/Pictures/Wallpapers", maxMb: 20 },
         volume: { step: 5 },
         brightness: { step: 5, min: 1 },
         night: { temperature: 5000 },
@@ -52,7 +55,9 @@ Singleton {
     readonly property var bar: section("bar")
     readonly property var fonts: section("fonts")
     readonly property var colours: section("colours")
-    readonly property var motion: section("motion")
+    readonly property var motion: calm ? Object.assign(section("motion"), { enabled: false }) : section("motion")
+    // The lock screen has its own switch for effects, and sets this when it is off.
+    property bool calm: false
     readonly property var osd: section("osd")
     readonly property var media: section("media")
     readonly property var nowPlaying: section("nowPlaying")
@@ -60,6 +65,7 @@ Singleton {
     readonly property var session: section("session")
     readonly property var clipboard: section("clipboard")
     readonly property var launcher: section("launcher")
+    readonly property var lock: section("lock")
     readonly property var volume: section("volume")
     readonly property var brightness: section("brightness")
     readonly property var night: section("night")

@@ -26,7 +26,7 @@ ShellRoot {
     readonly property var start: [Config.version, Theme.accent, Graphics.names.length, Registry.items,
         Workspaces.all.length, Switching.target, Audio.ready, Power.present, BluetoothInfo.present, Notifications.count, Caps.on, Awake.on,
         SystemStats.cpu, Network.online, Weather.fresh, Media.present, Spectrum.bars,
-        Brightness.present, KeyboardLight.present, Microphone.ready, NightLight.on, PowerMode.current, Session.open, Overview.open, Shortcuts.open, Clipboard.open, Launcher.open]
+        Brightness.present, KeyboardLight.present, Microphone.ready, NightLight.on, PowerMode.current, Session.open, Overview.open, Shortcuts.open, Clipboard.open, Launcher.open, Blocks.last, Compositor.line, Terminal.text]
 
     Variants {
         model: root.bars ? Quickshell.screens : []
@@ -74,6 +74,10 @@ ShellRoot {
     Variants {
         model: Quickshell.screens
         Moves.Transition { required property var modelData; screen: modelData; output: modelData.name }
+    }
+    Variants {
+        model: Quickshell.screens
+        Moves.Windows { required property var modelData; screen: modelData; output: modelData.name }
     }
 
     LazyLoader { id: gallery; Gallery { onVisibleChanged: if (!visible) gallery.active = false } }

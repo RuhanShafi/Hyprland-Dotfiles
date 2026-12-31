@@ -74,3 +74,10 @@ hl.layer_rule({
     match = { namespace = "^cyberacme:.*" },
     no_anim = true,
 })
+
+-- Only floating windows have a shadow: tiled ones have nothing to stand above.
+hl.window_rule({
+    name = "tiled-no-shadow",
+    match = { float = false },
+    no_shadow = true,
+})

@@ -1,5 +1,21 @@
-fastfetch
-gitfetch
+# What a new terminal opens with, arranged to fit the window without scrolling
+START=~/.config/fastfetch/start.py
+[[ -x $START ]] && $START || { fastfetch; gitfetch }
+# If the window changes size before you have used it, it is drawn again to fit. Never after that.
+if [[ -o interactive && -x $START ]]; then
+  TRAPWINCH() {
+    [[ -o zle && -z $BUFFER ]] && zle 2>/dev/null || return 0
+    zle -I
+    print -n '\e[H\e[2J\e[3J'
+    $START
+    print -n '\n\n' # zsh starts a two-line prompt again that much higher
+    zle reset-prompt
+  }
+  autoload -Uz add-zsh-hook
+  _start_used() { unfunction TRAPWINCH 2>/dev/null; add-zsh-hook -d preexec _start_used }
+  add-zsh-hook preexec _start_used
+fi
+
 # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
 # Initialization code that may require console input (password prompts, [y/n]
 # confirmations, etc.) must go above this block; everything else may go below.

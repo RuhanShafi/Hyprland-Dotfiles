@@ -14,6 +14,7 @@ layout(std140, binding = 0) uniform buf {
     float raw;       // 1 = only data, 0 = the picture
     float live;      // share of the blocks that are loose
     float seed;
+    float jolt;      // tears it sideways, 0 to 1
     vec4 dark;
     vec4 light;
     vec4 hot;
@@ -51,6 +52,9 @@ void main() {
     float sweep = fract(tick / 110. + seed) * 1.4 - .2, band = (1. - smoothstep(.0, .09, abs(p.y / size.y - sweep))) * step(.001, live);
     drag.x += floor(band * band * (random(vec2(block.y, phase)) - .3) * 14.) * cell;
 
+    float tear = floor(tick / 2.), torn = step(.45, random(vec2(block.y, tear + 5.))) * step(.001, jolt);
+    drag.x += floor(jolt * torn * (random(vec2(block.y * 3.1, tear)) - .5) * 34.) * cell;
+
     vec2 middle = (square + .5) * cell;
     vec4 whole = at(p + drag), one = at(middle + drag);
     float grey = smoothstep(.04, .92, dot(one.rgb, vec3(.299, .587, .114)));
@@ -58,6 +62,7 @@ void main() {
     if (threshold(square + vec2(3., 5.)) < smoothstep(.62, 1.05, grey) * .55) data = hot.rgb;
 
     float bare = max(max(1. - own, band * .85), loose * step(.45, random(block + phase * 2.9)) * smoothstep(0., .25, into) * (1. - smoothstep(.8, 1., into)));
+    bare = max(bare, step(random(vec2(block.y * 1.3, tear + 9.)), jolt * .4) * step(.001, jolt));
     vec4 c = random(square + 71.) < raw || random(square + phase) < bare ? vec4(data, 1.) * one.a : whole;
     fragColor = c * step(.001, own) * qt_Opacity;
 }

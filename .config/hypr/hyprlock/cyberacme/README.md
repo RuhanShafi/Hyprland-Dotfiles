@@ -1,4 +1,7 @@
-# CyberAcme lock screen
+# CyberAcme lock screen (hyprlock)
+
+The main lock screen is drawn by the shell: `.config/quickshell/cyberacme/lock.qml`. This one takes
+over if that cannot start or stops unexpectedly. To use it directly: `lock.sh --hyprlock`.
 
 | File | What it does |
 | --- | --- |

@@ -14,6 +14,9 @@ Item {
     property bool raw: false           // only ever data
     property real cell: Math.max(2, Math.min(6, Math.round(Math.min(width, height) / 80)))
     property real live: 0.16           // share of the blocks that are loose
+    property real jolt: 0              // tears it sideways, 0 to 1
+    property int fade: 0               // without the effect, how long a new one takes to appear
+    signal failed()
     property color light: Theme.mix(Theme.accent, Theme.ink, 0.45)
     property color hot: Theme.bone
     property int enter: 700
@@ -39,19 +42,21 @@ Item {
         }
         function go(to) {
             grow.stop();
-            if (!root.effect || !Config.motion.enabled) { reveal = to; if (to === 1) root.behind.load(""); return; }
-            grow.to = to; grow.duration = Math.max(1, (to === 1 ? root.enter : root.leave) * Math.abs(to - reveal)); grow.start();
+            if (!root.effect || !Config.motion.enabled) { if (root.fade === 0) { reveal = to; if (to === 1) root.behind.load(""); return; } grow.duration = root.fade; }
+            else grow.duration = Math.max(1, (to === 1 ? root.enter : root.leave) * Math.abs(to - reveal));
+            grow.to = to; grow.start();
         }
         NumberAnimation { id: grow; target: copy; property: "reveal"; onFinished: if (copy.reveal === 1 && root.front === copy) root.behind.load("") }
         Image {
             id: image
             anchors.fill: parent
             visible: !root.effect && copy.good && copy.reveal > 0
+            opacity: copy.reveal
             asynchronous: true; cache: root.keep; mipmap: true
             fillMode: Image.PreserveAspectCrop; sourceSize: root.detail
             onStatusChanged: if (copy.wanted !== "" && copy.wanted === root.source) {
                 if (status === Image.Ready) { copy.good = true; if (root.front !== copy) root.useSecond = !root.useSecond; if (root.shown) copy.go(1); }
-                else if (status === Image.Error) { root.front.load(""); root.behind.load(""); }
+                else if (status === Image.Error) { root.front.load(""); root.behind.load(""); root.failed(); }
             }
         }
         ShaderEffect {
@@ -66,6 +71,7 @@ Item {
             readonly property real raw: root.raw ? 1 : 0
             readonly property real live: Config.motion.enabled ? root.live : 0
             readonly property real seed: copy.seed
+            readonly property real jolt: Config.motion.enabled ? root.jolt : 0
             readonly property color dark: Theme.ink
             readonly property color light: root.light
             readonly property color hot: root.hot
