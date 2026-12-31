@@ -28,6 +28,9 @@ Singleton {
         const kind = categories.find(c => has.includes(c[0]));
         return kind ? "app-" + kind[1] : "";
     }
+    function title(app) { DesktopEntries.applications.values.length; return (DesktopEntries.heuristicLookup(app)?.name || app || "Window").replace(/ \(Launcher\)$/, ""); }
+    // The short name people use.
+    function brief(name) { return ({ "Visual Studio Code": "VS Code", "kitty": "Terminal" })[name] ?? name; }
     // The app's own icon, for apps without a symbol.
     function icon(app) {
         DesktopEntries.applications.values.length;

@@ -261,10 +261,10 @@ PanelWindow {
             }
             Rectangle {
                 visible: root.kind === "screenshot"; x: 345; y: 10; width: 146; height: 82; color: Theme.bone
-                Image {
+                Picture {
                     anchors { fill: parent; margins: 2 }
                     source: root.kind === "screenshot" ? "file://" + root.about.file : ""
-                    sourceSize: Qt.size(284, 156); fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: false
+                    detail: Qt.size(284, 156)
                 }
             }
         }

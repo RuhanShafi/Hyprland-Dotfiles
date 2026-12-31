@@ -141,16 +141,16 @@ end
 
 for i = 1, workspaces_per_monitor do
 	local key = tostring(i % 10) -- workspace 10 → key "0"
-	hl.bind("SUPER + " .. key, activate_workspace(i))
-	hl.bind("SUPER + SHIFT + " .. key, move_to_workspace_silent(i))
+	hl.bind("SUPER + " .. key, activate_workspace(i), { description = "Go to " .. i .. ": Go to workspace " .. i })
+	hl.bind("SUPER + SHIFT + " .. key, move_to_workspace_silent(i), { description = "Send to " .. i .. ": Send the window to workspace " .. i })
 end
 
 -- Scroll through workspaces on the focused monitor
-hl.bind("SUPER + mouse_down", activate_workspace_relative(false))
-hl.bind("SUPER + mouse_up", activate_workspace_relative(true))
+hl.bind("SUPER + mouse_down", activate_workspace_relative(false), { description = "Previous: Go to the previous workspace" })
+hl.bind("SUPER + mouse_up", activate_workspace_relative(true), { description = "Next: Go to the next workspace" })
 
 -- Arrow key relative switching
-hl.bind("SUPER + CTRL + right", activate_workspace_relative(true))
-hl.bind("SUPER + CTRL + left", activate_workspace_relative(false))
+hl.bind("SUPER + CTRL + right", activate_workspace_relative(true), { description = "Workspace: Go to the next workspace" })
+hl.bind("SUPER + CTRL + left", activate_workspace_relative(false), { description = "Workspace: Go to the previous workspace" })
 -- hl.bind("SUPER + ALT + right",  move_to_workspace_relative(true))
 -- hl.bind("SUPER + ALT + left",   move_to_workspace_relative(false))

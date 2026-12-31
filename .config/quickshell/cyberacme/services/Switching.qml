@@ -26,6 +26,8 @@ Singleton {
         way = id > now ? 1 : -1;
         if (screen === "") { switched = false; screen = monitor.name; late.restart(); }
     }
+    // Straight there, with no still.
+    function jump(id) { target = id; finish(); }
     function finish() {
         late.stop();
         const next = Hyprland.workspaces.values.find(w => w.id === target);
@@ -40,7 +42,9 @@ Singleton {
         target: Hyprland
         function onRawEvent(event) {
             const match = event.name === "custom" ? event.data.match(/^cyberacme:workspace (\d+)$/) : null;
-            if (match) root.to(Number(match[1]));
+            if (!match) return;
+            const id = Number(match[1]), place = id - 1 - Overview.base;
+            if (Overview.open && place >= 0 && place < Workspaces.perMonitor) Overview.go(place); else root.to(id);
         }
     }
 }

@@ -11,6 +11,11 @@ import qs.modules.osd as Displays
 import qs.modules.transition as Moves
 import qs.modules.nowplaying as Cards
 import qs.modules.notifications as Notices
+import qs.modules.session as Leaving
+import qs.modules.overview as Spaces
+import qs.modules.shortcuts as Keyboard
+import qs.modules.clipboard as Copies
+import qs.modules.launcher as Opening
 
 // CyberAcme shell. Plan: assets/plans/cyberacme-shell.md
 ShellRoot {
@@ -21,7 +26,7 @@ ShellRoot {
     readonly property var start: [Config.version, Theme.accent, Graphics.names.length, Registry.items,
         Workspaces.all.length, Switching.target, Audio.ready, Power.present, BluetoothInfo.present, Notifications.count, Caps.on, Awake.on,
         SystemStats.cpu, Network.online, Weather.fresh, Media.present, Spectrum.bars,
-        Brightness.present, KeyboardLight.present, Microphone.ready, NightLight.on, PowerMode.current]
+        Brightness.present, KeyboardLight.present, Microphone.ready, NightLight.on, PowerMode.current, Session.open, Overview.open, Shortcuts.open, Clipboard.open, Launcher.open]
 
     Variants {
         model: root.bars ? Quickshell.screens : []
@@ -59,6 +64,11 @@ ShellRoot {
         active: Notifications.popups.length > 0
         Notices.Popups { screen: Quickshell.screens.find(s => s.name === Notifications.screen) ?? null }
     }
+    LazyLoader { active: Session.present; Leaving.Session { screen: Quickshell.screens.find(s => s.name === Session.screen) ?? null } }
+    LazyLoader { active: Overview.present; Spaces.Overview { screen: Quickshell.screens.find(s => s.name === Overview.screen) ?? null } }
+    LazyLoader { active: Shortcuts.present; Keyboard.Shortcuts { screen: Quickshell.screens.find(s => s.name === Shortcuts.screen) ?? null } }
+    LazyLoader { active: Clipboard.present; Copies.Clipboard { screen: Quickshell.screens.find(s => s.name === Clipboard.screen) ?? null } }
+    LazyLoader { active: Launcher.present; Opening.Launcher { screen: Quickshell.screens.find(s => s.name === Launcher.screen) ?? null } }
     LazyLoader { active: NowPlaying.present; Cards.NowPlaying { screen: Quickshell.screens.find(s => s.name === NowPlaying.screen) ?? null } }
 
     Variants {
@@ -81,6 +91,7 @@ ShellRoot {
         // The name playerctl knows it by, for the lock screen.
         function player(): string { return (Media.player?.dbusName ?? "").replace("org.mpris.MediaPlayer2.", ""); }
     }
+    IpcHandler { target: "cover"; function toggle(): bool { return Media.setCoverEffect(!Media.coverEffect); } }
     IpcHandler { target: "nowplaying"; function toggle(): bool { return NowPlaying.set(!NowPlaying.on); } }
     IpcHandler { target: "bars"; function toggle(): void { root.bars = !root.bars; } }
     IpcHandler { target: "awake"; function toggle(): void { Awake.toggle(); } }
@@ -93,6 +104,11 @@ ShellRoot {
         function hide(): void { Notifications.hidePopups(); }
         function count(): int { return Notifications.count; }
     }
+    IpcHandler { target: "session"; function toggle(): void { Session.toggle(); } function close(): void { Session.close(); } }
+    IpcHandler { target: "overview"; function next(): void { Overview.next(1); } function close(): void { Overview.leave(); } }
+    IpcHandler { target: "shortcuts"; function toggle(): void { Shortcuts.toggle(); } function close(): void { Shortcuts.close(); } }
+    IpcHandler { target: "clipboard"; function toggle(): void { Clipboard.toggle(); } function close(): void { Clipboard.close(); } function clear(): void { Clipboard.clear(); } function count(): int { return Clipboard.all.length; } }
+    IpcHandler { target: "launcher"; function toggle(): void { Launcher.toggle(); } function close(): void { Launcher.close(); } }
     IpcHandler { target: "silence"; function toggle(): void { Notifications.toggleSilence(); } }
     IpcHandler { target: "microphone"; function mute(): bool { return Microphone.toggleMute(); } }
     IpcHandler {

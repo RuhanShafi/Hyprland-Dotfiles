@@ -26,9 +26,17 @@ Singleton {
         colours: { followWallpaper: true },
         motion: { enabled: true },
         osd: { levelMs: 1500, eventMs: 3000 },
+        // coverEffect: album covers as moving data, like every other picture.
+        media: { coverEffect: true },
         nowPlaying: { show: false, ms: 5000 },
         // silence: 0 off, -1 always, or the time it ends. rules: { app: "list" or "off" }.
         notifications: { ms: 10000, lowMs: 5000, popups: 3, keep: 100, silence: 0, morning: "7:30", rules: {} },
+        // The power screen takes its pictures from this folder.
+        session: { pictures: "~/Pictures/Wallpapers" },
+        // How many copied things to keep, besides what is pinned.
+        clipboard: { keep: 100 },
+        // How many wallpapers the launcher picks each time, one for each option, and the biggest file it takes.
+        launcher: { pictures: 48, maxMb: 20 },
         volume: { step: 5 },
         brightness: { step: 5, min: 1 },
         night: { temperature: 5000 },
@@ -46,8 +54,12 @@ Singleton {
     readonly property var colours: section("colours")
     readonly property var motion: section("motion")
     readonly property var osd: section("osd")
+    readonly property var media: section("media")
     readonly property var nowPlaying: section("nowPlaying")
     readonly property var notifications: section("notifications")
+    readonly property var session: section("session")
+    readonly property var clipboard: section("clipboard")
+    readonly property var launcher: section("launcher")
     readonly property var volume: section("volume")
     readonly property var brightness: section("brightness")
     readonly property var night: section("night")

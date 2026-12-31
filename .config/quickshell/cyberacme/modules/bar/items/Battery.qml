@@ -10,7 +10,7 @@ BarItem {
     readonly property color front: Power.critical ? Theme.ink : Power.charging ? Theme.acid : Theme.bone
     available: Power.present
     implicitHeight: 104
-    onSecondary: Quickshell.execDetached(["wlogout"])
+    onSecondary: Session.toggle()
     Rectangle { width: 48; height: 98; color: Theme.signal; visible: Power.critical }
     BatteryCell {
         x: 8; y: 8; width: 32; height: 58; upright: true; count: 8; level: Power.level

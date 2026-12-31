@@ -59,8 +59,8 @@ Item {
         Rectangle {
             id: picture
             anchors { right: parent.right; rightMargin: 24 } y: 50; width: 56; height: 56; color: Theme.tile
-            visible: root.entry.image !== "" && photo.status !== Image.Error
-            Image { id: photo; anchors.fill: parent; source: root.entry.image; asynchronous: true; cache: false; fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(112, 112) }
+            visible: root.entry.image !== "" && photo.ready
+            Picture { id: photo; anchors.fill: parent; source: root.entry.image; detail: Qt.size(112, 112) }
         }
         Column {
             id: words
