@@ -1,5 +1,6 @@
 import QtQuick
 import qs.theme
+import qs.services
 
 // A level made of segments. With `editable`, drag, click or scroll to change it; listen to moved().
 Item {
@@ -12,6 +13,11 @@ Item {
     property bool editable: false
     property real step: 0.05
     signal moved(real value)
+    activeFocusOnTab: editable
+    function nudge(by) { moved(Math.max(0, Math.min(1, level + by * step))); }
+    Keys.onLeftPressed: nudge(-1)
+    Keys.onRightPressed: nudge(1)
+    Rectangle { anchors { fill: parent; margins: -5 } visible: root.activeFocus && Popouts.keys; color: "transparent"; border { color: Theme.acid; width: 2 } }
 
     readonly property real level: Math.max(0, Math.min(1, isNaN(value) ? 0 : value))
     readonly property int lit: Math.round(level * count)

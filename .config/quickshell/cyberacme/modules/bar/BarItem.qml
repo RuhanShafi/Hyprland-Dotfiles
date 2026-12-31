@@ -22,7 +22,17 @@ Item {
     signal scrolled(int by)
 
     implicitWidth: bar.railWidth ?? 0
-    onPrimary: if (popout !== "") Popouts.toggle(popout, bar.screen.name, bar.horizontal ? mapToItem(null, width / 2, 0).x : mapToItem(null, 0, height / 2).y)
+    onPrimary: if (popout !== "") Popouts.toggle(popout, bar.screen.name, middle())
+    function middle() { return bar.horizontal ? mapToItem(null, width / 2, 0).x : mapToItem(null, 0, height / 2).y; }
+    Component.onCompleted: if (popout !== "") Popouts.items.push(root)
+    Component.onDestruction: Popouts.items = Popouts.items.filter(i => i !== root)
+
+    // Marks the item whose popout is open.
+    Rectangle {
+        z: 10; visible: root.open && root.popout !== "tray"; color: Theme.acid
+        width: root.bar.horizontal ? parent.width : 4; height: root.bar.horizontal ? 3 : parent.height
+        anchors.bottom: parent.bottom
+    }
 
     Rectangle { anchors.fill: parent; color: Theme.tile; visible: root.highlight && root.hovered; z: -1 }
     MouseArea {

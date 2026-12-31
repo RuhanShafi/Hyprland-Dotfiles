@@ -9,6 +9,8 @@ import qs.modules.popouts
 import qs.modules.gallery
 import qs.modules.osd as Displays
 import qs.modules.transition as Moves
+import qs.modules.nowplaying as Cards
+import qs.modules.notifications as Notices
 
 // CyberAcme shell. Plan: assets/plans/cyberacme-shell.md
 ShellRoot {
@@ -29,7 +31,17 @@ ShellRoot {
             Reserve { id: reserve; screen: screen.modelData; side: true; size: Config.bar.railSize }
             Rail { id: leftBar; screen: screen.modelData }
             // After the rail has its space, so that this starts beside it.
-            TopBar { screen: screen.modelData; visible: reserve.backingWindowVisible }
+            TopBar { id: topBar; screen: screen.modelData; visible: reserve.backingWindowVisible }
+            Variants {
+                model: Object.keys(Popouts.panels)
+                LazyLoader {
+                    id: slot
+                    required property string modelData
+                    readonly property var output: screen.modelData
+                    active: Popouts.isPresent(modelData, screen.modelData.name)
+                    Popout { name: slot.modelData; screen: slot.output; bars: [leftBar, topBar] }
+                }
+            }
             LazyLoader {
                 active: Popouts.isPresent("tray", screen.modelData.name)
                 TrayPopout { rail: leftBar }
@@ -43,6 +55,12 @@ ShellRoot {
         Displays.Osd { screen: Quickshell.screens.find(s => s.name === Osd.screen) ?? null }
     }
 
+    LazyLoader {
+        active: Notifications.popups.length > 0
+        Notices.Popups { screen: Quickshell.screens.find(s => s.name === Notifications.screen) ?? null }
+    }
+    LazyLoader { active: NowPlaying.present; Cards.NowPlaying { screen: Quickshell.screens.find(s => s.name === NowPlaying.screen) ?? null } }
+
     Variants {
         model: Quickshell.screens
         Moves.Transition { required property var modelData; screen: modelData; output: modelData.name }
@@ -51,10 +69,30 @@ ShellRoot {
     LazyLoader { id: gallery; Gallery { onVisibleChanged: if (!visible) gallery.active = false } }
 
     IpcHandler { target: "gallery"; function toggle(): void { gallery.active = !gallery.active; } }
+    // Example: ipc call popout toggle volume
+    IpcHandler { target: "popout"; function toggle(name: string): bool { return Popouts.openFrom(name); } function close(): void { Popouts.close(); } }
+    // The media keys, so that they control the player the bar shows.
+    IpcHandler {
+        target: "media"
+        function toggle(): void { if (Media.steady) Media.toggle(); }
+        function next(): void { if (Media.steady) Media.skip(1); }
+        function previous(): void { if (Media.steady) Media.skip(-1); }
+        function seek(seconds: int): void { if (Media.steady) Media.seek(seconds); }
+        // The name playerctl knows it by, for the lock screen.
+        function player(): string { return (Media.player?.dbusName ?? "").replace("org.mpris.MediaPlayer2.", ""); }
+    }
+    IpcHandler { target: "nowplaying"; function toggle(): bool { return NowPlaying.set(!NowPlaying.on); } }
     IpcHandler { target: "bars"; function toggle(): void { root.bars = !root.bars; } }
     IpcHandler { target: "awake"; function toggle(): void { Awake.toggle(); } }
     IpcHandler { target: "night"; function toggle(): void { NightLight.toggle(); } }
     IpcHandler { target: "power"; function next(): void { PowerMode.next(); } }
+    IpcHandler {
+        target: "notifications"
+        function toggle(): bool { return Popouts.openFrom("notifications"); }
+        function clear(): void { Notifications.clear(); }
+        function hide(): void { Notifications.hidePopups(); }
+        function count(): int { return Notifications.count; }
+    }
     IpcHandler { target: "silence"; function toggle(): void { Notifications.toggleSilence(); } }
     IpcHandler { target: "microphone"; function mute(): bool { return Microphone.toggleMute(); } }
     IpcHandler {

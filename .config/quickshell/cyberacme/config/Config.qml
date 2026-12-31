@@ -26,6 +26,9 @@ Singleton {
         colours: { followWallpaper: true },
         motion: { enabled: true },
         osd: { levelMs: 1500, eventMs: 3000 },
+        nowPlaying: { show: false, ms: 5000 },
+        // silence: 0 off, -1 always, or the time it ends. rules: { app: "list" or "off" }.
+        notifications: { ms: 10000, lowMs: 5000, popups: 3, keep: 100, silence: 0, morning: "7:30", rules: {} },
         volume: { step: 5 },
         brightness: { step: 5, min: 1 },
         night: { temperature: 5000 },
@@ -43,6 +46,8 @@ Singleton {
     readonly property var colours: section("colours")
     readonly property var motion: section("motion")
     readonly property var osd: section("osd")
+    readonly property var nowPlaying: section("nowPlaying")
+    readonly property var notifications: section("notifications")
     readonly property var volume: section("volume")
     readonly property var brightness: section("brightness")
     readonly property var night: section("night")

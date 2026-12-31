@@ -1,5 +1,6 @@
 import QtQuick
 import qs.theme
+import qs.services
 
 Rectangle {
     id: root
@@ -9,7 +10,7 @@ Rectangle {
     color: on ? Theme.acid : Theme.dim
     opacity: enabled ? 1 : 0.5
     activeFocusOnTab: true
-    border { color: Theme.bone; width: activeFocus ? 2 : 0 }
+    border { color: Theme.bone; width: activeFocus && Popouts.keys ? 2 : 0 }
     Behavior on color { ColorAnimation { duration: Theme.quick } }
     function flip() { root.toggled(!root.on); }
     Keys.onSpacePressed: flip()

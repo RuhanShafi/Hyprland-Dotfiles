@@ -7,7 +7,8 @@ import Quickshell.Networking
 // The connection in use and how fast it is moving, in bytes a second.
 Singleton {
     id: root
-    readonly property int keep: 14
+    readonly property int keep: 14     // samples on the bar
+    readonly property int minute: 30   // samples kept, one every two seconds
     readonly property var devices: Networking.devices.values
     readonly property var wired: devices.find(d => d.connected && d.type === DeviceType.Wired) ?? null
     readonly property var wireless: devices.find(d => d.connected && d.type === DeviceType.Wifi) ?? null
@@ -45,8 +46,8 @@ Singleton {
             if (root.last?.name === root.device.name && n[0] >= root.last.down && n[8] >= root.last.up && now > root.last.time) {
                 const seconds = (now - root.last.time) / 1000;
                 root.down = (n[0] - root.last.down) / seconds; root.up = (n[8] - root.last.up) / seconds;
-                root.downHistory = [...root.downHistory, root.height(root.down)].slice(-root.keep);
-                root.upHistory = [...root.upHistory, root.height(root.up)].slice(-root.keep);
+                root.downHistory = [...root.downHistory, root.height(root.down)].slice(-root.minute);
+                root.upHistory = [...root.upHistory, root.height(root.up)].slice(-root.minute);
             }
             root.last = { name: root.device.name, down: n[0], up: n[8], time: now };
         }

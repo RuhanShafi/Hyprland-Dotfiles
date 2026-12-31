@@ -12,7 +12,6 @@ BarItem {
     readonly property color front: Theme.on(back)
     implicitHeight: 54
     highlight: false
-    onPrimary: S.Notifications.toggleList()
     onSecondary: S.Notifications.toggleSilence()
     Block { anchors.fill: parent; topLeft: 10; color: root.back }
     Glyph { x: root.waiting ? 6 : 14; y: 17; width: 20; height: 20; name: S.Notifications.silenced ? "bell-off" : "bell"; color: root.front }

@@ -11,8 +11,7 @@ BarItem {
     available: Media.present
     highlight: false
     implicitWidth: bar.tight ? 300 : 460
-    onPrimary: if (!Popouts.built.includes(popout)) Media.toggle()
-    onSecondary: Media.skip(1)
+    onSecondary: Media.toggle()
 
     // Natural widths, so a shortened title cannot affect its own size.
     TextMetrics { id: titleSize; text: Media.title; font { family: Theme.display; bold: true; pixelSize: Theme.normal } }

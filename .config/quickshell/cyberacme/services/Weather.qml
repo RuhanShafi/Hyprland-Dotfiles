@@ -36,7 +36,7 @@ Singleton {
     }
 
     function refresh() { if (!fetch.running) fetch.running = true; }
-    onCityChanged: { data = null; fetch.running = false; Qt.callLater(refresh); }
+    onCityChanged: { data = null; updated = 0; failures = 0; fetch.running = false; Qt.callLater(refresh); }
 
     Process {
         id: fetch

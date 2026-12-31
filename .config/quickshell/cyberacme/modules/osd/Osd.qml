@@ -37,7 +37,8 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
     anchors { left: true; bottom: true }
-    margins.bottom: 160
+    // Above any notifications.
+    margins.bottom: S.Notifications.screen === S.Osd.screen && S.Notifications.stack > 0 ? Math.max(160, S.Notifications.stack + 2 * Theme.gap) : 160
     implicitWidth: 594; implicitHeight: 102
     color: "transparent"
     visible: S.Osd.open || !slide.gone

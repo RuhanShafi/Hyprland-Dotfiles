@@ -8,6 +8,7 @@
 **``>> EVERYTHING RUNS ON CYBERACME OR NOTHING RUNS AT ALL.``**<br>
 
 </div>
+<img src="assets/readme/home.png" alt="CyberAcme Desktop" width="100%">  
 
 <img src="assets/readme/lockscreen.png" alt="Lock screen with a huge clock over an anime wallpaper, a git activity grid, date, weather, battery, music and a password field" width="100%">
 

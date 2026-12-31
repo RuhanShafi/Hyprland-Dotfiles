@@ -38,12 +38,15 @@ hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:mag
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
--- Media Controls
-hl.bind(mainMod .. " + ALT + SPACE", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind(mainMod .. " + ALT + down", hl.dsp.exec_cmd("playerctl previous"), { locked = true, repeating = true })
-hl.bind(mainMod .. " + ALT + left", hl.dsp.exec_cmd("playerctl position 5-"), { locked = true, repeating = true })
-hl.bind(mainMod .. " + ALT + up", hl.dsp.exec_cmd("playerctl next"), { locked = true, repeating = true })
-hl.bind(mainMod .. " + ALT + right", hl.dsp.exec_cmd("playerctl position 5+"), { locked = true, repeating = true })
+-- Asks the CyberAcme shell. The part after || works without it.
+local shell = "qs -c cyberacme ipc call "
+
+-- Media Controls: the player shown on the bar
+hl.bind(mainMod .. " + ALT + SPACE", hl.dsp.exec_cmd(shell .. "media toggle || playerctl play-pause"), { locked = true })
+hl.bind(mainMod .. " + ALT + down", hl.dsp.exec_cmd(shell .. "media previous || playerctl previous"), { locked = true, repeating = true })
+hl.bind(mainMod .. " + ALT + left", hl.dsp.exec_cmd(shell .. "media seek -5 || playerctl position 5-"), { locked = true, repeating = true })
+hl.bind(mainMod .. " + ALT + up", hl.dsp.exec_cmd(shell .. "media next || playerctl next"), { locked = true, repeating = true })
+hl.bind(mainMod .. " + ALT + right", hl.dsp.exec_cmd(shell .. "media seek 5 || playerctl position 5+"), { locked = true, repeating = true })
 
 -- Media Keys
 hl.bind(
@@ -57,12 +60,11 @@ hl.bind(
 	{ locked = true, repeating = true }
 )
 hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true })
-hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
-hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
-hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
+hl.bind("XF86AudioNext", hl.dsp.exec_cmd(shell .. "media next || playerctl next"), { locked = true })
+hl.bind("XF86AudioPrev", hl.dsp.exec_cmd(shell .. "media previous || playerctl previous"), { locked = true })
+hl.bind("XF86AudioPlay", hl.dsp.exec_cmd(shell .. "media toggle || playerctl play-pause"), { locked = true })
 
--- Brightness, keyboard light and microphone. The part after || works without the shell.
-local shell = "qs -c cyberacme ipc call "
+-- Brightness, keyboard light and microphone
 local held = { locked = true, repeating = true }
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd(shell .. "brightness up || brightnessctl set 5%+"), held)
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(shell .. "brightness down || brightnessctl -n set 5%-"), held)

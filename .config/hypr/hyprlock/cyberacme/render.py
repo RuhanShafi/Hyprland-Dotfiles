@@ -517,7 +517,9 @@ def draw_cover(url, playing):
 
 def update_media():
     form = "{{status}}\t{{title}}\t{{artist}}\t{{position}}\t{{mpris:length}}\t{{mpris:artUrl}}"
-    fields = (sh("playerctl", "metadata", "--format", form) + "\t" * 5).split("\t")[:6]
+    # The player the bar shows, or playerctl's own choice without the shell.
+    player = sh("qs", "-c", "cyberacme", "ipc", "call", "media", "player")
+    fields = (sh("playerctl", *(["-p", player] if player else []), "metadata", "--format", form) + "\t" * 5).split("\t")[:6]
     status, title, artist, position, length, art = fields
     guard(lambda: draw_cover(art if title else "", status == "Playing"))
     draw_track(shorten(title, 36) or "Nothing playing",
@@ -568,7 +570,8 @@ def update_links():
         network="lan" if wired else wifi[1] if wifi else "off",
         bluetooth=len(sh("bluetoothctl", "devices", "Connected").splitlines()) if powered else "off",
     )
-    count = sh("swaync-client", "-c")
+    # The shell counts notifications. swaync does when Waybar is used instead.
+    count = sh("qs", "-c", "cyberacme", "ipc", "call", "notifications", "count") or sh("swaync-client", "-c")
     notifications = "9+" if count.isdigit() and int(count) > 9 else count or "0"
     draw_bell()
 

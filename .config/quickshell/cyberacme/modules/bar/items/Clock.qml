@@ -16,7 +16,7 @@ BarItem {
     Label {
         x: 24; anchors.verticalCenter: parent.verticalCenter
         font { bold: true; pixelSize: 14 }
-        text: Qt.formatDateTime(clock.date, "dddd d MMM yyyy"); color: Theme.ink
+        text: Countdown.running ? "Timer " + Countdown.text : Qt.formatDateTime(clock.date, "dddd d MMM yyyy"); color: Theme.ink
     }
     Label {
         anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter; verticalCenterOffset: 2 }
