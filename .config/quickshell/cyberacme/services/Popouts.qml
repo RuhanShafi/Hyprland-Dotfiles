@@ -7,6 +7,9 @@ Singleton {
     id: root
     property string current: ""
     property string screen: ""
+    // The one on its way out, for as long as it takes to break up.
+    property string leaving: ""
+    property string leavingScreen: ""
     property real at: 0                // middle of the item that opened it
 
     readonly property var built: ["tray"]
@@ -21,5 +24,10 @@ Singleton {
         if (built.includes(name)) { screen = onScreen; at = position; current = name; }
         else { close(); if (stand[name]) Quickshell.execDetached(stand[name]); }
     }
-    function close() { current = ""; }
+    function close() {
+        if (current === "") return;
+        leaving = current; leavingScreen = screen; current = ""; left.restart();
+    }
+    function isPresent(name, onScreen) { return isOpen(name, onScreen) || (leaving === name && leavingScreen === onScreen); }
+    Timer { id: left; interval: 260; onTriggered: root.leaving = "" }
 }

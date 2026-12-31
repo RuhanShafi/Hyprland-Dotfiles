@@ -30,5 +30,6 @@ hl.animation({ leaf = "layersOut", enabled = true, speed = 0.5, bezier = "menu_d
 hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 5, bezier = "menu_decel" })
 hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 4, bezier = "menu_decel" })
 
-hl.animation({ leaf = "workspaces", enabled = true, speed = 8, bezier = "overshot", style = "slide" })
-hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 8, bezier = "overshot", style = "slide" })
+-- The CyberAcme shell animates switching. Fading keeps windows from sliding under the bars.
+hl.animation({ leaf = "workspaces", enabled = true, speed = 1, bezier = "fluid", style = "fade" })
+hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3, bezier = "fluid", style = "fade" })

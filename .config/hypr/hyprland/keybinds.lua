@@ -61,23 +61,34 @@ hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 
--- Screenshots
-hl.bind("Print", hl.dsp.exec_cmd("grim $(xdg-user-dir PICTURES)/Screenshots/$(date +'%s_grim.png')"))
-hl.bind(
-	"CTRL + Print",
-	hl.dsp.exec_cmd("grim -g \"$(slurp -o)\" $(xdg-user-dir PICTURES)/Screenshots/$(date +'%s_grim.png')")
-)
-hl.bind(
-	"CTRL + SHIFT + Print",
-	hl.dsp.exec_cmd("grim -g \"$(slurp)\" $(xdg-user-dir PICTURES)/Screenshots/$(date +'%s_grim.png')")
-)
+-- Brightness, keyboard light and microphone. The part after || works without the shell.
+local shell = "qs -c cyberacme ipc call "
+local held = { locked = true, repeating = true }
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd(shell .. "brightness up || brightnessctl set 5%+"), held)
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(shell .. "brightness down || brightnessctl -n set 5%-"), held)
+hl.bind("XF86KbdBrightnessUp", hl.dsp.exec_cmd(shell .. "keylight up || brightnessctl -d asus::kbd_backlight set 1+"), { locked = true })
+hl.bind("XF86KbdBrightnessDown", hl.dsp.exec_cmd(shell .. "keylight down || brightnessctl -d asus::kbd_backlight set 1-"), { locked = true })
+hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd(shell .. "microphone mute || wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true })
+
+-- Screenshots: whole screens, one screen, or an area
+local function screenshot(area)
+	return hl.dsp.exec_cmd(
+		area
+			.. "file=\"$(xdg-user-dir PICTURES)/Screenshots/$(date +%s_grim.png)\"; grim ${area:+-g \"$area\"} \"$file\" && "
+			.. shell
+			.. "osd screenshot \"$file\""
+	)
+end
+hl.bind("Print", screenshot(""))
+hl.bind("CTRL + Print", screenshot("area=$(slurp -o) || exit; "))
+hl.bind("CTRL + SHIFT + Print", screenshot("area=$(slurp) || exit; "))
 
 -- Wallpaper Controls for wpaperctl, need to rewrite for skwd-wall-v2
 -- hl.bind("CTRL + ALT + left", hl.dsp.exec_cmd("wpaperctl previous-wallpaper"))
 -- hl.bind("CTRL + ALT + right", hl.dsp.exec_cmd("wpaperctl next-wallpaper"))
 
--- Waybar Toggle
-hl.bind("CTRL + ALT + W", hl.dsp.exec_cmd("killall waybar || waybar"))
+-- Switch between the CyberAcme shell and Waybar
+hl.bind("CTRL + ALT + W", hl.dsp.exec_cmd("~/.config/quickshell/cyberacme/bar.sh swap"))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("skwd-wall-v2"))
 
 -- Logout Menu

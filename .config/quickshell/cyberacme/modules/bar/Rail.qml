@@ -4,6 +4,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import qs.theme
 import qs.config
+import qs.components
 import qs.services
 
 // The bar on the left. Its items and their order come from Config.bar.rail.
@@ -19,10 +20,15 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; left: true; bottom: true }
     implicitWidth: railWidth
-    color: Theme.ink
+    color: "transparent"                // each item brings its own background, except the opening
 
     IdleInhibitor { window: root; enabled: Awake.on }
 
+    // Fills the end of the bar when nothing in it stretches.
+    Rectangle {
+        anchors.fill: parent; color: Theme.ink
+        visible: { for (let i = 0; i < items.count; i++) if (items.itemAt(i)?.item?.stretch) return false; return true; }
+    }
     Column {
         id: column
         anchors.fill: parent
@@ -38,15 +44,23 @@ PanelWindow {
         Repeater {
             id: items
             model: Registry.usable(Config.bar.rail, "rail").filter(name => Registry.items[name].file !== "")
-            Loader {
+            Build {
                 id: slot
                 required property string modelData
+                readonly property alias item: loader.item
                 width: root.railWidth
                 height: !item?.available ? 0 : item.stretch ? column.spare : item.implicitHeight
-                visible: item?.available ?? false
+                shown: item?.available ?? false
                 clip: true
-                Component.onCompleted: setSource(Registry.items[modelData].file, { moduleId: modelData, bar: root })
-                onLoaded: { item.width = Qt.binding(() => slot.width); item.height = Qt.binding(() => slot.height); }
+                back: item?.see ? "transparent" : Theme.ink
+                Loader {
+                    id: loader
+                    Component.onCompleted: setSource(Registry.items[slot.modelData].file, { moduleId: slot.modelData, bar: root })
+                    onLoaded: {
+                        item.width = Qt.binding(() => slot.width); item.height = Qt.binding(() => slot.height);
+                        item.place = Qt.binding(() => slot.y);
+                    }
+                }
             }
         }
     }

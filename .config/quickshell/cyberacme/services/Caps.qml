@@ -20,12 +20,12 @@ Singleton {
         model: root.lights
         FileView {
             required property string modelData
-            path: modelData; blockLoading: true; printErrors: false
+            path: modelData; blockAllReads: true; printErrors: false
             onLoadFailed: find.running = true
         }
     }
     Timer {
-        interval: 1000; repeat: true; running: root.lights.length > 0; triggeredOnStart: true
+        interval: 300; repeat: true; running: root.lights.length > 0; triggeredOnStart: true
         onTriggered: {
             let lit = false;
             for (const file of files.instances) { file.reload(); lit = lit || parseInt(file.text()) > 0; }

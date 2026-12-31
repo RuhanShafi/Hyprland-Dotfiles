@@ -5,47 +5,46 @@ import qs.services
 import qs.config
 import qs.modules.bar
 
-// Fills whatever space is left. On the top bar it also shows the music.
+// An opening onto the wallpaper, in whatever space is left. On the top bar it also shows the music.
 BarItem {
     id: root
     stretch: true; interactive: false
     readonly property bool across: bar.horizontal ?? false
-    DitherStrip {
-        id: strip
-        x: root.across ? 4 : 0
-        width: root.across ? Math.floor((parent.width - 8) / cell) * cell : 48
-        height: root.across ? 30 : Math.floor((parent.height - 8) / cell) * cell
-        visible: Math.max(width, height) >= 48 && Math.min(width, height) > 0
-        ends: 1; colour: 1
+    see: Math.max(width, height) >= 48
+
+    Gap {
+        anchors.fill: parent; visible: root.see
+        origin: root.across ? Qt.vector2d(Config.bar.railSize + root.place, 0) : Qt.vector2d(0, root.place)
+        area: Qt.vector2d(root.bar.screen.width, root.bar.screen.height)
     }
     Loader {
         active: root.across && Config.bar.spectrum
-        x: strip.x; width: strip.width; height: 30
+        anchors.fill: parent
         sourceComponent: Item {
+            id: levels
             readonly property int pitch: Math.floor(width / 6 / Spectrum.bars) * 6
+            readonly property int start: Math.floor((width / 6 - Spectrum.bars * pitch / 6) / 2) * 6
             Component.onCompleted: Spectrum.watchers++
             Component.onDestruction: Spectrum.watchers--
+            // Dark behind each level, so it shows on any wallpaper.
             Repeater {
-                model: parent.pitch >= 12 ? Spectrum.bars : 0
-                // Dark behind each level, so it shows on any wallpaper.
+                model: levels.pitch >= 12 ? Spectrum.bars : 0
                 Rectangle {
                     required property int index
                     readonly property int level: Spectrum.levels[index] ?? 0
-                    readonly property int pitch: parent.pitch
                     visible: level > 0
-                    x: Math.floor((strip.width / 6 - Spectrum.bars * pitch / 6) / 2) * 6 + index * pitch - 6
-                    width: pitch + 6; height: Math.min(30, level * 6 + 6); y: 30 - height
-                    color: Theme.ink; z: 0
+                    x: levels.start + index * levels.pitch - 6; width: levels.pitch + 6
+                    height: Math.min(30, level * 6 + 6); y: 30 - height
+                    color: Theme.ink
                 }
             }
             Repeater {
-                model: parent.pitch >= 12 ? Spectrum.bars : 0
+                model: levels.pitch >= 12 ? Spectrum.bars : 0
                 Rectangle {
                     required property int index
-                    readonly property int pitch: parent.pitch
-                    x: Math.floor((strip.width / 6 - Spectrum.bars * pitch / 6) / 2) * 6 + index * pitch
-                    width: pitch - 6; height: (Spectrum.levels[index] ?? 0) * 6; y: 30 - height
-                    color: Theme.music; z: 1
+                    x: levels.start + index * levels.pitch; width: levels.pitch - 6
+                    height: (Spectrum.levels[index] ?? 0) * 6; y: 30 - height
+                    color: Theme.music
                 }
             }
         }

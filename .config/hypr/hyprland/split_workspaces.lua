@@ -28,6 +28,31 @@ end
 -- Automatically create workspaces when a new monitor is connected
 hl.on("monitor.added", create_workspaces)
 
+-- ── switching ────────────────────────────────────────────────────────────────
+-- The CyberAcme shell takes a still of the old workspace, then switches (services/Switching.qml).
+-- Without the shell, or if it does not answer in time, this switches by itself.
+
+local pending = nil
+
+hl.on("workspace.active", function()
+	pending = nil
+end)
+
+local function switch_to(id)
+	if #hl.get_layers({ namespace = "cyberacme:rail" }) == 0 then
+		hl.dispatch(hl.dsp.focus({ workspace = tostring(id) }))
+		return
+	end
+	pending = id
+	hl.dispatch(hl.dsp.event("cyberacme:workspace " .. id))
+	hl.timer(function()
+		if pending == id then
+			pending = nil
+			hl.dispatch(hl.dsp.focus({ workspace = tostring(id) }))
+		end
+	end, { timeout = 260, type = "oneshot" })
+end
+
 -- ── helpers ──────────────────────────────────────────────────────────────────
 
 local function get_active_monitor_id()
@@ -40,7 +65,8 @@ local function get_relative_workspace_index(forwards)
 	if not current_workspace then
 		return nil
 	end
-	local index = current_workspace.id % workspaces_per_monitor
+	-- Counts from the one it is already on its way to.
+	local index = (pending or current_workspace.id) % workspaces_per_monitor
 	if index == 0 then
 		index = workspaces_per_monitor
 	end
@@ -71,7 +97,7 @@ end
 local function activate_workspace(number)
 	return function()
 		local id = get_active_monitor_id() * workspaces_per_monitor + number
-		hl.dispatch(hl.dsp.focus({ workspace = tostring(id) }))
+		switch_to(id)
 	end
 end
 
@@ -96,7 +122,7 @@ local function activate_workspace_relative(forwards)
 			return
 		end
 		local id = get_active_monitor_id() * workspaces_per_monitor + index
-		hl.dispatch(hl.dsp.focus({ workspace = tostring(id) }))
+		switch_to(id)
 	end
 end
 

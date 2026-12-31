@@ -28,6 +28,7 @@ Singleton {
         osd: { levelMs: 1500, eventMs: 3000 },
         volume: { step: 5 },
         brightness: { step: 5, min: 1 },
+        night: { temperature: 5000 },
         battery: { warn: 30, critical: 15 },
         temperature: { critical: 80 },
         weather: { city: "Canberra", minutes: 60 }
@@ -44,6 +45,7 @@ Singleton {
     readonly property var osd: section("osd")
     readonly property var volume: section("volume")
     readonly property var brightness: section("brightness")
+    readonly property var night: section("night")
     readonly property var battery: section("battery")
     readonly property var temperature: section("temperature")
     readonly property var weather: section("weather")

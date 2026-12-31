@@ -10,6 +10,8 @@ Item {
     required property var bar
     property bool available: true      // false removes the item and closes the gap
     property bool stretch: false       // takes the space nothing else needs
+    property bool see: false           // leaves out the dark background, so the wallpaper shows
+    property real place: 0             // where it starts along the bar
     property bool interactive: true
     property bool highlight: true      // light up under the pointer
     readonly property string popout: Registry.items[moduleId].popout

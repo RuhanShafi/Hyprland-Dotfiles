@@ -13,7 +13,7 @@ Singleton {
     property var edits: ({})
     readonly property var mine: index(own, own.count)
     readonly property var stand: index(placeholders, placeholders.count)
-    readonly property var names: Object.keys(Object.assign({}, stand, mine)).sort()
+    readonly property var names: Object.keys(Object.assign({}, stand, mine)).filter(name => !/\.\d+$/.test(name)).sort()
 
     function index(model, count) {
         const found = {};
@@ -27,6 +27,12 @@ Singleton {
         return found;
     }
     function find(name) { return mine[name] ?? stand[name] ?? null; }
+    // The graphic and then its movement: name.1, name.2 and so on, from the same folder.
+    function frames(name) {
+        const from = name in mine ? mine : stand, list = from[name] ? [from[name]] : [];
+        while (list.length > 0 && from[name + "." + list.length]) list.push(from[name + "." + list.length]);
+        return list;
+    }
     function isPlaceholder(name) { return !(name in mine); }
 
     readonly property var types: ["*.svg", "*.png", "*.webp", "*.jpg"]

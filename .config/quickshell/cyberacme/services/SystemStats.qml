@@ -15,9 +15,9 @@ Singleton {
     property var last: null
     property string sensor: ""
 
-    FileView { id: stat; path: "/proc/stat"; blockLoading: true }
-    FileView { id: mem; path: "/proc/meminfo"; blockLoading: true }
-    FileView { id: temp; path: root.sensor; blockLoading: true; printErrors: false }
+    FileView { id: stat; path: "/proc/stat"; blockAllReads: true }
+    FileView { id: mem; path: "/proc/meminfo"; blockAllReads: true }
+    FileView { id: temp; path: root.sensor; blockAllReads: true; printErrors: false }
 
     // Sensor numbers change between boots, so it is found by name.
     Process {

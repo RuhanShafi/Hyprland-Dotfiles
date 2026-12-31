@@ -17,7 +17,7 @@ Singleton {
     // The number on the key: 11 to 20 on a second monitor are also 1 to 10.
     function label(workspace) { return (workspace.id - 1) % perMonitor + 1; }
 
-    function go(workspace) { workspace.activate(); }
+    function go(workspace) { Switching.to(workspace.id); }
     function step(monitor, by) {
         const list = shown(monitor), at = list.findIndex(w => w.active);
         if (list.length > 1 && at >= 0) go(list[(at + by + list.length) % list.length]);
@@ -28,7 +28,7 @@ Singleton {
         const list = workspace.toplevels.values.map(t => t.lastIpcObject).filter(w => w?.at && w?.size && w.size[0] > 0);
         if (list.length === 0) return [];
         const full = list.find(w => w.fullscreen > 0);
-        if (full) return [{ x: 0, y: 0, w: 1, h: 1, main: true, floating: false }];
+        if (full) return [{ x: 0, y: 0, w: 1, h: 1, main: true, floating: false, app: full.class }];
         const tiled = list.filter(w => !w.floating), base = tiled.length > 0 ? tiled : list;
         const left = Math.min(...base.map(w => w.at[0])), top = Math.min(...base.map(w => w.at[1]));
         const width = Math.max(...base.map(w => w.at[0] + w.size[0])) - left;
@@ -38,7 +38,7 @@ Singleton {
         return list.sort((a, b) => a.floating - b.floating).map(w => {
             const x = fit((w.at[0] - left) / width), y = fit((w.at[1] - top) / height);
             return { x: x, y: y, w: fit((w.at[0] + w.size[0] - left) / width) - x, h: fit((w.at[1] + w.size[1] - top) / height) - y,
-                main: w.focusHistoryID === latest, floating: w.floating };
+                main: w.focusHistoryID === latest, floating: w.floating, app: w.class };
         });
     }
 

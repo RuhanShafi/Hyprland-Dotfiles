@@ -67,3 +67,10 @@ hl.window_rule({
 --     match = { class = "^(steam_app_).*" },
 --     immediate = true,
 -- })
+
+-- The CyberAcme shell animates itself
+hl.layer_rule({
+    name = "cyberacme-no-anim",
+    match = { namespace = "^cyberacme:.*" },
+    no_anim = true,
+})

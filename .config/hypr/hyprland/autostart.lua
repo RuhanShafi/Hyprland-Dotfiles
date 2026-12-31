@@ -6,7 +6,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("hyprpm reload -n")
 
 	-- Status bar
-	hl.exec_cmd("waybar")
+	hl.exec_cmd("~/.config/quickshell/cyberacme/bar.sh start") -- falls back to Waybar if it cannot run
 
 	-- Network manager applet
 	hl.exec_cmd("nm-applet --indicator")

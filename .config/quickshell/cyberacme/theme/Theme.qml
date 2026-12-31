@@ -81,6 +81,7 @@ Singleton {
 
     // The wallpaper as a still picture. Videos give their thumbnail.
     property url wallpaper: ""
+    property bool wallpaperMoves: false   // a video or scene, so the still only roughly matches
 
     QtObject {
         id: palette
@@ -115,6 +116,7 @@ Singleton {
             try {
                 const data = JSON.parse(text());
                 const still = data.thumb || (data.type === "static" ? data.path : "");
+                root.wallpaperMoves = data.type !== "static";
                 if (still) root.wallpaper = "file://" + still.split("/").map(encodeURIComponent).join("/");
             } catch (error) {}
         }

@@ -33,7 +33,7 @@ Singleton {
     // Speeds vary hugely, so the bars use a log scale: 1 KB/s is empty and 100 MB/s is full.
     function height(bytes) { return bytes < 1000 ? 0 : Math.min(1, Math.log10(bytes / 1000) / 5); }
 
-    FileView { id: counters; path: "/proc/net/dev"; blockLoading: true }
+    FileView { id: counters; path: "/proc/net/dev"; blockAllReads: true }
     Timer {
         interval: 2000; running: true; repeat: true; triggeredOnStart: true
         onTriggered: {
