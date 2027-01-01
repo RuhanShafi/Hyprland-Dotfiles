@@ -224,7 +224,7 @@ Singleton {
                 [...new Set(mine.map(place))].sort((a, b) => a - b).map(p => ({ text: "Go to " + p, quiet: true, run: () => go(mine.find(w => place(w) === p)) })),
                 [...e.actions].map(a => ({ text: a.name.replace(/^(open|launch|start)( a| the)? /i, "").replace(/^./, c => c.toUpperCase()), run: run(a) })));
         }
-        if (k === "window") return [{ text: "Go there", run: () => go(thing.window) }].concat(thing.window.workspace?.active ? [] : [{ text: "Bring here", run: () => bring(thing.window) }], [{ text: "Close", stay: true, run: () => thing.window.wayland?.close() }]);
+        if (k === "window") return [{ text: "Go there", run: () => go(thing.window) }].concat(thing.window.workspace?.active ? [] : [{ text: "Bring here", run: () => bring(thing.window) }], [{ text: "Close", stay: true, run: () => Closing.close(thing.window) }]);
         if (k === "up") return [{ text: "Go back", stay: true, run: () => up() }];
         if (k === "folder") return [{ text: "Look inside", stay: true, run: () => { group = 1; enter(path); } }, { text: "Open", run: () => start(["xdg-open", path]) }, { text: "Terminal here", run: () => start(["kitty"], path) }, { text: "Copy path", run: () => start(["wl-copy", "--", path]) }];
         if (k === "file") return [{ text: "Open", run: () => start(["xdg-open", path]) }, { text: "Show in folder", run: () => start(["sh", "-c", 'dbus-send --session --print-reply --dest=org.freedesktop.FileManager1 /org/freedesktop/FileManager1 org.freedesktop.FileManager1.ShowItems array:string:"$1" string:"" || xdg-open "$2"', "sh", Clipboard.address(path), parent(path)]) },

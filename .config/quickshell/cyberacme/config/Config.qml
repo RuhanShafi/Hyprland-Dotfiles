@@ -40,6 +40,8 @@ Singleton {
         windows: { edge: 8, between: 6, border: 2, corner: 14, corners: "cut", active: 90, others: 80, blur: 5, shadow: true, tint: true },
         // fold: windows from a monitor you unplug move to the same workspace on the other screen. split_workspaces.lua reads this.
         workspaces: { fold: true },
+        // view: "stack" for the list beside a stack of workspaces, or Flip 3D with "workspaces" or "windows". empty: show those without windows.
+        overview: { view: "stack", empty: true, effects: true, release: false },
         osd: { levelMs: 1500, eventMs: 3000 },
         // coverEffect: album covers as moving data, like every other picture.
         media: { coverEffect: true },
@@ -116,6 +118,8 @@ Singleton {
     readonly property var calendar: JSON.parse(calendarText)
     readonly property string idleText: JSON.stringify(section("idle"))
     readonly property var idle: JSON.parse(idleText)
+    readonly property string overviewText: JSON.stringify(section("overview"))
+    readonly property var overview: JSON.parse(overviewText)
     readonly property string nightText: JSON.stringify(section("night"))
     readonly property var night: JSON.parse(nightText)
     readonly property string batteryText: JSON.stringify(section("battery"))

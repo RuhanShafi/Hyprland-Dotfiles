@@ -68,12 +68,14 @@ Item {
         Colours: Theme.from === "wallpaper" ? "From your wallpaper" : Theme.from === "colour" ? "Made from " + Config.colours.colour : Theme.scheme.name + (Object.keys(Theme.mine).length ? ", with your changes" : ""),
         Bars: root.places(),
         Windows: S.Settings.forTwo + " of the screen for two windows",
+        Overview: S.Settings.shown("overview.view", Config.overview.view),
         Motion: !Config.motion.enabled ? "Off" : Config.motion.windows && Config.motion.workspaces && Config.motion.pictures ? "On, everywhere" : "On, in places",
         Typeface: Theme.display.replace(" TRIAL", "") + ", " + Theme.mono,
         Notifications: S.Notifications.silenced ? "Silenced" : Config.notifications.ms / 1000 + " seconds, " + Config.notifications.popups + " at once",
         Launcher: Config.launcher.pictures + " wallpapers each time",
         Lock: "Locks after " + S.Settings.shown("idle.lock", Config.idle.lock).replace(" min", Config.idle.lock === 1 ? " minute" : " minutes"),
         Levels: "Night light from " + Config.night.from,
+        Shortcuts: S.Shortcuts.all.length + " in all",
         Changes: S.Settings.differing.length === 0 ? "All at their defaults" : S.Settings.differing.length + " changed from the defaults"
     })
 

@@ -40,7 +40,7 @@ PanelWindow {
                 if (finding) s.act = (s.act + (key === Qt.Key_Tab ? 1 : -1) + s.acts.length) % Math.max(1, s.acts.length);
                 else if (!front) { S.Popouts.keys = true; event.accepted = false; }
             }
-            else if (key === Qt.Key_Return || key === Qt.Key_Enter) { if (finding) s.acts[s.act]?.run(); else if (front) s.show(s.tile); }
+            else if (key === Qt.Key_Return || key === Qt.Key_Enter) { if (finding) s.acts[s.act]?.run(); else if (front) s.show(s.tile); else s.pages[s.page].go?.(); }
             else if (key === Qt.Key_Down) { if (finding) { s.act = 0; s.hit = Math.max(0, Math.min(s.hits.length - 1, s.hit + 1)); } else if (front) root.belt?.climb(1); else step(event, 1); }
             else if (key === Qt.Key_Up) { if (finding) { s.act = 0; s.hit = Math.max(0, s.hit - 1); } else if (front) root.belt?.climb(-1); else step(event, -1); }
             else if (key === Qt.Key_Right || key === Qt.Key_Left) {

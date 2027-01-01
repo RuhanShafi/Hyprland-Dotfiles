@@ -27,8 +27,10 @@ Singleton {
         { name: "Colours", file: "Colours", about: "From your wallpaper, from one colour, or a ready-made scheme." },
         { name: "Bars", file: "Bars", about: "Drag a piece along its bar, or off it to put it away. The real bars follow." },
         { name: "Windows", file: "Windows", about: "The corner of two windows, ten times life size. Your real windows follow." },
+        { name: "Overview", file: "Overview", about: "Super + Tab. Three ways to see everything that is open." },
         { name: "Motion", file: "Motion", about: "Everything breaks apart and rebuilds in blocks. Move along the strip to see any moment." },
         { name: "Typeface", file: "Typeface", about: "Any font you have, for each of three jobs. Point at one to try it, click to keep it." },
+        { name: "Shortcuts", file: "Shortcuts", about: "Every shortcut you have, on a keyboard. Enter opens it.", go: () => Shortcuts.show() },
         { name: "Notifications", file: "Notifications", about: "What pops up, for how long, and who may do it." },
         { name: "Launcher", file: "Launcher", about: "Also the clipboard, the calendar, and the folder every picture in the shell comes from." },
         { name: "Lock", file: "Lock", about: "What happens when you walk away." },
@@ -74,73 +76,78 @@ Singleton {
         { page: 2, path: "windows.tint", name: "Border takes the wallpaper", note: "A tint, on windows you are not using", kind: "flip" },
         { page: 2, path: "workspaces.fold", name: "Bring windows back", note: "From 11 to 20, when you unplug a monitor", kind: "flip" },
 
-        { page: 3, path: "motion.enabled", name: "Motion", note: "Off makes everything appear at once", kind: "flip" },
-        { page: 3, path: "motion.speed", name: "Speed", note: "How panels come and go", kind: "pick", options: [["Slow", 1.5], ["Normal", 1], ["Fast", 0.6]] },
-        { page: 3, path: "motion.cell", name: "Block size", note: "", kind: "slide", from: 3, to: 12, step: 1, show: pixels },
-        { page: 3, path: "motion.windows", name: "Windows opening and closing", note: "", kind: "flip" },
-        { page: 3, path: "motion.workspaces", name: "Workspaces changing", note: "Up and down, never under the bars", kind: "flip" },
-        { page: 3, path: "motion.pictures", name: "Moving pictures", note: "Wallpapers in the shell never quite settle", kind: "flip" },
-        { page: 3, path: "motion.restless", name: "How restless", note: "Share of blocks that are loose", kind: "slide", from: 20, to: 300, step: 20, show: percent },
-        { page: 3, path: "motion.drift", name: "Overview drifts", note: "How fast, while you leave it alone", kind: "slide", from: 0, to: 200, step: 25, show: v => v === 0 ? "Off" : percent(v) },
-        { page: 3, path: "motion.driftSaver", name: "No drifting on battery", note: "The arrows still turn them", kind: "flip" },
-        { page: 3, path: "motion.saver", name: "Still on battery", note: "Panels still move, pictures do not", kind: "flip" },
-        { page: 3, path: "media.coverEffect", name: "Album covers", note: "The same effect on the music you play", kind: "flip" },
-        { page: 3, path: "lock.effects", name: "Lock screen effects", note: "Each one is on the Lock page", kind: "flip" },
+        { page: 3, path: "overview.view", name: "Overview", note: "What Super + Tab opens", kind: "pick", options: [["Stack", "stack"], ["Flip workspaces", "workspaces"], ["Flip windows", "windows"]] },
+        { page: 3, path: "overview.empty", name: "Empty workspaces", note: "Off shows those in use, and where you are", kind: "flip" },
+        { page: 3, path: "overview.effects", name: "Effects on windows", note: "Off shows windows and workspaces as they are", kind: "flip" },
+        { page: 3, path: "overview.release", name: "Go when you let go", note: "Hold Super, tap Tab, let go of both. No search then", kind: "flip" },
 
-        { page: 4, path: "fonts.display", name: "Headings", note: "And big numbers", kind: "own", show: Theme.installed },
-        { page: 4, path: "fonts.mono", name: "Readings", note: "Notes and small numbers", kind: "own", show: Theme.installed },
-        { page: 4, path: "fonts.text", name: "Sentences", note: "What notifications and people say", kind: "own", show: Theme.installed },
+        { page: 4, path: "motion.enabled", name: "Motion", note: "Off makes everything appear at once", kind: "flip" },
+        { page: 4, path: "motion.speed", name: "Speed", note: "How panels come and go", kind: "pick", options: [["Slow", 1.5], ["Normal", 1], ["Fast", 0.6]] },
+        { page: 4, path: "motion.cell", name: "Block size", note: "", kind: "slide", from: 3, to: 12, step: 1, show: pixels },
+        { page: 4, path: "motion.windows", name: "Windows opening and closing", note: "", kind: "flip" },
+        { page: 4, path: "motion.workspaces", name: "Workspaces changing", note: "Up and down, never under the bars", kind: "flip" },
+        { page: 4, path: "motion.pictures", name: "Moving pictures", note: "Wallpapers in the shell never quite settle", kind: "flip" },
+        { page: 4, path: "motion.restless", name: "How restless", note: "Share of blocks that are loose", kind: "slide", from: 20, to: 300, step: 20, show: percent },
+        { page: 4, path: "motion.drift", name: "Settings pages drift", note: "How fast, while you leave it alone", kind: "slide", from: 0, to: 200, step: 25, show: v => v === 0 ? "Off" : percent(v) },
+        { page: 4, path: "motion.driftSaver", name: "No drifting on battery", note: "The arrows still turn them", kind: "flip" },
+        { page: 4, path: "motion.saver", name: "Still on battery", note: "Panels still move, pictures do not", kind: "flip" },
+        { page: 4, path: "media.coverEffect", name: "Album covers", note: "The same effect on the music you play", kind: "flip" },
+        { page: 4, path: "lock.effects", name: "Lock screen effects", note: "Each one is on the Lock page", kind: "flip" },
 
-        { page: 5, path: "notifications.ms", name: "Stay on screen", note: "", kind: "slide", from: 2000, to: 30000, step: 1000, show: seconds },
-        { page: 5, path: "notifications.lowMs", name: "Less important ones", note: "", kind: "slide", from: 1000, to: 30000, step: 1000, show: seconds },
-        { page: 5, path: "notifications.popups", name: "Show at once", note: "The rest wait in the list", kind: "slide", from: 1, to: 5, step: 1, show: v => v },
-        { page: 5, path: "notifications.silence", name: "Silence", note: "", kind: "own", show: v => v === 0 ? "Off" : v < 0 ? "On" : "Until " + Qt.formatTime(new Date(v), "H:mm") },
-        { page: 5, path: "notifications.rules", name: "Rules for each app", note: "", kind: "own", show: v => { const n = Object.keys(v).length; return n === 0 ? "None" : n + (n === 1 ? " app" : " apps"); } },
-        { page: 5, path: "nowPlaying.show", name: "Announce songs", note: "A small card under the title, Spotify only", kind: "flip" },
-        { page: 5, path: "nowPlaying.ms", name: "Song card stays", note: "", kind: "slide", from: 2000, to: 15000, step: 1000, show: seconds },
-        { page: 5, path: "osd.levelMs", name: "Volume and brightness", note: "How long the level stays", kind: "slide", from: 500, to: 5000, step: 250, show: seconds },
-        { page: 5, path: "osd.eventMs", name: "Other messages", note: "Charging, night light, caps", kind: "slide", from: 1000, to: 8000, step: 500, show: seconds },
+        { page: 5, path: "fonts.display", name: "Headings", note: "And big numbers", kind: "own", show: Theme.installed },
+        { page: 5, path: "fonts.mono", name: "Readings", note: "Notes and small numbers", kind: "own", show: Theme.installed },
+        { page: 5, path: "fonts.text", name: "Sentences", note: "What notifications and people say", kind: "own", show: Theme.installed },
 
-        { page: 6, path: "session.pictures", name: "Picture folder", note: "Launcher, lock screen and power screen", kind: "own", show: v => v, also: ["lock.pictures"] },
-        { page: 6, path: "launcher.pictures", name: "Wallpapers each time", note: "One for each option", kind: "slide", from: 12, to: 96, step: 12, show: v => v },
-        { page: 6, path: "launcher.maxMb", name: "Skip files over", note: "Slow to load", kind: "slide", from: 5, to: 100, step: 5, show: v => v + " MB", also: ["lock.maxMb"] },
-        { page: 6, path: "launcher.start", name: "Open on", note: "", kind: "pick", options: [["Apps", "Apps"], ["Windows", "Windows"], ["Files", "Files"], ["Last used", "Last"]] },
-        { page: 6, path: "launcher.often", name: "Most used first", note: "Off sorts apps by name", kind: "flip" },
-        { page: 6, path: "launcher.web", name: "Offer a web search", note: "At the end, when you type", kind: "flip" },
-        { page: 6, path: "calendar.soon", name: "Next event on the clock", note: "How long before", kind: "slide", from: 0, to: 180, step: 15, show: v => v === 0 ? "Off" : Agenda.away(v) },
-        { page: 6, path: "calendar.stay", name: "Reminders wait for you", note: "Off lets them go like other notifications", kind: "flip" },
-        { page: 6, path: "calendar.add", name: "New events go to", note: "Click the calendar's name in the calendar panel", kind: "own", show: v => Agenda.place?.name ?? "Nowhere" },
-        { page: 6, path: "clipboard.keep", name: "Copied things to keep", note: "Besides pinned ones", kind: "slide", from: 20, to: 200, step: 20, show: v => v },
+        { page: 7, path: "notifications.ms", name: "Stay on screen", note: "", kind: "slide", from: 2000, to: 30000, step: 1000, show: seconds },
+        { page: 7, path: "notifications.lowMs", name: "Less important ones", note: "", kind: "slide", from: 1000, to: 30000, step: 1000, show: seconds },
+        { page: 7, path: "notifications.popups", name: "Show at once", note: "The rest wait in the list", kind: "slide", from: 1, to: 5, step: 1, show: v => v },
+        { page: 7, path: "notifications.silence", name: "Silence", note: "", kind: "own", show: v => v === 0 ? "Off" : v < 0 ? "On" : "Until " + Qt.formatTime(new Date(v), "H:mm") },
+        { page: 7, path: "notifications.rules", name: "Rules for each app", note: "", kind: "own", show: v => { const n = Object.keys(v).length; return n === 0 ? "None" : n + (n === 1 ? " app" : " apps"); } },
+        { page: 7, path: "nowPlaying.show", name: "Announce songs", note: "A small card under the title, Spotify only", kind: "flip" },
+        { page: 7, path: "nowPlaying.ms", name: "Song card stays", note: "", kind: "slide", from: 2000, to: 15000, step: 1000, show: seconds },
+        { page: 7, path: "osd.levelMs", name: "Volume and brightness", note: "How long the level stays", kind: "slide", from: 500, to: 5000, step: 250, show: seconds },
+        { page: 7, path: "osd.eventMs", name: "Other messages", note: "Charging, night light, caps", kind: "slide", from: 1000, to: 8000, step: 500, show: seconds },
 
-        { page: 7, path: "lock.slideshow", name: "Slideshow on the lock screen", note: "From the folder on the Launcher page", kind: "flip" },
-        { page: 7, path: "lock.minutes", name: "New picture every", note: "", kind: "slide", from: 1, to: 30, step: 1, show: minutes },
-        { page: 7, path: "lock.music", name: "Show what is playing", note: "On the lock screen", kind: "flip" },
-        { page: 7, path: "lock.notices", name: "Show how many notifications wait", note: "The number, never what they say", kind: "flip" },
-        { page: 7, path: "lock.events", name: "Events", note: "Anyone near can read them", kind: "pick", options: [["Off", "off"], ["Times", "time"], ["Names too", "title"]] },
-        { page: 7, path: "lock.fall", name: "Desktop falls apart", note: "When it locks", kind: "flip" },
-        { page: 7, path: "lock.rise", name: "Desktop comes back together", note: "When you unlock", kind: "flip" },
-        { page: 7, path: "lock.pace", name: "Lock screen speed", note: "Both of those, and its numbers", kind: "pick", options: [["Slow", 1.5], ["Normal", 1], ["Fast", 0.6]] },
-        { page: 7, path: "lock.cell", name: "Lock screen blocks", note: "How big", kind: "slide", from: 3, to: 12, step: 1, show: pixels },
-        { page: 7, path: "lock.shake", name: "Wrong password shakes it", note: "And tears the picture", kind: "flip" },
-        { page: 7, path: "lock.heap", name: "Debris", note: "Left along the bottom", kind: "slide", from: 0, to: 200, step: 25, show: v => v === 0 ? "None" : percent(v) },
-        { page: 7, path: "lock.jumps", name: "Jumps as you type", note: "How high", kind: "slide", from: 0, to: 200, step: 25, show: v => v === 0 ? "Off" : percent(v) },
-        { page: 7, path: "lock.restless", name: "Loose blocks", note: "In the lock screen picture", kind: "slide", from: 0, to: 300, step: 20, show: v => v === 0 ? "Still" : percent(v) },
-        { page: 7, path: "lock.dim", name: "Darken the picture", note: "So that the time stands out", kind: "slide", from: 0, to: 80, step: 5, show: v => v === 0 ? "Off" : percent(v) },
-        { page: 7, path: "idle.dim", name: "Dims after", note: "", kind: "own", show: minutes },
-        { page: 7, path: "idle.lock", name: "Locks after", note: "", kind: "own", show: minutes },
-        { page: 7, path: "idle.off", name: "Screen off after", note: "", kind: "own", show: minutes },
-        { page: 7, path: "idle.sleep", name: "Sleeps after", note: "", kind: "own", show: minutes },
+        { page: 8, path: "session.pictures", name: "Picture folder", note: "Launcher, lock screen and power screen", kind: "own", show: v => v, also: ["lock.pictures"] },
+        { page: 8, path: "launcher.pictures", name: "Wallpapers each time", note: "One for each option", kind: "slide", from: 12, to: 96, step: 12, show: v => v },
+        { page: 8, path: "launcher.maxMb", name: "Skip files over", note: "Slow to load", kind: "slide", from: 5, to: 100, step: 5, show: v => v + " MB", also: ["lock.maxMb"] },
+        { page: 8, path: "launcher.start", name: "Open on", note: "", kind: "pick", options: [["Apps", "Apps"], ["Windows", "Windows"], ["Files", "Files"], ["Last used", "Last"]] },
+        { page: 8, path: "launcher.often", name: "Most used first", note: "Off sorts apps by name", kind: "flip" },
+        { page: 8, path: "launcher.web", name: "Offer a web search", note: "At the end, when you type", kind: "flip" },
+        { page: 8, path: "calendar.soon", name: "Next event on the clock", note: "How long before", kind: "slide", from: 0, to: 180, step: 15, show: v => v === 0 ? "Off" : Agenda.away(v) },
+        { page: 8, path: "calendar.stay", name: "Reminders wait for you", note: "Off lets them go like other notifications", kind: "flip" },
+        { page: 8, path: "calendar.add", name: "New events go to", note: "Click the calendar's name in the calendar panel", kind: "own", show: v => Agenda.place?.name ?? "Nowhere" },
+        { page: 8, path: "clipboard.keep", name: "Copied things to keep", note: "Besides pinned ones", kind: "slide", from: 20, to: 200, step: 20, show: v => v },
 
-        { page: 8, path: "night.from", name: "Night light starts", note: "", kind: "own", show: v => v },
-        { page: 8, path: "night.to", name: "Night light ends", note: "", kind: "own", show: v => v },
-        { page: 8, path: "night.temperature", name: "Warmth at night", note: "Lower is more orange", kind: "slide", from: 2500, to: 5800, step: 100, show: v => v + " K" },
-        { page: 8, path: "battery.warn", name: "Low battery at", note: "", kind: "own", show: percent },
-        { page: 8, path: "battery.critical", name: "Critical battery at", note: "", kind: "own", show: percent },
-        { page: 8, path: "volume.step", name: "Volume keys", note: "Each press", kind: "slide", from: 1, to: 10, step: 1, show: percent },
-        { page: 8, path: "brightness.step", name: "Brightness keys", note: "Each press", kind: "slide", from: 1, to: 20, step: 1, show: percent },
-        { page: 8, path: "brightness.min", name: "Dimmest screen", note: "Never goes fully black", kind: "slide", from: 1, to: 20, step: 1, show: percent },
-        { page: 8, path: "temperature.critical", name: "Too hot at", note: "The reading turns orange", kind: "slide", from: 60, to: 100, step: 5, show: v => v + "\u00b0" },
-        { page: 8, path: "weather.city", name: "Weather for", note: "Checked every hour", kind: "own", show: v => v }
+        { page: 9, path: "lock.slideshow", name: "Slideshow on the lock screen", note: "From the folder on the Launcher page", kind: "flip" },
+        { page: 9, path: "lock.minutes", name: "New picture every", note: "", kind: "slide", from: 1, to: 30, step: 1, show: minutes },
+        { page: 9, path: "lock.music", name: "Show what is playing", note: "On the lock screen", kind: "flip" },
+        { page: 9, path: "lock.notices", name: "Show how many notifications wait", note: "The number, never what they say", kind: "flip" },
+        { page: 9, path: "lock.events", name: "Events", note: "Anyone near can read them", kind: "pick", options: [["Off", "off"], ["Times", "time"], ["Names too", "title"]] },
+        { page: 9, path: "lock.fall", name: "Desktop falls apart", note: "When it locks", kind: "flip" },
+        { page: 9, path: "lock.rise", name: "Desktop comes back together", note: "When you unlock", kind: "flip" },
+        { page: 9, path: "lock.pace", name: "Lock screen speed", note: "Both of those, and its numbers", kind: "pick", options: [["Slow", 1.5], ["Normal", 1], ["Fast", 0.6]] },
+        { page: 9, path: "lock.cell", name: "Lock screen blocks", note: "How big", kind: "slide", from: 3, to: 12, step: 1, show: pixels },
+        { page: 9, path: "lock.shake", name: "Wrong password shakes it", note: "And tears the picture", kind: "flip" },
+        { page: 9, path: "lock.heap", name: "Debris", note: "Left along the bottom", kind: "slide", from: 0, to: 200, step: 25, show: v => v === 0 ? "None" : percent(v) },
+        { page: 9, path: "lock.jumps", name: "Jumps as you type", note: "How high", kind: "slide", from: 0, to: 200, step: 25, show: v => v === 0 ? "Off" : percent(v) },
+        { page: 9, path: "lock.restless", name: "Loose blocks", note: "In the lock screen picture", kind: "slide", from: 0, to: 300, step: 20, show: v => v === 0 ? "Still" : percent(v) },
+        { page: 9, path: "lock.dim", name: "Darken the picture", note: "So that the time stands out", kind: "slide", from: 0, to: 80, step: 5, show: v => v === 0 ? "Off" : percent(v) },
+        { page: 9, path: "idle.dim", name: "Dims after", note: "", kind: "own", show: minutes },
+        { page: 9, path: "idle.lock", name: "Locks after", note: "", kind: "own", show: minutes },
+        { page: 9, path: "idle.off", name: "Screen off after", note: "", kind: "own", show: minutes },
+        { page: 9, path: "idle.sleep", name: "Sleeps after", note: "", kind: "own", show: minutes },
+
+        { page: 10, path: "night.from", name: "Night light starts", note: "", kind: "own", show: v => v },
+        { page: 10, path: "night.to", name: "Night light ends", note: "", kind: "own", show: v => v },
+        { page: 10, path: "night.temperature", name: "Warmth at night", note: "Lower is more orange", kind: "slide", from: 2500, to: 5800, step: 100, show: v => v + " K" },
+        { page: 10, path: "battery.warn", name: "Low battery at", note: "", kind: "own", show: percent },
+        { page: 10, path: "battery.critical", name: "Critical battery at", note: "", kind: "own", show: percent },
+        { page: 10, path: "volume.step", name: "Volume keys", note: "Each press", kind: "slide", from: 1, to: 10, step: 1, show: percent },
+        { page: 10, path: "brightness.step", name: "Brightness keys", note: "Each press", kind: "slide", from: 1, to: 20, step: 1, show: percent },
+        { page: 10, path: "brightness.min", name: "Dimmest screen", note: "Never goes fully black", kind: "slide", from: 1, to: 20, step: 1, show: percent },
+        { page: 10, path: "temperature.critical", name: "Too hot at", note: "The reading turns orange", kind: "slide", from: 60, to: 100, step: 5, show: v => v + "\u00b0" },
+        { page: 10, path: "weather.city", name: "Weather for", note: "Checked every hour", kind: "own", show: v => v }
     ]
     // Matugen's ways of making colours.
     readonly property var styles: [["tonal-spot", "Tonal spot"], ["content", "Content"], ["expressive", "Expressive"], ["fidelity", "Fidelity"], ["fruit-salad", "Fruit salad"], ["monochrome", "Monochrome"], ["neutral", "Neutral"], ["rainbow", "Rainbow"], ["vibrant", "Vibrant"], ["smart", "Smart"]]
@@ -205,6 +212,8 @@ Singleton {
         page = Math.max(-1, Math.min(pages.length - 1, index)); find = ""; problem = "";
         if (page >= 0) tile = page;
         if (open) return;
+        // Always from the same place, with Shortcuts in view.
+        belt = 0; if (page < 0) tile = 0;
         Popouts.close(); Overview.leave(); Shortcuts.close(); Clipboard.close(); Launcher.close(); gone.stop();
         screen = here; open = present = true;
         looking.running = facts.running = true; BatteryDetails.read(); Agenda.check();
@@ -220,12 +229,14 @@ Singleton {
 
     // ---- Search
     function search(text) { find = text.replace(/^\s+/, ""); hit = 0; act = 0; }
+    // A page without settings is found by its name.
+    readonly property var plain: pages.map((p, i) => ({ page: i, path: "", name: p.name, note: p.about, kind: "page", go: p.go })).filter(e => e.go)
     readonly property var hits: {
         const words = find.toLowerCase().split(/\s+/).filter(w => w);
         if (words.length === 0) return [];
         const fits = e => { const text = [e.name, e.note, pages[e.page].name].join(" ").toLowerCase(); return words.every(w => text.includes(w)); };
         const rank = e => e.name.toLowerCase().startsWith(words[0]) ? 0 : words.every(w => e.name.toLowerCase().includes(w)) ? 1 : 2;
-        return all.filter(fits).sort((a, b) => rank(a) - rank(b));
+        return all.concat(plain).filter(fits).sort((a, b) => rank(a) - rank(b));
     }
     readonly property var item: hits[Math.min(hit, hits.length - 1)] ?? null
     readonly property var acts: {
@@ -233,6 +244,7 @@ Singleton {
         const e = item, open = [{ text: "Open page", run: () => { aim = e.path; show(e.page); } }];
         if (e.kind === "flip") return [{ text: Config.value(e.path) ? "Turn off" : "Turn on", run: () => set(e.path, !Config.value(e.path)) }].concat(open);
         if (e.kind === "pick") return e.options.map(o => ({ text: o[0], run: () => set(e.path, o[1]) })).concat(open);
+        if (e.kind === "page") return [{ text: "Open " + e.name.toLowerCase(), run: e.go }].concat(open);
         return open;
     }
 
@@ -277,7 +289,7 @@ Singleton {
     FileView { id: own; path: "/proc/self/stat"; blockAllReads: true }
     Timer {
         property var last: null
-        interval: 1000; repeat: true; triggeredOnStart: true; running: root.open && root.page === 3
+        interval: 1000; repeat: true; triggeredOnStart: true; running: root.open && root.page === 4
         onRunningChanged: if (running) { last = null; root.cost = -1; }
         onTriggered: {
             own.reload();

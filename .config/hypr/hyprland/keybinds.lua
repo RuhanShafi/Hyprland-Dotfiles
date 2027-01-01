@@ -110,7 +110,10 @@ bind(mainMod .. " + R", "Launcher: Open apps, windows, files and commands", hl.d
 bind(mainMod .. " + V", "Clipboard: Show everything you have copied", hl.dsp.exec_cmd(shell .. "clipboard toggle"))
 bind(mainMod .. " + C", "Calendar: Show your events and add new ones", hl.dsp.exec_cmd(shell .. "calendar toggle"))
 bind(mainMod .. " + I", "Settings: Change how the shell looks and works", hl.dsp.exec_cmd(shell .. "settings toggle"))
-bind(mainMod .. " + Tab", "Overview: Show every workspace", hl.dsp.exec_cmd(shell .. "overview next"))
+-- Straight to the shell, which also hears when the keys are let go (Settings, Overview, "Go when you let go").
+bind(mainMod .. " + Tab", "Overview: Show every workspace", hl.dsp.global("cyberacme:overview"))
+-- 133 is the left Super key. By its name this is not heard while Tab is still down.
+hl.bind(mainMod .. " + code:133", hl.dsp.global("cyberacme:overview-super"), { release = true, transparent = true, non_consuming = true, ignore_mods = true })
 
 -- Logout Menu
 bind("CTRL + ALT + Delete", "Power: Lock, sleep, log out, restart or shut down", hl.dsp.exec_cmd(shell .. "session toggle || wlogout"))

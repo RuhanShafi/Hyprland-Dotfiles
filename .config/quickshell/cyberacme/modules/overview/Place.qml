@@ -7,6 +7,7 @@ import qs.services as S
 Item {
     id: root
     required property int index
+    property int rank: index           // in the list
     property bool target: false        // a window is being dragged onto it
     signal dragged(var window, point at)
     signal dropped()
@@ -16,7 +17,7 @@ Item {
     readonly property string number: String(index + 1)
     clip: true
 
-    Rectangle { width: parent.width; height: 1; color: Theme.line; visible: root.index > 0 && !root.chosen }
+    Rectangle { width: parent.width; height: 1; color: Theme.line; visible: root.rank > 0 && !root.chosen }
     Block { anchors { fill: parent; margins: 2 } visible: root.target; color: Theme.tile; outline: Theme.acid }
 
     Build {
@@ -72,7 +73,7 @@ Item {
                     }
                     onReleased: if (moving) root.dropped()
                     onCanceled: if (moving) root.dropped()
-                    onClicked: mouse => { if (moving) return; if (mouse.button === Qt.MiddleButton) entry.modelData.wayland?.close(); else S.Overview.goWindow(entry.modelData); }
+                    onClicked: mouse => { if (moving) return; if (mouse.button === Qt.MiddleButton) S.Closing.close(entry.modelData); else S.Overview.goWindow(entry.modelData); }
                 }
             }
         }

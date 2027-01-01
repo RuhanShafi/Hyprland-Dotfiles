@@ -12,7 +12,7 @@ Item {
     readonly property real w: width
     readonly property real h: height
     clip: true
-    Loader { anchors.fill: parent; sourceComponent: ({ Colours: colours, Bars: bars, Windows: windows, Motion: motion, Typeface: type, Notifications: notes, Launcher: launcher, Lock: lock, Levels: levels, Changes: changes })[root.page] ?? null }
+    Loader { anchors.fill: parent; sourceComponent: ({ Colours: colours, Bars: bars, Windows: windows, Overview: overview, Motion: motion, Typeface: type, Notifications: notes, Launcher: launcher, Lock: lock, Levels: levels, Shortcuts: shortcuts, Changes: changes })[root.page] ?? null }
 
     Component { id: colours; Column { Repeater { model: [Theme.accent, Theme.music, Theme.bone, Theme.acid, Theme.quiet, Theme.signal, Theme.line, Theme.tile]; Rectangle { required property color modelData; required property int index; width: root.w; height: root.h * [0.3, 0.16, 0.1, 0.05, 0.13, 0.03, 0.12, 0.11][index]; color: modelData } } } }
     Component {
@@ -39,6 +39,7 @@ Item {
             Pane { x: root.pad + 6; y: 20 + (root.h - 20 + Config.windows.between * 2) / 2; width: root.w - 2 * root.pad - 12; height: root.h / 2 + 40; zoom: 2.4; edge: Theme.steel }
         }
     }
+    Component { id: overview; Item { Model { view: Config.overview.view; height: Math.max(root.h, root.w * 9 / 16); width: height * 16 / 9; x: (root.w - width) / 2; y: (root.h - height) / 2 } } }
     Component { id: motion; Build { still: true; seed: 0.37; amount: Config.motion.enabled ? 0.52 : 1; cell: 9; from: Qt.vector2d(0, 1); Image { anchors.fill: parent; fillMode: Image.PreserveAspectCrop; source: S.Settings.shot(2, true); asynchronous: true } } }
     Component { id: type; Rectangle { color: Theme.bone; Title { anchors.centerIn: parent; color: Theme.ink; text: "R7g"; font.pixelSize: Math.min(root.h * 0.6, (root.w - 2 * root.pad) / 2.2) } } }
     Component { id: notes; Item { Shot { anchors.fill: parent; source: S.Settings.shot(6, true) } Column { x: root.pad + 6; y: root.h * 0.12; spacing: 12; opacity: S.Notifications.silenced ? 0.35 : 1; scale: 0.76; transformOrigin: Item.TopLeft; Repeater { model: Config.notifications.popups; Note {} } } } }
@@ -53,6 +54,7 @@ Item {
     }
     // The hours of the day, coloured while the night light is on.
     Component { id: levels; Column { spacing: 4; Repeater { model: 24; Rectangle { required property int index; width: root.w; height: (root.h - 23 * 4) / 24; color: S.Settings.isNight(index * 60 + 30) ? Theme.accent : Theme.dim } } } }
+    Component { id: shortcuts; Item { Board { bare: true; height: root.h * 0.8; width: height * 2.1; x: root.pad + 12; y: root.h * 0.1 } } }
     // Every setting there is, the changed ones in green.
     Component {
         id: changes

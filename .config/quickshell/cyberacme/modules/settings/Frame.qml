@@ -54,7 +54,7 @@ Item {
                 Rectangle { width: 10; height: 10; color: Theme.acid; anchors.verticalCenter: parent.verticalCenter }
                 Small { font.pixelSize: 13; text: "puts one back" }
             }
-            Press { height: 34; size: 13; text: root.all ? "Reset all" : "Reset page"; danger: root.all && root.any; enabled: root.any; onPressed: if (root.all) S.Settings.resetAll(); else S.Settings.resetPage(root.page) }
+            Press { visible: root.all || S.Settings.all.some(e => e.page === root.page); height: 34; size: 13; text: root.all ? "Reset all" : "Reset page"; danger: root.all && root.any; enabled: root.any; onPressed: if (root.all) S.Settings.resetAll(); else S.Settings.resetPage(root.page) }
             Ticks { page: root.page; reach: blades.reach; anchors.verticalCenter: parent.verticalCenter }
         }
     }

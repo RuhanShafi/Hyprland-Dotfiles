@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import qs.theme
 import qs.config
 import qs.services
@@ -75,7 +76,8 @@ ShellRoot {
         Notices.Popups { screen: Quickshell.screens.find(s => s.name === Notifications.screen) ?? null }
     }
     LazyLoader { active: Session.present; Leaving.Session { screen: Quickshell.screens.find(s => s.name === Session.screen) ?? null } }
-    LazyLoader { active: Overview.present; Spaces.Overview { screen: Quickshell.screens.find(s => s.name === Overview.screen) ?? null } }
+    LazyLoader { active: Overview.present && Overview.view === "stack"; Spaces.Overview { screen: Quickshell.screens.find(s => s.name === Overview.screen) ?? null } }
+    LazyLoader { active: Overview.present && Overview.view !== "stack"; Spaces.Flip { screen: Quickshell.screens.find(s => s.name === Overview.screen) ?? null } }
     LazyLoader { active: Shortcuts.present; Keyboard.Shortcuts { screen: Quickshell.screens.find(s => s.name === Shortcuts.screen) ?? null } }
     LazyLoader { active: Clipboard.present; Copies.Clipboard { screen: Quickshell.screens.find(s => s.name === Clipboard.screen) ?? null } }
     LazyLoader { active: Launcher.present; Opening.Launcher { screen: Quickshell.screens.find(s => s.name === Launcher.screen) ?? null } }
@@ -129,7 +131,13 @@ ShellRoot {
         function count(): int { return Notifications.count; }
     }
     IpcHandler { target: "session"; function toggle(): void { Session.toggle(); } function close(): void { Session.close(); } }
-    IpcHandler { target: "overview"; function next(): void { Overview.next(1); } function close(): void { Overview.leave(); } }
+    // Straight from Hyprland's keys (keybinds.lua), so that it is known when they are let go.
+    GlobalShortcut { appid: "cyberacme"; name: "overview"; description: "Super + Tab"; onPressed: Overview.press(1); onReleased: Overview.release("tab") }
+    GlobalShortcut { appid: "cyberacme"; name: "overview-super"; description: "Super let go"; onReleased: Overview.release("mod") }
+    IpcHandler { target: "overview"; function next(): void { Overview.next(1); } function previous(): void { Overview.next(-1); }
+        // Example: ipc call overview view windows
+        function view(name: string): string { if (!["stack", "workspaces", "windows"].includes(name)) return "One of: stack, workspaces, windows"; Settings.set("overview.view", name); return name; }
+        function close(): void { Overview.leave(); } }
     IpcHandler { target: "shortcuts"; function toggle(): void { Shortcuts.toggle(); } function close(): void { Shortcuts.close(); } }
     IpcHandler { target: "clipboard"; function toggle(): void { Clipboard.toggle(); } function close(): void { Clipboard.close(); } function clear(): void { Clipboard.clear(); } function count(): int { return Clipboard.all.length; } }
     IpcHandler { target: "launcher"; function toggle(): void { Launcher.toggle(); } function close(): void { Launcher.close(); } }

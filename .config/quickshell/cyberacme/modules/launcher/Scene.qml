@@ -41,7 +41,9 @@ Item {
         Picture { id: view; keep: true; detail: Qt.size(1140, 641); visible: root.window === null && !(root.shot !== "" && photo.status === Image.Ready); anchors.fill: parent; source: root.paper; live: 0.07; cell: 6; enter: 340 }
         Rectangle { anchors.fill: parent; visible: root.window !== null || (root.shot !== "" && photo.status === Image.Ready); color: Theme.ink }
         Image { id: photo; anchors.fill: parent; source: root.shot; sourceSize: Qt.size(1520, 855); fillMode: Image.PreserveAspectFit; asynchronous: true; autoTransform: true; mipmap: true }
-        ScreencopyView { anchors.centerIn: parent; constraintSize: Qt.size(root.width, root.height); captureSource: root.window; live: S.Launcher.open }
+        ScreencopyView { id: film; anchors.centerIn: parent; constraintSize: Qt.size(root.width, root.height); captureSource: S.Closing.views.includes(root.window) ? null : root.window }
+        // Not `live`, which asks for every frame: see services/Closing.qml.
+        Timer { interval: 66; repeat: true; running: S.Launcher.open && film.hasContent; onTriggered: film.captureFrame() }
         Rectangle { visible: root.shot === "" && root.what !== "" && root.window === null; anchors.centerIn: parent; width: 176; height: 176; color: Theme.ink; Glyph { anchors.centerIn: parent; width: 96; height: 96; name: root.about?.symbol || "app-files" } }
     }
 }
