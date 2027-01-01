@@ -20,7 +20,7 @@ BarItem {
         id: mark
         property bool settled: false
         visible: root.current >= 0
-        y: Math.max(0, root.current) * root.cell; width: 48; height: root.cell - 2; bottomRight: 10; color: Theme.acid
+        y: Math.max(0, root.current) * root.cell; width: 48; height: root.cell - 2; bottomRight: 10; flipX: root.far; color: Theme.acid
         Behavior on y { enabled: mark.settled; NumberAnimation { duration: Theme.enter; easing.type: Easing.OutCubic } }
         Timer { interval: 500; running: mark.visible; onTriggered: mark.settled = true }
     }

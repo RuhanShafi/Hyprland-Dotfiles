@@ -41,8 +41,9 @@ Item {
 
         Rectangle { anchors.fill: parent; color: Theme.panel }
         Image { anchors.fill: parent; source: "file://" + S.Session.wall; asynchronous: true; cache: false; fillMode: Image.PreserveAspectCrop }
-        Rectangle { width: 960; height: Config.bar.topSize / 2; color: Theme.ink }
-        Rectangle { width: Config.bar.railSize / 2; height: 540; color: Theme.ink }
+        readonly property string on: root.monitor?.name ?? ""
+        Rectangle { y: S.Sides.bottom(sheet.on) > 0 ? 540 - height : 0; width: 960; height: S.Sides.size(sheet.on, "top") / 2; color: Theme.ink }
+        Rectangle { x: S.Sides.right(sheet.on) > 0 ? 960 - width : 0; width: S.Sides.size(sheet.on, "rail") / 2; height: 540; color: Theme.ink }
         Repeater {
             model: ScriptModel { values: root.windows.slice().sort((p, q) => ((p.lastIpcObject?.floating ?? false) - (q.lastIpcObject?.floating ?? false)) || (q.lastIpcObject?.focusHistoryID ?? 0) - (p.lastIpcObject?.focusHistoryID ?? 0)) }
             Rectangle {
@@ -83,6 +84,7 @@ Item {
             readonly property color dark: Theme.ink
             readonly property color light: root.used ? Theme.mix(Theme.accent, Theme.ink, 0.35) : Theme.mix(Theme.tile, Theme.ink, 0.1)
             readonly property color hot: root.used ? Theme.mix(Theme.bone, Theme.ink, 0.15) : Theme.mix(Theme.tile, Theme.bone, 0.12)
+            readonly property real jolt: 0
             fragmentShader: Qt.resolvedUrl("../../theme/shaders/data.frag.qsb")
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: if (root.chosen) S.Overview.go(root.index); else S.Overview.choose(root.index) }

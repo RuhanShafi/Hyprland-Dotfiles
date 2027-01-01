@@ -13,6 +13,7 @@ layout(std140, binding = 0) uniform buf {
     float reach;     // how far the dark squares come in from each end
     float blend;     // 0 = first wallpaper, 1 = second
     float exact;     // 0 when the wallpaper moves, so only highlights are drawn
+    float turned;    // 1 = the open edge is on the left, or at the top
     vec4 light;
     vec4 dark;
 };
@@ -34,6 +35,7 @@ void main() {
     bool tall = size.y > size.x;
     float along = tall ? middle.y : middle.x, total = max(size.x, size.y);
     float across = tall ? middle.x / size.x : middle.y / size.y;
+    if (turned > .5) across = 1. - across;
 
     // Squares of the wallpaper: solid at the closed edge, gone at the open one.
     vec2 at = (origin + middle) / area;

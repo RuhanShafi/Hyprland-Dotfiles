@@ -8,6 +8,7 @@ Item {
     id: root
     required property string moduleId
     required property var bar
+    readonly property bool far: bar.far ?? false // on the right, or at the bottom
     property bool available: true      // false removes the item and closes the gap
     property bool stretch: false       // takes the space nothing else needs
     property bool see: false           // leaves out the dark background, so the wallpaper shows
@@ -31,7 +32,7 @@ Item {
     Rectangle {
         z: 10; visible: root.open && root.popout !== "tray"; color: Theme.acid
         width: root.bar.horizontal ? parent.width : 4; height: root.bar.horizontal ? 3 : parent.height
-        anchors.bottom: parent.bottom
+        x: root.far && !root.bar.horizontal ? parent.width - width : 0; y: root.bar.horizontal && !root.far ? parent.height - height : 0
     }
 
     Rectangle { anchors.fill: parent; color: Theme.tile; visible: root.highlight && root.hovered; z: -1 }

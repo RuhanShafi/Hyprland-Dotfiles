@@ -14,18 +14,29 @@ Singleton {
             top: ["music", "wallpaper", "cpu", "memory", "temperature", "network", "weather", "clock"],
             rail: ["menu", "workspaces", "wallpaper", "status", "tray", "bluetooth", "volume", "battery", "notifications"],
             spectrum: true,
+            // Which edge, for each screen: on its own, and what differs while another one is connected.
+            places: {},
+            docked: {},
             topSize: 30,
             railSize: 48
         },
         fonts: {
-            // The first one installed is used.
-            display: ["KH Interference", "KH Interference TRIAL", "Adwaita Sans"],
-            mono: ["PP Fraktion Mono", "Space Mono", "monospace"],
-            text: ["PP Fraktion Sans", "Adwaita Sans", "sans-serif"]
+            // The first one installed is used: Nerd Fonts that terminals often come with, then whatever there is.
+            display: ["JetBrainsMono Nerd Font", "CaskaydiaCove Nerd Font", "FiraCode Nerd Font", "Hack Nerd Font", "MesloLGS Nerd Font", "monospace"],
+            mono: ["JetBrainsMono Nerd Font", "CaskaydiaCove Nerd Font", "FiraCode Nerd Font", "Hack Nerd Font", "MesloLGS Nerd Font", "monospace"],
+            text: ["JetBrainsMono Nerd Font", "CaskaydiaCove Nerd Font", "FiraCode Nerd Font", "Hack Nerd Font", "MesloLGS Nerd Font", "sans-serif"]
         },
-        colours: { followWallpaper: true },
-        // windows: blocks when a window opens or closes.
-        motion: { enabled: true, windows: true },
+        // panels: how much of the wallpaper dark areas take, in percent. contrast: the least a colour has on ink.
+        colours: { followWallpaper: true, terminal: true, panels: 55, contrast: 6 },
+        // windows, workspaces: blocks when a window opens or closes, or the workspace changes.
+        // speed: how long things take, 1 is normal. cell: the size of a block. pictures: never quite settle,
+        // restless: by how much, in percent. saver: pictures stand still on battery. drift: how fast the settings pages pass by,
+        // in percent, and driftSaver: not on battery.
+        motion: { enabled: true, windows: true, workspaces: true, speed: 1, cell: 6, pictures: true, restless: 100, saver: false, drift: 100, driftSaver: false },
+        // Given to Hyprland while the shell runs. Its own appearance.lua has the same values.
+        windows: { edge: 8, between: 6, border: 2, corner: 14, corners: "cut", active: 90, others: 80, blur: 5, shadow: true, tint: true },
+        // fold: windows from a monitor you unplug move to the same workspace on the other screen. split_workspaces.lua reads this.
+        workspaces: { fold: true },
         osd: { levelMs: 1500, eventMs: 3000 },
         // coverEffect: album covers as moving data, like every other picture.
         media: { coverEffect: true },
@@ -37,12 +48,22 @@ Singleton {
         // How many copied things to keep, besides what is pinned.
         clipboard: { keep: 100 },
         // How many wallpapers the launcher picks each time, one for each option, and the biggest file it takes.
-        launcher: { pictures: 48, maxMb: 20 },
-        // effects: the falling desktop and moving pictures. slideshow: a new picture every so many minutes.
-        lock: { effects: true, slideshow: true, minutes: 1, pictures: "~/Pictures/Wallpapers", maxMb: 20 },
+        // start: the category it opens on, or "Last". often: most used first. web: offer a search.
+        launcher: { pictures: 48, maxMb: 20, start: "Apps", often: true, web: true },
+        // effects: all of these at once. fall, rise: the desktop comes apart, and back together. pace: how long both take, 1 is normal.
+        // cell: the size of a block. heap: what is left along the bottom, jumps: how far it jumps as you type, restless: how much of
+        // the picture is loose, dim: how much darker it is, all in percent. shake: a wrong password tears the picture. slideshow: a new picture every so many minutes.
+        // music, notices: show what is playing, and how many notifications wait. events: today's and the next one, as "off", "time" or "title".
+        lock: { effects: true, fall: true, rise: true, pace: 1, cell: 6, heap: 100, jumps: 100, shake: true, restless: 100, dim: 20, slideshow: true, minutes: 1, music: true, notices: true, events: "title", pictures: "~/Pictures/Wallpapers", maxMb: 20 },
         volume: { step: 5 },
         brightness: { step: 5, min: 1 },
-        night: { temperature: 5000 },
+        // soon: minutes before an event that the clock counts down, or 0. add: the calendar new events go to, by its id.
+        // stay: reminders wait until you close them.
+        calendar: { soon: 60, add: "", stay: true },
+        // Minutes without touching anything. Same as hypridle.conf; scripts/timers.py passes on changes.
+        idle: { dim: 2.5, lock: 5, off: 5.5, sleep: 30 },
+        // Same as hyprsunset.conf, passed on in the same way.
+        night: { temperature: 5000, from: "18:00", to: "7:30" },
         battery: { warn: 30, critical: 15 },
         temperature: { critical: 80 },
         weather: { city: "Canberra", minutes: 60 }
@@ -52,28 +73,57 @@ Singleton {
     // Why the settings file could not be used, or "" when all is well.
     property string problem: ""
 
-    readonly property var bar: section("bar")
-    readonly property var fonts: section("fonts")
-    readonly property var colours: section("colours")
-    readonly property var motion: calm ? Object.assign(section("motion"), { enabled: false }) : section("motion")
-    // The lock screen has its own switch for effects, and sets this when it is off.
-    property bool calm: false
-    readonly property var osd: section("osd")
-    readonly property var media: section("media")
-    readonly property var nowPlaying: section("nowPlaying")
-    readonly property var notifications: section("notifications")
-    readonly property var session: section("session")
-    readonly property var clipboard: section("clipboard")
-    readonly property var launcher: section("launcher")
-    readonly property var lock: section("lock")
-    readonly property var volume: section("volume")
-    readonly property var brightness: section("brightness")
-    readonly property var night: section("night")
-    readonly property var battery: section("battery")
-    readonly property var temperature: section("temperature")
-    readonly property var weather: section("weather")
+    // Each goes through text, so that a change in one section does not disturb what reads another.
+    readonly property string barText: JSON.stringify(section("bar"))
+    readonly property var bar: JSON.parse(barText)
+    readonly property string fontsText: JSON.stringify(section("fonts"))
+    readonly property var fonts: JSON.parse(fontsText)
+    readonly property string coloursText: JSON.stringify(section("colours"))
+    readonly property var colours: JSON.parse(coloursText)
+    readonly property string motionText: JSON.stringify(locking ? lockMotion : section("motion"))
+    readonly property var motion: JSON.parse(motionText)
+    // The lock screen moves in its own way. lock.qml sets `locking`; its picture in the settings menu uses lockMotion.
+    property bool locking: false
+    readonly property var lockMotion: { const all = section("motion"), mine = section("lock"); return Object.assign(all, { enabled: all.enabled && mine.effects, speed: mine.pace, cell: mine.cell, pictures: mine.restless > 0, restless: mine.restless }); }
+    readonly property string windowsText: JSON.stringify(section("windows"))
+    readonly property var windows: JSON.parse(windowsText)
+    readonly property string workspacesText: JSON.stringify(section("workspaces"))
+    readonly property var workspaces: JSON.parse(workspacesText)
+    readonly property string osdText: JSON.stringify(section("osd"))
+    readonly property var osd: JSON.parse(osdText)
+    readonly property string mediaText: JSON.stringify(section("media"))
+    readonly property var media: JSON.parse(mediaText)
+    readonly property string nowPlayingText: JSON.stringify(section("nowPlaying"))
+    readonly property var nowPlaying: JSON.parse(nowPlayingText)
+    readonly property string notificationsText: JSON.stringify(section("notifications"))
+    readonly property var notifications: JSON.parse(notificationsText)
+    readonly property string sessionText: JSON.stringify(section("session"))
+    readonly property var session: JSON.parse(sessionText)
+    readonly property string clipboardText: JSON.stringify(section("clipboard"))
+    readonly property var clipboard: JSON.parse(clipboardText)
+    readonly property string launcherText: JSON.stringify(section("launcher"))
+    readonly property var launcher: JSON.parse(launcherText)
+    readonly property string lockText: JSON.stringify(section("lock"))
+    readonly property var lock: JSON.parse(lockText)
+    readonly property string volumeText: JSON.stringify(section("volume"))
+    readonly property var volume: JSON.parse(volumeText)
+    readonly property string brightnessText: JSON.stringify(section("brightness"))
+    readonly property var brightness: JSON.parse(brightnessText)
+    readonly property string calendarText: JSON.stringify(section("calendar"))
+    readonly property var calendar: JSON.parse(calendarText)
+    readonly property string idleText: JSON.stringify(section("idle"))
+    readonly property var idle: JSON.parse(idleText)
+    readonly property string nightText: JSON.stringify(section("night"))
+    readonly property var night: JSON.parse(nightText)
+    readonly property string batteryText: JSON.stringify(section("battery"))
+    readonly property var battery: JSON.parse(batteryText)
+    readonly property string temperatureText: JSON.stringify(section("temperature"))
+    readonly property var temperature: JSON.parse(temperatureText)
+    readonly property string weatherText: JSON.stringify(section("weather"))
+    readonly property var weather: JSON.parse(weatherText)
 
     function sameKind(a, b) {
+        if (typeof a === "number" && !isFinite(a)) return false;
         return Array.isArray(a) === Array.isArray(b) && typeof a === typeof b;
     }
 
@@ -85,22 +135,51 @@ Singleton {
         return out;
     }
 
+    function known(path) { const [name, key] = path.split("."); return name in defaults && key in defaults[name]; }
+    function initial(path) { const [name, key] = path.split("."); return defaults[name][key]; }
+    function value(path) { const [name, key] = path.split("."); return root[name][key]; }
+    function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+
     // Returns false, and saves nothing, if the setting does not exist or the file needs fixing.
-    function set(path, value) {
-        const [name, key] = path.split(".");
-        if (problem !== "" || !(name in defaults) || !(key in defaults[name]) || !sameKind(value, defaults[name][key]))
-            return false;
-        const next = JSON.parse(JSON.stringify(overrides));
-        next[name] = next[name] ?? {};
-        if (JSON.stringify(value) === JSON.stringify(defaults[name][key])) delete next[name][key];
-        else next[name][key] = value;
-        if (Object.keys(next[name]).length === 0) delete next[name];
-        overrides = next;
-        file.setText(JSON.stringify(Object.assign({ version: version }, next), null, 2) + "\n");
+    function set(path, value) { return setAll([[path, value]]); }
+    // Several at once, undone together.
+    function setAll(pairs) {
+        if (problem !== "" || !pairs.every(p => known(p[0]) && sameKind(p[1], initial(p[0])))) return false;
+        const before = pairs.map(p => [p[0], section(p[0].split(".")[0])[p[0].split(".")[1]]]);
+        if (pairs.every((p, i) => same(p[1], before[i][1]))) return true;
+        put(pairs);
+        const last = past[past.length - 1], now = Date.now();
+        // One pull on a slider is one change.
+        if (last && now - last.time < 1500 && pairs.length === 1 && last.list.length === 1 && last.list[0][0] === pairs[0][0]) { last.time = now; pastChanged(); }
+        else past = [...past, { time: now, list: before }].slice(-50);
+        changed(pairs.map(p => p[0]));
         return true;
     }
+    property var past: []              // what Undo goes back to: { time, list: [[path, value]] }
+    signal changed(var paths)
+    function undo() {
+        const last = past[past.length - 1];
+        if (!last || problem !== "") return;
+        past = past.slice(0, -1); put(last.list); changed(last.list.map(p => p[0]));
+    }
+    function put(pairs) {
+        const next = JSON.parse(JSON.stringify(overrides));
+        for (const [path, value] of pairs) {
+            const [name, key] = path.split(".");
+            next[name] = next[name] ?? {};
+            if (same(value, defaults[name][key])) delete next[name][key];
+            else next[name][key] = value;
+            if (Object.keys(next[name]).length === 0) delete next[name];
+        }
+        overrides = next; save.restart();
+    }
+    // Everything that differs from the defaults, as paths.
+    readonly property var differing: [].concat(...Object.keys(overrides).filter(n => n in defaults).map(n => Object.keys(overrides[n]).filter(k => k in defaults[n] && sameKind(overrides[n][k], defaults[n][k])).map(k => n + "." + k)))
+    // Waits for a slider to rest. Until then the file is older than what is here.
+    Timer { id: save; interval: 150; onTriggered: file.setText(JSON.stringify(Object.assign({ version: root.version }, root.overrides), null, 2) + "\n") }
 
     function read(text) {
+        if (save.running) return;
         try {
             const data = text.trim() === "" ? {} : JSON.parse(text);
             if (typeof data !== "object" || data === null || Array.isArray(data)) throw new Error("expected { }");

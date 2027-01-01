@@ -28,13 +28,13 @@ Singleton {
     function show() {
         const here = Popouts.focused();
         if (open || here === "" || Session.open) return;
-        Popouts.close(); Overview.leave(); Shortcuts.close(); Clipboard.close(); gone.stop();
+        Popouts.close(); Overview.leave(); Shortcuts.close(); Clipboard.close(); Settings.close(); gone.stop();
         Hyprland.refreshToplevels(); readFolder(home); programs.running = true;
-        deal(); now = new Date(); find = ""; hits = []; at = {}; act = 0; group = 3; screen = here; open = present = true;
+        deal(); now = new Date(); find = ""; hits = []; at = {}; act = 0; if (Config.launcher.start !== "Last") group = Math.max(0, groups.findIndex(g => g.name === Config.launcher.start)); screen = here; open = present = true;
     }
     function close() { if (!open) return; open = false; gone.restart(); more.restart(); }
     function toggle() { if (open) close(); else show(); }
-    Timer { id: gone; interval: 460; onTriggered: root.present = false }
+    Timer { id: gone; interval: 460 * Math.max(1, Config.motion.speed); onTriggered: root.present = false }
     Connections {
         target: Hyprland
         enabled: root.open
@@ -75,8 +75,15 @@ Singleton {
         if (name === "Windows") return windows;
         if (name !== "Apps") return apps.filter(a => kinds[name].includes(a.look2));
         if (text === "") return apps;
-        return sum.concat(apps.slice(0, 7), windows.slice(0, 3), files.slice(0, 4), apps.length + windows.length + files.length === 0 ? commands.slice(0, 3) : [], [{ key: "web", kind: "web", name: "Search for " + find.trim(), note: "Web", symbol: "search", look: "" }]);
+        return sum.concat(planning, apps.slice(0, 7), pages, dates, windows.slice(0, 3), files.slice(0, 4), apps.length + windows.length + files.length === 0 ? commands.slice(0, 3) : [], !Config.launcher.web ? [] : [{ key: "web", kind: "web", name: "Search for " + find.trim(), note: "Web", symbol: "search", look: "" }]);
     }
+    // Events by name, and "add lunch tomorrow 1pm" makes one.
+    readonly property var dates: text.length < 2 || !Agenda.present ? [] : Agenda.upcoming.filter(e => words.every(w => (e.title + " " + e.place).toLowerCase().includes(w))).slice(0, 3)
+        .map(e => ({ key: "event:" + e.key, kind: "event", event: e, name: e.title, note: Agenda.short(e.first), more: Agenda.when(e) + (e.place ? ", " + e.place : ""), look: "", symbol: "calendar" }))
+    readonly property var planning: { const m = find.match(/^add\s+(\S.*)$/i); return !m || !Agenda.present || !Agenda.place ? [] : [{ key: "add", kind: "add", name: m[1].trim(), note: "New event", more: "Goes to " + Agenda.place.name + ". Say when in plain words, such as fri 3pm", look: "", symbol: "calendar" }]; }
+    // The settings menu and its pages, by name.
+    readonly property var pages: text.length < 2 ? [] : [{ page: -1, name: "Settings", words: "settings shell preferences" }].concat(Settings.pages.map((p, i) => ({ page: i, name: p.name + " settings", words: (p.name + " settings " + p.about).toLowerCase() })))
+        .filter(p => words.every(w => p.words.includes(w))).slice(0, 2).map(p => ({ key: "settings:" + p.page, kind: "settings", name: p.name, note: "Shell", more: "Change how the shell looks and works", look: "", symbol: "settings", page: p.page }))
     readonly property var totals: text === "" ? [] : groups.map((g, i) => g.name === "Apps" ? apps.length : listOf(i).length)
 
     // Apps, most used first, one of each name.
@@ -84,7 +91,7 @@ Singleton {
         if (!present) return [];
         const seen = new Set();
         return DesktopEntries.applications.values.filter(e => !e.noDisplay && e.name && e.command.length > 0)
-            .sort((a, b) => (counts[b.id] ?? 0) - (counts[a.id] ?? 0) || a.name.localeCompare(b.name))
+            .sort((a, b) => (Config.launcher.often ? (counts[b.id] ?? 0) - (counts[a.id] ?? 0) : 0) || a.name.localeCompare(b.name))
             .filter(e => !seen.has(e.name) && seen.add(e.name))
             .map(e => ({ key: "app:" + e.id, kind: "app", id: e.id, entry: e, name: Apps.brief(e.name).replace(/ \(Launcher\)$/, ""), look: e.id, look2: Apps.symbol(e.id).replace("app-", ""), symbol: "",
                 words: [e.name, Apps.brief(e.name), e.genericName, e.id].concat(e.keywords).join(" ").toLowerCase() }));
@@ -223,6 +230,9 @@ Singleton {
         if (k === "file") return [{ text: "Open", run: () => start(["xdg-open", path]) }, { text: "Show in folder", run: () => start(["sh", "-c", 'dbus-send --session --print-reply --dest=org.freedesktop.FileManager1 /org/freedesktop/FileManager1 org.freedesktop.FileManager1.ShowItems array:string:"$1" string:"" || xdg-open "$2"', "sh", Clipboard.address(path), parent(path)]) },
             { text: "Copy", run: () => start(["sh", "-c", 'printf "%s\\r\\n" "$1" | wl-copy --type text/uri-list', "sh", Clipboard.address(path)]) }, { text: "Copy path", run: () => start(["wl-copy", "--", path]) }];
         if (k === "command") return [{ text: "Run in terminal", run: () => perform(thing.name, true) }, { text: "Run hidden", run: () => perform(thing.name, false) }];
+        if (k === "event") return [{ text: "Show the day", run: () => Agenda.show(thing.event.first) }].concat(thing.event.video ? [{ text: "Join call", run: () => Agenda.join(thing.event) }] : [], [{ text: "Copy", run: () => Agenda.copy(thing.event) }]);
+        if (k === "add") return [{ text: "Add", run: () => Agenda.add(thing.name, false) }];
+        if (k === "settings") return [{ text: "Open", run: () => Settings.show(thing.page) }];
         if (k === "sum") return [{ text: "Copy", run: () => start(["wl-copy", "--", thing.name]) }];
         return [{ text: "Search the web", run: () => start(["sh", "-c", 'command -v firefox >/dev/null && exec firefox --search "$1"; exec xdg-open "https://duckduckgo.com/?q=$2"', "sh", find.trim(), encodeURIComponent(find.trim())]) }];
     }
@@ -296,5 +306,6 @@ Singleton {
         command: [Quickshell.shellPath("scripts/pictures.sh"), "shapes", String(Math.round(Config.launcher.maxMb)), Config.session.pictures.replace(/^~/, root.home)]
         stdout: StdioCollector { onStreamFinished: { const found = text.split("\n").filter(l => l).map(l => ({ quick: l[0] === "1", path: l.slice(2) })); if (found.length > 0) root.library = found; } }
     }
-    Timer { id: more; interval: 1500; running: true; onTriggered: gather.running = true }
+    Connections { target: Config; function onLauncherTextChanged() { more.restart(); } function onSessionTextChanged() { root.library = []; more.restart(); } }
+    Timer { id: more; interval: 1500; running: true; onTriggered: { if (gather.running) return restart(); gather.running = true; } }
 }

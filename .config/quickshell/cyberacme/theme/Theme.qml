@@ -21,8 +21,8 @@ Singleton {
     readonly property bool live: Config.colours.followWallpaper && palette.loaded
     property color accent: live ? readable(palette.primary) : "#FFB2BE"
     property color music: live ? readable(palette.tertiary) : "#FFB595"
-    property color panel: live ? mix(palette.surface, ink, 0.45) : "#17191C"
-    property color tile: live ? mix(palette.surfaceContainer, ink, 0.55) : "#24282C"
+    property color panel: live ? mix(palette.surface, ink, 1 - Config.colours.panels / 100) : "#17191C"
+    property color tile: live ? mix(palette.surfaceContainer, ink, Math.min(1, 1.1 - Config.colours.panels / 100)) : "#24282C"
     property color line: live ? mix(palette.outline, ink, 0.78) : "#2A2E32"
     property color quiet: live ? mix(palette.outline, steel, 0.7) : steel
     Behavior on accent { ColorAnimation { duration: root.slow } }
@@ -47,9 +47,9 @@ Singleton {
     readonly property int pad: 24
 
     // Timings, in ms. All are 0 when motion is off.
-    readonly property int quick: Config.motion.enabled ? 100 : 0
-    readonly property int enter: Config.motion.enabled ? 140 : 0
-    readonly property int slow: Config.motion.enabled ? 400 : 0
+    readonly property int quick: Config.motion.enabled ? 100 * Config.motion.speed : 0
+    readonly property int enter: Config.motion.enabled ? 140 * Config.motion.speed : 0
+    readonly property int slow: Config.motion.enabled ? 400 * Config.motion.speed : 0
 
     function mix(a, b, amount) {
         a = Qt.color(a); b = Qt.color(b);
@@ -66,7 +66,7 @@ Singleton {
     }
     // Lightens a colour until it stands out on ink.
     function readable(c) {
-        for (let i = 0; i < 10 && contrast(c, ink) < 6; i++) c = mix(c, "#FFFFFF", 0.12);
+        for (let i = 0; i < 30 && contrast(c, ink) < Config.colours.contrast; i++) c = mix(c, "#FFFFFF", 0.12);
         return Qt.color(c);
     }
     // Ink or bone, whichever is easier to read on `c`.

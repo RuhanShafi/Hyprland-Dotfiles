@@ -13,11 +13,11 @@ BarItem {
     implicitHeight: 54
     highlight: false
     onSecondary: S.Notifications.toggleSilence()
-    Block { anchors.fill: parent; topLeft: 10; color: root.back }
-    Glyph { x: root.waiting ? 6 : 14; y: 17; width: 20; height: 20; name: S.Notifications.silenced ? "bell-off" : "bell"; color: root.front }
+    Block { width: 48; height: 54; topRight: 12; bottomRight: 12; flipX: root.far; color: root.back }
+    Glyph { x: 24 - width / 2; y: root.waiting ? 8 : 17; width: root.waiting ? 18 : 20; height: width; name: S.Notifications.silenced ? "bell-off" : "bell"; color: root.front }
     Label {
-        visible: root.waiting; x: 27; width: 18; y: 18; horizontalAlignment: Text.AlignHCenter
-        font { bold: true; pixelSize: S.Notifications.count > 9 ? 14 : 16 }
+        visible: root.waiting; y: 27; width: 48; horizontalAlignment: Text.AlignHCenter
+        font { bold: true; pixelSize: 15 }
         color: root.front; text: S.Notifications.count > 9 ? "9+" : S.Notifications.count
     }
 }

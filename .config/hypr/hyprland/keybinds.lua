@@ -61,13 +61,13 @@ bind(mainMod .. " + ALT + right", "Skip 5 s: Skip ahead 5 seconds", hl.dsp.exec_
 bind(
 	"XF86AudioRaiseVolume",
 	"Louder: Turn the sound up",
-	hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"),
+	hl.dsp.exec_cmd(shell .. "volume up || wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"),
 	{ locked = true, repeating = true }
 )
 bind(
 	"XF86AudioLowerVolume",
 	"Quieter: Turn the sound down",
-	hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),
+	hl.dsp.exec_cmd(shell .. "volume down || wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),
 	{ locked = true, repeating = true }
 )
 bind("XF86AudioMute", "Mute: Mute the sound", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true })
@@ -108,6 +108,8 @@ bind(mainMod .. " + W", "Wallpaper: Choose a wallpaper", hl.dsp.exec_cmd("skwd-w
 bind(mainMod .. " + slash", "Shortcuts: Show every shortcut", hl.dsp.exec_cmd(shell .. "shortcuts toggle"))
 bind(mainMod .. " + R", "Launcher: Open apps, windows, files and commands", hl.dsp.exec_cmd(shell .. "launcher toggle"))
 bind(mainMod .. " + V", "Clipboard: Show everything you have copied", hl.dsp.exec_cmd(shell .. "clipboard toggle"))
+bind(mainMod .. " + C", "Calendar: Show your events and add new ones", hl.dsp.exec_cmd(shell .. "calendar toggle"))
+bind(mainMod .. " + I", "Settings: Change how the shell looks and works", hl.dsp.exec_cmd(shell .. "settings toggle"))
 bind(mainMod .. " + Tab", "Overview: Show every workspace", hl.dsp.exec_cmd(shell .. "overview next"))
 
 -- Logout Menu

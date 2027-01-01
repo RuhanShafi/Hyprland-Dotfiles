@@ -28,6 +28,73 @@ end
 -- Automatically create workspaces when a new monitor is connected
 hl.on("monitor.added", create_workspaces)
 
+-- ── a monitor goes, or comes back ────────────────────────────────────────────
+-- Its windows move to the same place on a screen that is left: 11 becomes 1, 12 becomes 2. Plugged in
+-- again, each goes back, unless you moved it in the meantime. The shell's settings can turn this off.
+
+local moved = {} -- by window: the workspace it came from, and where it was put
+
+local function wanted()
+	local file = io.open(os.getenv("HOME") .. "/.local/state/cyberacme/settings.json")
+	if not file then
+		return true
+	end
+	local text = file:read("a")
+	file:close()
+	return not text:find('"fold"%s*:%s*false')
+end
+
+local function send(window, id)
+	hl.dispatch(hl.dsp.window.move({ workspace = tostring(id), follow = false, window = "address:" .. window.address }))
+end
+
+local function settle()
+	local here, keep = {}, {}
+	for _, monitor in ipairs(hl.get_monitors()) do
+		here[monitor.id] = true
+	end
+	local function owner(id)
+		return math.floor((id - 1) / workspaces_per_monitor)
+	end
+	local fold = wanted()
+	for _, window in ipairs(hl.get_windows()) do
+		local place, was = window.workspace, moved[window.address]
+		if place and not place.special and place.id > 0 then
+			if was and was.to == place.id and here[owner(was.from)] then
+				send(window, was.from)
+			elseif fold and place.monitor and not here[owner(place.id)] then
+				local to = place.monitor.id * workspaces_per_monitor + (place.id - 1) % workspaces_per_monitor + 1
+				keep[window.address] = { from = place.id, to = to }
+				send(window, to)
+			elseif was and was.to == place.id then
+				keep[window.address] = was
+			end
+		end
+	end
+	moved = keep
+	-- The number keys do not reach a workspace whose screen is gone, so do not stay on one.
+	for _, monitor in ipairs(hl.get_monitors()) do
+		local place = monitor.active_workspace
+		if fold and place and place.id > 0 and not here[owner(place.id)] then
+			hl.dispatch(hl.dsp.focus({ workspace = tostring(monitor.id * workspaces_per_monitor + (place.id - 1) % workspaces_per_monitor + 1) }))
+		end
+	end
+end
+
+-- Hyprland moves the workspaces first. Several changes at once count as one.
+local changes = 0
+local function soon()
+	changes = changes + 1
+	local mine = changes
+	hl.timer(function()
+		if mine == changes then
+			settle()
+		end
+	end, { timeout = 500, type = "oneshot" })
+end
+hl.on("monitor.removed", soon)
+hl.on("monitor.added", soon)
+
 -- ── switching ────────────────────────────────────────────────────────────────
 -- The CyberAcme shell takes a still of the old workspace, then switches (services/Switching.qml).
 -- Without the shell, or if it does not answer in time, this switches by itself.
@@ -39,7 +106,7 @@ hl.on("workspace.active", function()
 end)
 
 local function switch_to(id)
-	if #hl.get_layers({ namespace = "cyberacme:rail" }) == 0 then
+	if #hl.get_layers({ namespace = "cyberacme:reserve" }) == 0 then
 		hl.dispatch(hl.dsp.focus({ workspace = tostring(id) }))
 		return
 	end

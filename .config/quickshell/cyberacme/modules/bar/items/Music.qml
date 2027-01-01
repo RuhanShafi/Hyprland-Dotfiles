@@ -45,12 +45,12 @@ BarItem {
     }
     Item {
         x: 5; width: root.width - 8; height: root.height
-        Block { anchors.fill: parent; color: root.hovered ? Theme.line : Theme.tile; bottomRight: 22 }
+        Block { anchors.fill: parent; color: root.hovered ? Theme.line : Theme.tile; bottomRight: 22; flipY: root.far }
         Words { front: Theme.bone; soft: Theme.quiet }
         // The played part, with the text over it in dark.
         Item {
             width: Math.round(parent.width * Media.progress); height: parent.height; clip: true
-            Block { width: root.width - 8; height: root.height; color: Media.playing ? Theme.music : Theme.quiet; bottomRight: 22 }
+            Block { width: root.width - 8; height: root.height; color: Media.playing ? Theme.music : Theme.quiet; bottomRight: 22; flipY: root.far }
             Words { front: Theme.ink; soft: Theme.ink }
         }
     }

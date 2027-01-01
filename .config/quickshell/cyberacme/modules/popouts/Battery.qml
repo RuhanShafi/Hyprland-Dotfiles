@@ -7,12 +7,12 @@ import qs.services as S
 
 import Quickshell.Services.UPower
 
-// Charge, power mode, wear and turning the computer off.
+// Charge, power mode, wear, and the way to the power screen.
 Item {
     id: root
     readonly property var b: S.BatteryDetails.battery
     readonly property var past: S.BatteryDetails.history
-    implicitHeight: 646 - (S.BatteryDetails.limitPossible ? 0 : 72)
+    implicitHeight: 606 - (S.BatteryDetails.limitPossible ? 0 : 72)
     Component.onCompleted: S.BatteryDetails.read()
     Timer { interval: 60000; repeat: true; running: true; onTriggered: S.BatteryDetails.read() }
 
@@ -71,7 +71,7 @@ Item {
         Switch { anchors { right: parent.right; rightMargin: 24 } y: 20; on: S.BatteryDetails.limited; onToggled: on => S.BatteryDetails.setLimit(on) }
     }
     Item {
-        y: S.BatteryDetails.limitPossible ? 450 : 378; width: root.width; height: 196
+        y: S.BatteryDetails.limitPossible ? 450 : 378; width: root.width; height: 156
         Rectangle {
             y: 6; width: parent.width - 3; height: 88; color: Theme.panel
             Label { x: 24; y: 18; role: "display"; font.pixelSize: 18; text: "Health" }
@@ -79,18 +79,7 @@ Item {
             Label { anchors { right: parent.right; rightMargin: 21 } y: 19; font.bold: true; text: Math.round(S.BatteryDetails.health * 100) + "%" }
             Label { x: 24; y: 56; font.pixelSize: 14; color: Theme.quiet; text: "Holds " + Math.round(S.BatteryDetails.full) + " of " + Math.round(S.BatteryDetails.design) + " Wh" + (S.BatteryDetails.cycles > 0 ? " after " + S.BatteryDetails.cycles.toLocaleString(Qt.locale("en_AU"), "f", 0) + " charges" : "") }
         }
-        // Restart and shut down need a second click within three seconds.
-        Row {
-            id: power
-            x: 24; y: 106; spacing: 6
-            property string sure: ""
-            function run(name, command) { S.Popouts.close(); Quickshell.execDetached(command); }
-            function twice(name, command) { if (sure === name) return run(name, command); sure = name; unsure.restart(); }
-            Timer { id: unsure; interval: 3000; onTriggered: power.sure = "" }
-            Press { width: 143; height: 66; stacked: true; icon: "lock"; text: "Lock"; onPressed: power.run("lock", ["sh", "-c", "exec ~/.config/hypr/hyprlock/cyberacme/lock.sh"]) }
-            Press { width: 143; height: 66; stacked: true; icon: "clear-night"; text: "Sleep"; onPressed: power.run("sleep", ["systemctl", "suspend"]) }
-            Press { width: 143; height: 66; stacked: true; icon: "repeat"; text: power.sure === "restart" ? "Click again" : "Restart"; selected: power.sure === "restart"; onPressed: power.twice("restart", ["systemctl", "reboot"]) }
-            Press { width: 143; height: 66; stacked: true; icon: "shutdown"; text: power.sure === "off" ? "Click again" : "Shut down"; danger: true; onPressed: power.twice("off", ["systemctl", "poweroff"]) }
-        }
+        // Lock, sleep, log out, restart and shut down are all on the power screen.
+        Footer { y: 102; width: parent.width - 3; height: 48; inset: 24; text: "Power options"; onPressed: S.Session.show() }
     }
 }

@@ -7,7 +7,7 @@ Singleton {
     id: root
     // Matched against the window's class, first match wins.
     readonly property var known: [
-        [/claude/i, "claude"], [/firefox|zen|chrom|brave|librewolf|vivaldi/i, "web"],
+        [/claude/i, "claude"], [/calinator|calendar/i, "calendar"], [/firefox|zen|chrom|brave|librewolf|vivaldi/i, "web"],
         [/code|codium|nvim|jetbrains|zed|sublime/i, "code"], [/kitty|alacritty|foot|ghostty|wezterm|konsole|terminal/i, "terminal"],
         [/dolphin|nautilus|thunar|nemo|pcmanfm/i, "files"], [/spotify|pwvucontrol|music/i, "music"],
         [/discord|vesktop|telegram|signal|slack|element/i, "chat"], [/steam|lutris|heroic|gamescope|minecraft/i, "game"],
@@ -16,7 +16,7 @@ Singleton {
     // Everything else goes by the categories in its desktop file.
     readonly property var categories: [
         ["TerminalEmulator", "terminal"], ["WebBrowser", "web"], ["FileManager", "files"], ["Game", "game"],
-        ["InstantMessaging", "chat"], ["Chat", "chat"], ["Email", "chat"], ["Settings", "settings"], ["Development", "code"],
+        ["InstantMessaging", "chat"], ["Chat", "chat"], ["Email", "chat"], ["Settings", "settings"], ["Calendar", "calendar"], ["Development", "code"],
         ["Graphics", "picture"], ["Office", "document"], ["TextEditor", "document"], ["Audio", "music"], ["AudioVideo", "video"], ["Video", "video"], ["System", "settings"]
     ]
 

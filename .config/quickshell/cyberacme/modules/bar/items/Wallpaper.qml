@@ -5,7 +5,7 @@ import qs.services
 import qs.config
 import qs.modules.bar
 
-// An opening onto the wallpaper, in whatever space is left. On the top bar it also shows the music.
+// An opening onto the wallpaper, in whatever space is left. On the horizontal bar it also shows the music.
 BarItem {
     id: root
     stretch: true; interactive: false
@@ -14,7 +14,8 @@ BarItem {
 
     Gap {
         anchors.fill: parent; visible: root.see
-        origin: root.across ? Qt.vector2d(Config.bar.railSize + root.place, 0) : Qt.vector2d(0, root.place)
+        origin: root.across ? Qt.vector2d(Sides.left(root.bar.screen?.name) + root.place, root.far ? root.bar.screen.height - height : 0) : Qt.vector2d(root.far ? root.bar.screen.width - width : 0, root.place)
+        flip: root.far
         area: Qt.vector2d(root.bar.screen.width, root.bar.screen.height)
     }
     Loader {

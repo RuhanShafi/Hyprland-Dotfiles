@@ -14,6 +14,9 @@ layout(std140, binding = 0) uniform buf {
     float cell;
     float tick;
     float seed;
+    vec4 work;       // plates it lies on: from, to, height, all in pixels
+    vec4 pass;
+    vec4 song;
     vec4 color;
     vec4 hot;
     vec4 spark;
@@ -28,9 +31,11 @@ float threshold(vec2 c) {
     }
     return (v + .5) / 64.;
 }
+float under(vec4 plate, float x) { return plate.z - max(0., max(plate.x - x, x - plate.y)); } // slopes down beside it
 void main() {
     vec2 square = floor(vec2(qt_TexCoord0.x, 1. - qt_TexCoord0.y) * size / cell); // counts up from the bottom
-    square.y -= floor(base / cell);
+    float x = (square.x + .5) * cell;
+    square.y -= floor(max(base, max(under(work, x), max(under(pass, x), under(song, x)))) / cell);
     float place = square.x / 10., left = floor(place), step1 = smoothstep(0., 1., fract(place));
     float top = high * (.55 + .4 * mix(random(vec2(left, 1.)), random(vec2(left + 1., 1.)), step1) + .22 * random(vec2(floor(square.x / 4.), 2.)));
     float deep = square.y / max(top, .01);
@@ -40,6 +45,7 @@ void main() {
         float tall = lift * (18. + 44. * column) * near, above = square.y - top;
         on = on || (above > 0. && above < tall && column > .25 && random(floor(square / 2.) + tick + 1.) < .75 * pow(1. - above / tall, .7) + .05);
     }
+    if (square.y < 0.) on = base > 0. && high > .1;
     if (!on) { fragColor = vec4(0.); return; }
     float kind = random(square + 12.);
     vec4 c = kind < .012 ? spark : kind > .93 ? hot : kind > .45 ? color : vec4(color.rgb * .45, 1.);

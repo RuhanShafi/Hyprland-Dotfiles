@@ -37,7 +37,7 @@ Singleton {
     function show() {
         const here = Popouts.focused();
         if (open || here === "" || Session.open) return;
-        Popouts.close(); Overview.leave(); Shortcuts.close(); Launcher.close(); gone.stop();
+        Popouts.close(); Overview.leave(); Shortcuts.close(); Launcher.close(); Settings.close(); gone.stop();
         // Right after a start, Hyprland has not said which window is active, but the window itself has.
         const window = Hyprland.toplevels.values.find(w => w.wayland?.activated) ?? Hyprland.activeToplevel, used = window && window.workspace?.active;
         target = used ? window.address : ""; targetApp = used ? window.wayland?.appId || Overview.app(window) : "";
@@ -47,7 +47,7 @@ Singleton {
     }
     function close() { if (!open) return; open = false; gone.restart(); }
     function toggle() { if (open) close(); else show(); }
-    Timer { id: gone; interval: 420; onTriggered: root.present = false }
+    Timer { id: gone; interval: 420 * Math.max(1, Config.motion.speed); onTriggered: root.present = false }
     Connections {
         target: Hyprland
         enabled: root.open

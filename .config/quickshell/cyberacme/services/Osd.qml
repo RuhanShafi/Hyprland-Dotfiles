@@ -22,7 +22,7 @@ Singleton {
         microphone: { style: "level",  rank: 1, popout: "volume" },
         brightness: { style: "level",  rank: 1 },
         keyboard:   { style: "level",  rank: 1 },
-        awake:      { style: "toggle", rank: 1 },
+        awake:      { style: "toggle", rank: 1, popout: "notifications" },
         silenced:   { style: "toggle", rank: 1, popout: "notifications" },
         night:      { style: "toggle", rank: 1 },
         power:      { style: "toggle", rank: 1, popout: "battery" },

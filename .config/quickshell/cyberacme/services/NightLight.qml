@@ -28,7 +28,7 @@ Singleton {
     }
 
     FileView {
-        path: Quickshell.env("HOME") + "/.config/hypr/hyprsunset.conf"
+        path: Timers.nightFile
         watchChanges: true; onFileChanged: reload(); printErrors: false
         onLoaded: {
             root.schedule = text().replace(/#.*/g, "").split("profile").slice(1).map(part => {

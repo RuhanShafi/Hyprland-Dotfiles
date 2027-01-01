@@ -15,8 +15,10 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
-    anchors { top: true; left: true }
-    margins { top: Config.bar.topSize; left: Config.bar.railSize + 5 + (item?.place ?? 0) }
+    readonly property string on: screen?.name ?? ""
+    readonly property bool far: S.Sides.of(on, "top") === "bottom"
+    anchors { top: !far; bottom: far; left: true }
+    margins { top: S.Sides.top(on); bottom: S.Sides.bottom(on); left: S.Sides.left(on) + 5 + (item?.place ?? 0) }
     // As wide as the title above it.
     implicitWidth: Math.max(390, (item?.width ?? 0) - 8); implicitHeight: 117
     color: "transparent"
@@ -25,15 +27,15 @@ PanelWindow {
     Build {
         anchors.fill: parent
         shown: S.NowPlaying.shown && root.backingWindowVisible
-        from: Qt.vector2d(0, -1)
-        Block { anchors.fill: parent; outline: Theme.music; bottomRight: 22 }
+        from: Qt.vector2d(0, root.far ? 1 : -1)
+        Block { anchors.fill: parent; outline: Theme.music; bottomRight: 22; flipY: root.far }
         // Joined to the bar, so no line on that side.
-        Rectangle { x: Theme.stroke; width: parent.width - 2 * Theme.stroke; height: Theme.stroke; color: Theme.ink }
-        Cover { x: 3; width: 114; height: 114; source: S.NowPlaying.cover }
+        Rectangle { visible: S.Sides.on(root.on, "top"); x: Theme.stroke; y: root.far ? parent.height - height : 0; width: parent.width - 2 * Theme.stroke; height: Theme.stroke; color: Theme.ink }
+        Cover { x: 3; y: root.far ? 3 : 0; width: 114; height: 114; source: S.NowPlaying.cover }
         // Only the words rebuild for a new track.
         Build {
             id: words
-            x: 132; width: root.width - 150; height: 114
+            x: 132; y: root.far ? 3 : 0; width: root.width - 150; height: 114
             Label { y: 11; width: parent.width; role: "display"; font.pixelSize: 20; minimumPixelSize: 14; fontSizeMode: Text.HorizontalFit; text: S.NowPlaying.title }
             Label { y: 40; width: parent.width; font.pixelSize: 15; text: S.NowPlaying.artist }
             Label { y: 62; width: parent.width; font.pixelSize: 13; text: S.NowPlaying.album; color: Theme.quiet }

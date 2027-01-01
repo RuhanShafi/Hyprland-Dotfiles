@@ -15,7 +15,7 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; left: true; right: true; bottom: true }
-    margins { left: Config.bar.railSize; top: Config.bar.topSize }
+    margins { left: Sides.left(output); right: Sides.right(output); top: Sides.top(output); bottom: Sides.bottom(output) }
     color: "transparent"
     mask: Region {}
 
@@ -31,7 +31,7 @@ PanelWindow {
             required property real ph
             required property string screen
             // A little larger, to cover the border too.
-            x: px - 2 - Config.bar.railSize; y: py - 2 - Config.bar.topSize; width: pw + 4; height: ph + 4
+            x: px - 2 - Sides.left(root.output); y: py - 2 - Sides.top(root.output); width: pw + 4; height: ph + 4
             visible: screen === root.output
             readonly property vector2d size: Qt.vector2d(width, height)
             readonly property real cell: 12

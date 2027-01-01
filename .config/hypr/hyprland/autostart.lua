@@ -1,6 +1,13 @@
 -- Autostart Configuration
 -- Programs to launch on Hyprland start
 
+-- Starts hypridle or hyprsunset with the times from the shell's settings, or with their own files if
+-- none were changed there.
+local function timed(kind, program)
+	local script = "~/.config/quickshell/cyberacme/scripts/timers.py"
+	hl.exec_cmd("[ -x " .. script .. " ] && command -v python3 >/dev/null && exec " .. script .. " start " .. kind .. " ~/.local/state/cyberacme; exec " .. program)
+end
+
 hl.on("hyprland.start", function()
 	-- Load plugins
 	hl.exec_cmd("hyprpm reload -n")
@@ -18,7 +25,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("skwd-wall-v2")
 
 	-- Idle daemon
-	hl.exec_cmd("hypridle")
+	timed("idle", "hypridle")
 
 	-- Hyprlock slideshow
 	hl.exec_cmd("~/dotfiles/.config/hypr/hyprlock/slideshow.sh &")
@@ -29,7 +36,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("/usr/bin/gnome-keyring-daemon --start --components=pkcs11,secrets,ssh,gpg")
 
 	-- Blue light filter
-	hl.exec_cmd("hyprsunset")
+	timed("night", "hyprsunset")
 
 	hl.exec_cmd("firefox", { workspace = "1" })
 	hl.exec_cmd("spotify-launcher ", { workspace = "10" })

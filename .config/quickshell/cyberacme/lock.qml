@@ -10,15 +10,16 @@ import qs.modules.lock
 // Start it with .config/hypr/hyprlock/cyberacme/lock.sh, which falls back to hyprlock if this fails.
 ShellRoot {
     id: root
+    readonly property bool stills: Lock.effects && (Config.lock.fall || Config.lock.rise)
     property bool ready: false         // every still is taken, or it took too long
     function lock() { if (ready) return; ready = true; lock.locked = true; }
 
-    Binding { target: Config; property: "calm"; value: !Config.lock.effects }
+    Binding { target: Config; property: "locking"; value: true }
 
     // What each screen shows just before it locks, for the effect. Never saved to disk.
     Variants {
         id: cameras
-        model: root.ready || !Config.motion.enabled || !Config.lock.effects ? [] : Quickshell.screens
+        model: root.ready || !root.stills ? [] : Quickshell.screens
         PanelWindow {
             id: camera
             required property var modelData
@@ -49,7 +50,7 @@ ShellRoot {
     }
     // Locking never waits longer than this for the pictures.
     Timer { interval: 500; running: true; onTriggered: root.lock() }
-    Component.onCompleted: if (!Config.motion.enabled || !Config.lock.effects) root.lock()
+    Component.onCompleted: if (!stills) root.lock()
 
     WlSessionLock {
         id: lock

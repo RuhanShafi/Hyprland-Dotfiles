@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import qs.config
 
 // Decides which popout is open: one at a time, on one screen.
 Singleton {
@@ -19,7 +20,7 @@ Singleton {
         system:    { file: "System.qml",    width: 740, bar: "top" },
         network:   { file: "Network.qml",   width: 600, bar: "top" },
         weather:   { file: "Weather.qml",   width: 700, bar: "top" },
-        calendar:  { file: "Calendar.qml",  width: 636, bar: "top" },
+        calendar:  { file: "Calendar.qml",  width: Agenda.present ? 1056 : 636, bar: "top" },
         music:     { file: "Music.qml",     width: 640, bar: "top" },
         volume:    { file: "Volume.qml",    width: 640, bar: "rail" },
         battery:   { file: "Battery.qml",   width: 640, bar: "rail" },
@@ -40,15 +41,19 @@ Singleton {
         leaving = current; leavingScreen = screen; current = ""; left.restart();
     }
     function isPresent(name, onScreen) { return isOpen(name, onScreen) || (leaving === name && leavingScreen === onScreen); }
-    Timer { id: left; interval: 260; onTriggered: root.leaving = "" }
+    Timer { id: left; interval: 260 * Math.max(1, Config.motion.speed); onTriggered: root.leaving = "" }
 
     // Bar items sign in here, so that a popout opened by a key still lines up with its item.
     property var items: []
+    property bool ready: false         // the bars are up, and with them a place for every panel
     function focused() { return Hyprland.focusedMonitor?.name ?? ""; }
     function openFrom(name) {
         const here = focused();
         const item = items.find(i => i.popout === name && i.available && i.bar.screen.name === here);
-        if (item) toggle(name, here, item.middle());
-        return item !== undefined;
+        // Without its item it hangs from the edge all the same, near where that would be.
+        const empty = (name === "music" && !Media.present) || (name === "battery" && !Power.present);
+        if (!item && (!ready || empty || !(name in panels))) return false;
+        toggle(name, here, item ? item.middle() : 100000);
+        return true;
     }
 }

@@ -15,9 +15,12 @@ PopupWindow {
     readonly property int rowHeight: 48
 
     anchor.window: rail
-    anchor.rect.x: rail.width
-    anchor.rect.y: Math.max(38, Math.min(rail.height - height - 8, Popouts.at - height / 2))
-    implicitWidth: 300 + (chosen ? 280 : 0)
+    readonly property bool far: rail.far
+    anchor.rect.x: far ? -width : rail.width
+    anchor.rect.y: Math.max(Sides.top(rail.screen.name) + 8, Math.min(rail.height - Sides.bottom(rail.screen.name) - height - 8, Popouts.at - height / 2))
+    // On the right, menus open to the left of the list, so it always has room for one.
+    implicitWidth: 300 + (chosen || far ? 280 : 0)
+    mask: Region { item: listBox; Region { item: root.chosen ? menuBox : null } }
     implicitHeight: Math.max(list.height, chosen ? 40 + menu.height : 0)
     color: "transparent"
     visible: true
@@ -32,15 +35,17 @@ PopupWindow {
     }
 
     Build {
+        id: listBox
+        x: root.far ? 280 : 0; from: Qt.vector2d(root.far ? 1 : -1, 0)
         width: list.width; height: list.height; shown: Popouts.current === "tray"
         Block {
             id: list
             width: 300; height: 54 + SystemTray.items.values.length * root.rowHeight + 8
-            outline: Theme.accent; topRight: Theme.cut
+            outline: Theme.accent; topRight: Theme.cut; flipX: root.far
             focus: true
             Keys.onEscapePressed: Popouts.close()
             // Joined to the rail, so no line on this side.
-            Rectangle { width: 3; y: 3; height: parent.height - 6; color: Theme.ink }
+            Rectangle { x: root.far ? 297 : 0; width: 3; y: 3; height: parent.height - 6; color: Theme.ink }
 
             Label { x: 20; y: 18; role: "display"; font.pixelSize: 17; text: "Background apps" }
             Column {
@@ -56,7 +61,7 @@ PopupWindow {
                         color: lit ? Theme.acid : Theme.tile
                         IconImage { x: 12; anchors.verticalCenter: parent.verticalCenter; implicitSize: 22; source: row.modelData.icon }
                         Label { x: 46; width: 190; anchors.verticalCenter: parent.verticalCenter; font.bold: true; color: row.front; text: root.nameOf(row.modelData) }
-                        Glyph { x: 252; anchors.verticalCenter: parent.verticalCenter; width: 18; height: 18; name: "chevron-right"; color: row.front; visible: row.modelData.hasMenu }
+                        Glyph { x: 252; anchors.verticalCenter: parent.verticalCenter; width: 18; height: 18; name: root.far ? "chevron-left" : "chevron-right"; color: row.front; visible: row.modelData.hasMenu }
                         MouseArea {
                             id: rowMouse
                             anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -86,7 +91,7 @@ PopupWindow {
 
     Build {
         id: menuBox
-        x: 300; y: 40; width: menu.width; height: menu.height; shown: root.chosen !== null && Popouts.current === "tray"
+        x: root.far ? 4 : 300; from: Qt.vector2d(root.far ? 1 : -1, 0); y: 40; width: menu.width; height: menu.height; shown: root.chosen !== null && Popouts.current === "tray"
         Block {
             id: menu
             width: 276; height: entries.height + 16

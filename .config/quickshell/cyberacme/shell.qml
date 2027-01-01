@@ -16,27 +16,37 @@ import qs.modules.overview as Spaces
 import qs.modules.shortcuts as Keyboard
 import qs.modules.clipboard as Copies
 import qs.modules.launcher as Opening
+import qs.modules.settings as Setup
 
 // CyberAcme shell. Plan: assets/plans/cyberacme-shell.md
 ShellRoot {
     id: root
     property bool bars: true
+    Binding { target: Popouts; property: "ready"; value: root.bars }
 
     // Singletons start on first use, so start these at launch.
     readonly property var start: [Config.version, Theme.accent, Graphics.names.length, Registry.items,
         Workspaces.all.length, Switching.target, Audio.ready, Power.present, BluetoothInfo.present, Notifications.count, Caps.on, Awake.on,
         SystemStats.cpu, Network.online, Weather.fresh, Media.present, Spectrum.bars,
-        Brightness.present, KeyboardLight.present, Microphone.ready, NightLight.on, PowerMode.current, Session.open, Overview.open, Shortcuts.open, Clipboard.open, Launcher.open, Blocks.last, Compositor.line, Terminal.text]
+        Brightness.present, KeyboardLight.present, Microphone.ready, NightLight.on, PowerMode.current, Session.open, Overview.open, Shortcuts.open, Clipboard.open, Launcher.open, Settings.open, Timers.nightFile, Agenda.present, Blocks.last, Compositor.line, Terminal.text]
 
     Variants {
         model: root.bars ? Quickshell.screens : []
         Scope {
             id: screen
             required property var modelData
-            Reserve { id: reserve; screen: screen.modelData; side: true; size: Config.bar.railSize }
-            Rail { id: leftBar; screen: screen.modelData }
-            // After the rail has its space, so that this starts beside it.
-            TopBar { id: topBar; screen: screen.modelData; visible: reserve.backingWindowVisible }
+            readonly property string output: modelData.name
+            readonly property string railAt: Sides.of(output, "rail")
+            readonly property string topAt: Sides.of(output, "top")
+            Reserve { screen: screen.modelData; edge: screen.railAt === "right" ? "right" : "left"; size: Sides.size(screen.output, "rail") }
+            Reserve { screen: screen.modelData; edge: screen.topAt === "bottom" ? "bottom" : "top"; size: Sides.size(screen.output, "top") }
+            // Made anew on another edge, so that it builds itself up there.
+            LazyLoader { id: railSlot; readonly property var output: screen.modelData; readonly property string at: screen.railAt; active: at !== "off" && !screen.moving; Rail { screen: railSlot.output; edge: railSlot.at } }
+            LazyLoader { id: topSlot; readonly property var output: screen.modelData; readonly property string at: screen.topAt; active: at !== "off" && !screen.moving; TopBar { screen: topSlot.output; edge: topSlot.at } }
+            property bool moving: false
+            onRailAtChanged: { Popouts.close(); moving = true; moved.restart(); }
+            onTopAtChanged: { Popouts.close(); moving = true; moved.restart(); }
+            Timer { id: moved; interval: 30; onTriggered: screen.moving = false }
             Variants {
                 model: Object.keys(Popouts.panels)
                 LazyLoader {
@@ -44,12 +54,12 @@ ShellRoot {
                     required property string modelData
                     readonly property var output: screen.modelData
                     active: Popouts.isPresent(modelData, screen.modelData.name)
-                    Popout { name: slot.modelData; screen: slot.output; bars: [leftBar, topBar] }
+                    Popout { name: slot.modelData; screen: slot.output; bars: [railSlot.item, topSlot.item].filter(b => b) }
                 }
             }
             LazyLoader {
-                active: Popouts.isPresent("tray", screen.modelData.name)
-                TrayPopout { rail: leftBar }
+                active: Popouts.isPresent("tray", screen.modelData.name) && railSlot.item !== null
+                TrayPopout { rail: railSlot.item }
             }
         }
     }
@@ -69,6 +79,7 @@ ShellRoot {
     LazyLoader { active: Shortcuts.present; Keyboard.Shortcuts { screen: Quickshell.screens.find(s => s.name === Shortcuts.screen) ?? null } }
     LazyLoader { active: Clipboard.present; Copies.Clipboard { screen: Quickshell.screens.find(s => s.name === Clipboard.screen) ?? null } }
     LazyLoader { active: Launcher.present; Opening.Launcher { screen: Quickshell.screens.find(s => s.name === Launcher.screen) ?? null } }
+    LazyLoader { active: Settings.present; Setup.Settings { screen: Quickshell.screens.find(s => s.name === Settings.screen) ?? null } }
     LazyLoader { active: NowPlaying.present; Cards.NowPlaying { screen: Quickshell.screens.find(s => s.name === NowPlaying.screen) ?? null } }
 
     Variants {
@@ -97,7 +108,16 @@ ShellRoot {
     }
     IpcHandler { target: "cover"; function toggle(): bool { return Media.setCoverEffect(!Media.coverEffect); } }
     IpcHandler { target: "nowplaying"; function toggle(): bool { return NowPlaying.set(!NowPlaying.on); } }
-    IpcHandler { target: "bars"; function toggle(): void { root.bars = !root.bars; } }
+    IpcHandler { target: "bars"
+        function toggle(): void { root.bars = !root.bars; }
+        // Examples: ipc call bars put eDP-1 top bottom, or DP-1 rail off
+        function put(screen: string, bar: string, where: string): bool { return Sides.put(screen, bar, where); }
+        // The same for one profile: ipc call bars putin docked eDP-1 rail right, or alone
+        function putin(which: string, screen: string, bar: string, where: string): bool { return Sides.put(screen, bar, where, which); }
+        function profile(): string { return Sides.profile; }
+        // Where the vertical bars have their menu and bell. The lock screen asks.
+        function spots(): string { return JSON.stringify(Sides.spots); }
+    }
     IpcHandler { target: "awake"; function toggle(): void { Awake.toggle(); } }
     IpcHandler { target: "night"; function toggle(): void { NightLight.toggle(); } }
     IpcHandler { target: "power"; function next(): void { PowerMode.next(); } }
@@ -113,6 +133,27 @@ ShellRoot {
     IpcHandler { target: "shortcuts"; function toggle(): void { Shortcuts.toggle(); } function close(): void { Shortcuts.close(); } }
     IpcHandler { target: "clipboard"; function toggle(): void { Clipboard.toggle(); } function close(): void { Clipboard.close(); } function clear(): void { Clipboard.clear(); } function count(): int { return Clipboard.all.length; } }
     IpcHandler { target: "launcher"; function toggle(): void { Launcher.toggle(); } function close(): void { Launcher.close(); } }
+    IpcHandler {
+        target: "settings"
+        // Example: ipc call settings open Motion
+        function toggle(): void { Settings.toggle(); }
+        function open(page: string): void { Settings.show(Settings.pages.findIndex(p => p.name.toLowerCase() === page.toLowerCase())); }
+        function find(text: string): void { Settings.show(-1); Settings.search(text); }
+        function turn(by: int): void { if (Settings.open) Settings.turn(by); }
+        function undo(): void { Config.undo(); }
+        function close(): void { Settings.close(); }
+    }
+    // The volume keys, so that they follow the step in the settings.
+    IpcHandler { target: "volume"; function up(): void { Audio.step(1); } function down(): void { Audio.step(-1); } }
+    IpcHandler {
+        target: "calendar"
+        // Example: ipc call calendar add "lunch with Sarah tomorrow 1pm"
+        function toggle(): bool { Agenda.picked = ""; return Popouts.openFrom("calendar"); }
+        function open(day: string): void { Agenda.show(/^\d{4}-\d\d-\d\d$/.test(day) ? day : Agenda.today); }
+        function add(text: string): void { Agenda.add(text, false); }
+        function sync(): void { Agenda.sync(); }
+        function next(): string { return Agenda.next ? Agenda.when(Agenda.next) + " " + Agenda.next.title : ""; }
+    }
     IpcHandler { target: "silence"; function toggle(): void { Notifications.toggleSilence(); } }
     IpcHandler { target: "microphone"; function mute(): bool { return Microphone.toggleMute(); } }
     IpcHandler {

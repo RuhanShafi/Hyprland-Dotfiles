@@ -9,8 +9,7 @@ import qs.services
 // Everything on the lock screen but its picture: the frame, the time and the readings.
 Item {
     id: root
-    required property Item wall        // the picture, for the squares along its edge
-    readonly property real middle: Math.round((width - 1920) / 2)
+    property string output: ""
     readonly property alias password: password
     SystemClock { id: clock; precision: SystemClock.Minutes }
     readonly property string hours: Qt.formatDateTime(clock.date, "HH")
@@ -19,37 +18,9 @@ Item {
     readonly property var days: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
     readonly property var months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
-    ShaderEffectSource { id: small; sourceItem: root.wall; textureSize: Qt.size(160, 90); live: true; visible: false; width: 1; height: 1 }
-    component Edge: ShaderEffect {
-        readonly property ShaderEffectSource source: small
-        readonly property vector2d size: Qt.vector2d(width, height)
-        property vector4d area
-        property real cell: 6
-        property real strip: 0
-        readonly property color dark: Theme.ink
-        readonly property color light: Theme.bone
-        fragmentShader: Qt.resolvedUrl("../../theme/shaders/edge.frag.qsb")
-    }
-    Edge { x: 48; y: 360; width: 240; height: 528; cell: 12; area: Qt.vector4d(48 / root.width, 360 / root.height, 240 / root.width, 528 / root.height) }
-
-    // The frame, with a hole for the picture
-    Shape {
-        anchors.fill: parent
-        preferredRendererType: Shape.CurveRenderer
-        ShapePath {
-            fillColor: Theme.ink; strokeWidth: -1; fillRule: ShapePath.OddEvenFill
-            PathPolyline { readonly property real w: root.width; readonly property real h: root.height; path: [Qt.point(0, 0), Qt.point(w, 0), Qt.point(w, h), Qt.point(0, h), Qt.point(0, 0)] }
-            PathPolyline {
-                readonly property real w: root.width
-                readonly property real h: root.height
-                readonly property real m: root.middle
-                path: [[48, 48], [72, 24], [m + 1244, 24], [m + 1268, 48], [w - 386, 48], [w - 386, 180], [w - 360, 206], [w - 24, 206],
-                    [w - 24, h - 80], [w - 48, h - 56], [m + 1308, h - 56], [m + 1276, h - 24], [m + 700, h - 24], [m + 676, h - 48], [m + 676, h - 168],
-                    [m + 648, h - 196], [48, h - 196], [48, 48]].map(p => Qt.point(p[0], p[1]))
-            }
-        }
-    }
-    Edge { y: 360; width: 48; height: 240; strip: 1; area: Qt.vector4d(0.47, 0, 0.09, 1) }
+    readonly property bool song: Config.lock.music && Media.present
+    readonly property alias frame: frame
+    Frame { id: frame; anchors.fill: parent; output: root.output; places: Lock.spots; accent: Lock.accent; count: Config.lock.notices ? Lock.notices : "0"; dated: dated.height; song: root.song }
 
     // Time
     Repeater {
@@ -57,34 +28,62 @@ Item {
         Rectangle {
             required property int index
             readonly property int now: parseInt(root.minutes)
-            x: root.middle + 640 + index * 10; y: 24; width: 4; height: index % 15 === 0 ? 30 : index % 5 === 0 ? 21 : 13
+            x: Math.round((root.width - 604) / 2) + index * 10; y: 24; width: 4; height: index % 15 === 0 ? 30 : index % 5 === 0 ? 21 : 13
             color: index === now ? Theme.acid : Theme.bone; opacity: index <= now ? 1 : 0.35
         }
     }
-    Number { x: 80; y: 24; value: root.hours; look: Lock.picture?.hour ?? null }
-    Number { anchors { right: parent.right; rightMargin: 28; bottom: parent.bottom; bottomMargin: 84 } ending: true; value: root.minutes; look: Lock.picture?.minute ?? null }
+    // Today, and the first thing after it
+    readonly property var glance: Agenda.glance
+    component Plans: Column {
+        visible: root.glance.today.length > 0 || root.glance.next !== null
+        width: 308; spacing: 10
+        Repeater {
+            model: root.glance.today
+            Item {
+                id: plan
+                required property var modelData
+                readonly property bool over: Agenda.over(modelData)
+                readonly property bool live: Agenda.live(modelData)
+                width: 308; height: 20
+                Rectangle { y: 1; width: 5; height: 17; color: plan.live ? Theme.acid : plan.over ? Theme.line : Agenda.colour(plan.modelData) }
+                Label { x: 14; anchors.verticalCenter: parent.verticalCenter; font { bold: true; pixelSize: 15 } color: plan.over ? Theme.steel : Theme.bone; text: plan.modelData.allDay ? "All day" : Agenda.time(plan.modelData.start) }
+                Label { x: 86; width: 222; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 15; color: plan.over ? Theme.steel : Theme.bone
+                    text: Agenda.named ? plan.modelData.title : plan.modelData.allDay ? "Event" : "to " + Agenda.time(plan.modelData.end) }
+            }
+        }
+        Label { visible: root.glance.more > 0; x: 86; font.pixelSize: 13; color: Theme.steel; text: "and " + root.glance.more + " more" }
+        Rectangle { visible: root.glance.today.length > 0 && root.glance.next !== null; width: 308; height: 2; color: Theme.line }
+        Item {
+            visible: root.glance.next !== null
+            width: 308; height: name.visible ? 42 : 18
+            Label { font.pixelSize: 13; width: 308; color: Agenda.named ? Theme.steel : Theme.bone; text: root.glance.next ? "Next, " + Agenda.when(root.glance.next).replace(/^Tomorrow/, "tomorrow") : "" }
+            Label { id: name; visible: Agenda.named; y: 21; width: 308; font { bold: true; pixelSize: 15 } text: root.glance.next?.title ?? "" }
+        }
+    }
+    Number { x: frame.px(96, width); y: 46; ending: frame.far; value: root.hours; look: Lock.picture?.hour ?? null }
+    Number { x: frame.px(root.width - 620, width); y: root.height - 470; ending: !frame.far; value: root.minutes; look: Lock.picture?.minute ?? null }
 
-    // Date, weather and battery
-    Rectangle { x: root.width - 386; y: 48; width: 10; height: 128; color: Lock.accent }
+    // Date, weather, battery and what is on today. Its corner grows with it.
     Column {
-        anchors { right: parent.right; rightMargin: 48; top: parent.top; topMargin: 64 }
-        spacing: 16
-        Label { anchors.right: parent.right; role: "display"; font.pixelSize: 23; font.capitalization: Font.AllUppercase; text: root.days[clock.date.getDay()] + " " + clock.date.getDate() + " " + root.months[clock.date.getMonth()] }
-        Label { anchors.right: parent.right; font.pixelSize: 17; text: Weather.city + (Weather.fresh ? " " + Weather.degrees + "\u00b0" : "") }
+        id: dated
+        x: frame.px(root.width - 360, width); y: 46; width: 308; spacing: 15
+        Label { role: "display"; font.pixelSize: 23; font.capitalization: Font.AllUppercase; text: root.days[clock.date.getDay()] + " " + clock.date.getDate() + " " + root.months[clock.date.getMonth()] }
+        Label { font.pixelSize: 17; text: Weather.city + (Weather.fresh ? " " + Weather.degrees + "\u00b0" : "") }
         Item {
             visible: Power.present
-            anchors.right: parent.right; width: 308; height: 22
+            width: 308; height: 22
             Label { anchors.verticalCenter: parent.verticalCenter; text: Power.charging ? "Charging" : "Battery"; color: Theme.steel }
             SegmentBar { x: 86; y: 2; width: 165; count: 14; value: Power.level; color: Power.critical ? Theme.signal : Theme.bone; empty: Theme.line }
             Label { anchors { right: parent.right; verticalCenter: parent.verticalCenter } font.pixelSize: 17; text: Power.percent + "%" }
         }
+        Rectangle { visible: plans.visible; width: 308; height: 2; color: Theme.line }
+        Plans { id: plans }
     }
-    Glyph { x: root.width - 67; y: 229; width: 22; height: 22; name: "cross" }
 
     // Work done this year
     Item {
         id: work
-        x: 80; y: root.height - 182; width: 552; height: 126
+        x: frame.px(92, width); y: root.height - 180; width: 520; height: 126
         readonly property var recent: Lock.days.slice(-371)
         readonly property int weeks: Math.max(1, Math.ceil(recent.length / 7))
         function shade(n) { return n === 0 ? "#23272B" : n < 3 ? "#6B7378" : n < 6 ? "#9CA3A4" : n < 10 ? "#C6CAC7" : Theme.bone; }
@@ -105,32 +104,13 @@ Item {
         }
     }
 
-    // Left bar
-    Block { width: 48; height: 48; color: Theme.bone; bottomRight: 14; Glyph { anchors.centerIn: parent; width: 28; height: 28; name: "logo"; color: Theme.ink } }
-    Column {
-        y: root.height - 380; width: 48; spacing: 12
-        component Reading: Column {
-            property alias icon: icon.name
-            property alias text: words.text
-            width: 48; spacing: 3
-            Glyph { id: icon; anchors.horizontalCenter: parent.horizontalCenter; width: 20; height: 20 }
-            Label { id: words; anchors.horizontalCenter: parent.horizontalCenter; font.pixelSize: 12; color: Theme.steel }
-        }
-        Reading { icon: Audio.muted ? "volume-muted" : "volume"; text: Audio.muted || !Audio.ready ? "off" : Audio.percent }
-        Reading { icon: Network.isWired ? "ethernet" : Network.online ? "wifi" : "wifi-off"; text: Network.isWired ? "lan" : Network.online ? Network.signal : "off" }
-        Reading { icon: "bluetooth"; text: BluetoothInfo.on ? BluetoothInfo.connected.length : "off" }
-    }
-    Block {
-        y: root.height - 54; width: 48; height: 54; topLeft: 10; color: Lock.accent
-        Glyph { x: 9; y: 17; width: 20; height: 20; name: "bell"; color: Theme.ink }
-        Label { x: 32; y: 19; text: Lock.notices; font.bold: true; color: Theme.ink }
-    }
-
     // Bottom edge
-    Label { x: 64; anchors { verticalCenter: parent.bottom; verticalCenterOffset: -24 } font.pixelSize: 13; color: Theme.steel; text: "CyberAcme Systems" }
-    Glyph { x: 206; y: root.height - 32; width: 120; height: 16; name: "barcode"; color: Theme.steel }
-    Item {
-        x: root.middle + 1320; y: root.height - 50; width: root.width - x - 24; height: 44
+    Label { x: frame.px(92, 520); anchors { verticalCenter: parent.bottom; verticalCenterOffset: -24 } font.pixelSize: 13; color: Theme.steel; text: "CyberAcme Systems" }
+    Glyph { x: frame.px(92, 520) + 142; y: root.height - 32; width: 120; height: 16; name: "barcode"; color: Theme.steel }
+    Build {
+        readonly property real start: frame.passAt + 724
+        shown: root.song; from: Qt.vector2d(0, 1); enter: 700; leave: 300
+        x: frame.px(start, width); y: root.height - 56; width: root.width - start - 24; height: 44
         Block {
             width: 44; height: 44; topRight: 8; color: Theme.tile
             Glyph { anchors.centerIn: parent; width: 20; height: 20; name: "music"; visible: !art.ready }
@@ -138,7 +118,7 @@ Item {
             // The cut corner, over the cover
             Shape { x: 36; width: 8; height: 8; ShapePath { fillColor: Theme.ink; strokeWidth: -1; PathPolyline { path: [Qt.point(0, 0), Qt.point(8, 0), Qt.point(8, 8), Qt.point(0, 0)] } } }
         }
-        Label { x: 56; y: 1; width: parent.width - 56 - 196; font.bold: true; text: Media.present ? Media.title : "Nothing playing" }
+        Label { x: 56; y: 1; width: parent.width - 56 - 196; font.bold: true; text: Media.title }
         Label { x: 56; y: 25; width: parent.width - 56 - 120; font.pixelSize: 13; color: Theme.steel; text: Media.artist + (Media.present && !Media.playing ? " (paused)" : "") }
         Item {
             visible: Media.present
@@ -149,5 +129,5 @@ Item {
         }
     }
 
-    Password { id: password; x: root.middle + 692; y: root.height - 112 }
+    Password { id: password; x: frame.px(frame.passAt, width); y: root.height - 98; turned: frame.far }
 }

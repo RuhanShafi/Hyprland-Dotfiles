@@ -36,7 +36,8 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
-    anchors { left: true; bottom: true }
+    readonly property bool far: S.Sides.of(S.Osd.screen, "rail") === "right"
+    anchors { left: !far; right: far; bottom: true }
     // Above any notifications.
     margins.bottom: S.Notifications.screen === S.Osd.screen && S.Notifications.stack > 0 ? Math.max(160, S.Notifications.stack + 2 * Theme.gap) : 160
     implicitWidth: 594; implicitHeight: 102
@@ -49,14 +50,14 @@ PanelWindow {
 
     Build {
         id: slide
-        width: 594; height: 102
+        width: 594; height: 102; from: Qt.vector2d(root.far ? 1 : -1, 0)
         shown: S.Osd.open && root.backingWindowVisible
 
-        Block { anchors.fill: parent; color: root.low ? Theme.signal : Theme.ink; outline: root.main; topRight: 30 }
-        Rectangle { width: 48; height: parent.height; color: root.main }
-        Glyph { x: 12; y: 39; width: 24; height: 24; name: root.icon; color: root.off ? Theme.bone : Theme.on(root.main) }
+        Block { anchors.fill: parent; color: root.low ? Theme.signal : Theme.ink; outline: root.main; topRight: 30; flipX: root.far }
+        Rectangle { x: root.far ? 546 : 0; width: 48; height: parent.height; color: root.main }
+        Glyph { x: root.far ? 558 : 12; y: 39; width: 24; height: 24; name: root.icon; color: root.off ? Theme.bone : Theme.on(root.main) }
         Loader {
-            x: 48; width: parent.width - 48; height: parent.height
+            x: root.far ? 0 : 48; width: parent.width - 48; height: parent.height
             sourceComponent: ({ level: level, toggle: toggle, event: event })[S.Osd.style] ?? null
         }
         MouseArea {

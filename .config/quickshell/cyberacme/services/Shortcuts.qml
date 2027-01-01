@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
+import qs.config
 
 // The shortcuts page: whether it is open, and every shortcut Hyprland really has.
 // Names come from each shortcut's description in the Hyprland config, "Short: What it does".
@@ -16,12 +17,12 @@ Singleton {
     function show() {
         const here = Popouts.focused();
         if (open || here === "" || Session.open) return;
-        Popouts.close(); Overview.leave(); Clipboard.close(); Launcher.close(); gone.stop();
+        Popouts.close(); Overview.leave(); Clipboard.close(); Launcher.close(); Settings.close(); gone.stop();
         read(); screen = here; open = present = true;
     }
     function close() { if (!open) return; open = false; gone.restart(); }
     function toggle() { if (open) close(); else show(); }
-    Timer { id: gone; interval: 420; onTriggered: root.present = false }
+    Timer { id: gone; interval: 420 * Math.max(1, Config.motion.speed); onTriggered: root.present = false }
 
     // Shortcuts still work while it is up. If one opened something, get out of the way.
     Connections {

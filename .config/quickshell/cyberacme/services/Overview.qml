@@ -29,7 +29,7 @@ Singleton {
     function show() {
         const here = Popouts.focused();
         if (present || here === "" || Session.open) return;
-        Popouts.close(); Shortcuts.close(); Clipboard.close(); Launcher.close(); Hyprland.refreshToplevels();
+        Popouts.close(); Shortcuts.close(); Clipboard.close(); Launcher.close(); Settings.close(); Hyprland.refreshToplevels();
         screen = here;
         base = Math.floor(((monitor?.activeWorkspace?.id ?? 1) - 1) / Workspaces.perMonitor) * Workspaces.perMonitor;
         find = ""; picked = -1; chosen = Math.max(0, current); open = present = true;

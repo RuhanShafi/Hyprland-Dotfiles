@@ -80,11 +80,12 @@ PanelWindow {
         }
         MouseArea { anchors.fill: parent; onClicked: S.Clipboard.close() }
 
-        // Everything beside the rail and below the top bar.
+        // Everything between the bars.
         Item {
             id: desk
             readonly property real fit: Math.min(1, root.height / 1080, root.width / 1700)
-            x: Config.bar.railSize; y: Config.bar.topSize; width: (root.width - x) / fit; height: (root.height - y) / fit
+            readonly property string on: root.screen?.name ?? ""
+            x: S.Sides.left(on); y: S.Sides.top(on); width: (root.width - x - S.Sides.right(on)) / fit; height: (root.height - y - S.Sides.bottom(on)) / fit
             scale: fit; transformOrigin: Item.TopLeft; clip: true
 
             Torn { anchors.right: parent.right; width: 1500; height: parent.height; shown: S.Clipboard.open; Backdrop { anchors.fill: parent } }

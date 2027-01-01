@@ -42,11 +42,12 @@ PanelWindow {
         }
         MouseArea { anchors.fill: parent; onClicked: S.Launcher.close() }
 
-        // Everything beside the rail and below the top bar.
+        // Everything between the bars.
         Item {
             id: desk
             readonly property real fit: Math.min(1, root.height / 1080, root.width / 1700)
-            x: Config.bar.railSize; y: Config.bar.topSize; width: (root.width - x) / fit; height: (root.height - y) / fit
+            readonly property string on: root.screen?.name ?? ""
+            x: S.Sides.left(on); y: S.Sides.top(on); width: (root.width - x - S.Sides.right(on)) / fit; height: (root.height - y - S.Sides.bottom(on)) / fit
             scale: fit; transformOrigin: Item.TopLeft; clip: true
 
             WheelHandler { acceptedDevices: PointerDevice.AllDevices; onWheel: event => { if (Math.abs(event.angleDelta.x) > Math.abs(event.angleDelta.y)) S.Launcher.turn(event.angleDelta.x < 0 ? 1 : -1); else S.Launcher.choose(Math.max(0, Math.min(S.Launcher.list.length - 1, S.Launcher.chosen + (event.angleDelta.y < 0 ? 1 : -1)))); } }

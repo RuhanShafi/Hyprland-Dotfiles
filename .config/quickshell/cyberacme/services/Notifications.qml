@@ -106,7 +106,7 @@ Singleton {
             Timer { id: soon; interval: 50; onTriggered: entry.changed() }
             onUpChanged: if (up) fade.stop(); else fade.restart()
             // As long as it takes to break up.
-            Timer { id: fade; interval: 260; onTriggered: { root.popups = root.popups.filter(e => e !== entry); if (entry.brief && !entry.gone) root.dismiss(entry); } }
+            Timer { id: fade; interval: 260 * Math.max(1, Config.motion.speed); onTriggered: { root.popups = root.popups.filter(e => e !== entry); if (entry.brief && !entry.gone) root.dismiss(entry); } }
         }
     }
 

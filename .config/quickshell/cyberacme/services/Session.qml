@@ -26,12 +26,12 @@ Singleton {
     function show() {
         const here = Popouts.focused();
         if (open || here === "") return;
-        Popouts.close(); Overview.leave(); Shortcuts.close(); Clipboard.close(); Launcher.close(); gone.stop();
+        Popouts.close(); Overview.leave(); Shortcuts.close(); Clipboard.close(); Launcher.close(); Settings.close(); gone.stop();
         shownSet = set; screen = here; doing = ""; problem = ""; open = present = true;
     }
     function close() { if (!open) return; open = false; gone.restart(); more.restart(); }
     function toggle() { if (open) close(); else show(); }
-    Timer { id: gone; interval: 420; onTriggered: root.present = false }
+    Timer { id: gone; interval: 420 * Math.max(1, Config.motion.speed); onTriggered: root.present = false }
 
     function run(name) {
         const choice = choices.find(c => c.name === name);

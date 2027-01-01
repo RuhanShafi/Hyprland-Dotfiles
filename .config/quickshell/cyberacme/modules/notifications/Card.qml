@@ -9,6 +9,7 @@ Item {
     required property var entry
     property bool light: false
     property bool popup: false
+    property bool far: false           // comes out of a bar on the right
     property bool swipe: true
     property int most: 6               // lines of text
     readonly property color back: light ? Theme.bone : popup ? Theme.ink : Theme.tile
@@ -30,18 +31,18 @@ Item {
     Item {
         id: card
         width: parent.width; height: parent.height
-        opacity: 1 - Math.min(0.7, x / width)
-        Block { anchors.fill: parent; color: root.back; outline: root.popup ? root.mark : "transparent"; topRight: root.popup ? 20 : 0 }
-        Rectangle { width: 8; height: parent.height; color: root.mark; visible: root.light || root.popup || root.entry.critical }
+        opacity: 1 - Math.min(0.7, Math.abs(x) / width)
+        Block { anchors.fill: parent; color: root.back; outline: root.popup ? root.mark : "transparent"; topRight: root.popup ? 20 : 0; flipX: root.far }
+        Rectangle { x: root.far ? parent.width - 8 : 0; width: 8; height: parent.height; color: root.mark; visible: root.light || root.popup || root.entry.critical }
         MouseArea {
             anchors.fill: parent
             cursorShape: root.entry.opens ? Qt.PointingHandCursor : Qt.ArrowCursor
             acceptedButtons: Qt.LeftButton | Qt.MiddleButton
-            drag { target: root.swipe ? card : null; axis: Drag.XAxis; minimumX: 0; maximumX: root.width; threshold: 8 }
+            drag { target: root.swipe ? card : null; axis: Drag.XAxis; minimumX: root.far ? -root.width : 0; maximumX: root.far ? 0 : root.width; threshold: 8 }
             property bool moved: false
             onPressed: moved = false
             onPositionChanged: if (drag.active) moved = true
-            onReleased: if (moved && card.x > root.width * 0.3) S.Notifications.dismiss(root.entry); else card.x = 0
+            onReleased: if (moved && Math.abs(card.x) > root.width * 0.3) S.Notifications.dismiss(root.entry); else card.x = 0
             onCanceled: card.x = 0
             onClicked: event => {
                 if (moved) return;

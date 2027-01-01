@@ -22,7 +22,7 @@ Singleton {
         // Hyprland hides the still for a moment when a full-screen app goes, so that only fades.
         const full = monitor?.activeWorkspace?.toplevels.values.some(t => t.lastIpcObject?.fullscreen >= 2) ?? false;
         // While one is running, go straight there: the still uncovers the latest one.
-        if (!Config.motion.enabled || now === id || !monitor || full || (screen !== "" && switched)) return finish();
+        if (!Config.motion.enabled || !Config.motion.workspaces || now === id || !monitor || full || (screen !== "" && switched)) return finish();
         way = id > now ? 1 : -1;
         if (screen === "") { switched = false; screen = monitor.name; late.restart(); }
     }

@@ -16,12 +16,12 @@ Singleton {
     property string phase: "waiting"   // waiting, falling, here, rising
     property var stills: ({})          // what each screen showed, by name. Kept in memory only.
     readonly property bool quick: Quickshell.env("CYBERACME_LOCK_QUICK") === "1" // about to sleep
-    readonly property int away: effects ? 1300 : 0       // how long the desktop takes to fall
-    readonly property int back: effects ? 640 : 220      // and to come back
+    readonly property int away: effects ? 1300 * Config.lock.pace : 0       // how long the desktop takes to fall
+    readonly property int back: !effects ? 220 : (Config.lock.rise ? 640 : 320) * Config.lock.pace      // and to come back
     signal unlocked()
     // Starts once every screen is really covered.
     function begin() { if (phase !== "waiting") return; phase = effects && !quick ? "falling" : "here"; settled.start(); }
-    Timer { id: settled; interval: root.away + 900; onTriggered: if (root.phase === "falling") root.phase = "here" }
+    Timer { id: settled; interval: root.away + 900 * Config.lock.pace; onTriggered: if (root.phase === "falling") root.phase = "here" }
     Timer { id: open; interval: root.back + 40; onTriggered: root.unlocked() }
 
     // ---- Password
@@ -110,6 +110,16 @@ Singleton {
         stdout: StdioCollector { onStreamFinished: { const n = parseInt(text); root.notices = isNaN(n) ? "0" : n > 9 ? "9+" : String(n); } }
     }
     Timer { interval: 10000; running: true; repeat: true; triggeredOnStart: true; onTriggered: counter.running = true }
+    // Where the bar has its menu and bell on each screen, so that they stay put. Empty without the shell.
+    property var spots: ({})
+    Connections { target: Quickshell; function onScreensChanged() { again.restart(); } }
+    Timer { id: again; interval: 1500; onTriggered: asked.running = true } // the bars have moved by then
+    Process {
+        id: asked
+        running: true
+        command: ["qs", "-c", "cyberacme", "ipc", "call", "bars", "spots"]
+        stdout: StdioCollector { onStreamFinished: { try { root.spots = JSON.parse(text); } catch (error) {} } }
+    }
     CoverFile { id: cover; name: "lock-cover"; wanted: true; art: Media.player?.trackArtUrl ?? "" }
     readonly property string cover: cover.source
 

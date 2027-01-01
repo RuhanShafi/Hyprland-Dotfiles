@@ -16,7 +16,7 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; left: true; right: true; bottom: true }
-    margins { left: Config.bar.railSize; top: Config.bar.topSize }
+    margins { left: Sides.left(output); right: Sides.right(output); top: Sides.top(output); bottom: Sides.bottom(output) }
     color: "transparent"
     property real seed: 0
     onRunningChanged: if (running) seed = Math.random()
@@ -28,7 +28,7 @@ PanelWindow {
         clip: true
         ScreencopyView {
             id: copy
-            x: -Config.bar.railSize; y: -Config.bar.topSize
+            x: -Sides.left(root.output); y: -Sides.top(root.output)
             width: root.screen.width; height: root.screen.height
             captureSource: root.running ? root.screen : null
         }

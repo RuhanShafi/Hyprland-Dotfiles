@@ -11,7 +11,7 @@ local function tell(what)
 		if not window.monitor or not place or not (place.visible or place.special) or (window.fullscreen or 0) > 1 then
 			return
 		end
-		if #hl.get_layers({ namespace = "cyberacme:rail" }) == 0 then
+		if #hl.get_layers({ namespace = "cyberacme:reserve" }) == 0 then
 			return
 		end
 		hl.dispatch(hl.dsp.event(string.format("cyberacme:window %s %d %d %d %d %s", what, at.x, at.y, size.x, size.y, window.monitor.name)))

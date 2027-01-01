@@ -7,13 +7,13 @@ import qs.services as S
 
 import Quickshell.Services.Mpris
 
-// What is playing, with its controls.
+// What is playing, with its controls. Its settings are in the settings menu, under Motion and Notifications.
 Item {
     id: root
     readonly property color line: Theme.music
     readonly property var player: S.Media.player
     readonly property bool several: S.Media.players.length > 1
-    implicitHeight: 434 + (several ? 78 : 0) + (volume.visible ? 52 : 0) + (card.visible ? 52 : 0)
+    implicitHeight: 382 + (several ? 78 : 0) + (volume.visible ? 52 : 0)
     Component.onCompleted: S.Media.coverWanted = true
     Component.onDestruction: S.Media.coverWanted = false
     onPlayerChanged: if (player === null) S.Popouts.close()
@@ -101,23 +101,5 @@ Item {
         Label { x: 27; y: 16; font.pixelSize: 14; text: "Volume"; color: Theme.quiet }
         SegmentBar { x: 100; y: 17; width: 440; height: 16; count: 55; color: Theme.music; editable: true; value: root.player?.volume ?? 0; onMoved: v => root.player.volume = v }
         Label { anchors { right: parent.right; rightMargin: 26 } y: 16; font.bold: true; text: Math.round((root.player?.volume ?? 0) * 100) }
-    }
-    Item {
-        id: moving
-        x: 0; y: volume.y + (volume.visible ? 52 : 0); width: root.width; height: 52
-        Rectangle { x: 26; width: parent.width - 52; height: 1; color: Theme.line }
-        Label { x: 27; y: 17; font.pixelSize: 14; text: "Datamosh cover"; color: Theme.quiet }
-        Label { x: 160; y: 17; font.pixelSize: 14; text: "Here and on the small card" }
-        Switch { anchors { right: parent.right; rightMargin: 26 } y: 13; on: S.Media.coverEffect; onToggled: on => S.Media.setCoverEffect(on) }
-    }
-    // Spotify only: the small card under the title in the bar.
-    Item {
-        id: card
-        visible: S.NowPlaying.isSpotify(root.player)
-        x: 0; y: moving.y + 52; width: root.width; height: 52
-        Rectangle { x: 26; width: parent.width - 52; height: 1; color: Theme.line }
-        Label { x: 27; y: 17; font.pixelSize: 14; text: "Announce songs"; color: Theme.quiet }
-        Label { x: 160; y: 17; font.pixelSize: 14; text: "Small card for a new song or resume" }
-        Switch { anchors { right: parent.right; rightMargin: 26 } y: 13; on: S.NowPlaying.on; onToggled: on => S.NowPlaying.set(on) }
     }
 }

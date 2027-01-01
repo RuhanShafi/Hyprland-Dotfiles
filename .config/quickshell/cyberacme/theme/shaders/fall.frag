@@ -7,7 +7,7 @@ layout(std140, binding = 0) uniform buf {
     mat4 qt_Matrix;
     float qt_Opacity;
     vec2 size;       // in pixels
-    vec2 bars;       // how wide the left bar is and how high the top one
+    vec4 bars;       // how much they take of each edge: left, top, right, bottom
     float amount;    // 0 = whole, about 1.1 = all of it gone
     float bar;       // the same for the bars, 0 to 1
     float floorAt;   // where the blocks land, in pixels
@@ -33,7 +33,7 @@ float threshold(vec2 c) {
 void main() {
     vec2 p = qt_TexCoord0 * size;
     fragColor = vec4(0.);
-    if (p.x < bars.x || p.y < bars.y) {
+    if (p.x < bars.x || p.y < bars.y || p.x >= size.x - bars.z || p.y >= size.y - bars.w) {
         if (random(floor(p / cell / vec2(3., 2.))) >= bar) fragColor = texture(source, qt_TexCoord0) * qt_Opacity;
         return;
     }

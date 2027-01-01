@@ -6,15 +6,15 @@ import qs.components
 import qs.modules.notifications
 import qs.services as S
 
-// What is waiting, what came earlier, silence, and the rules for each app.
+// What is waiting, what came earlier, silence, keeping the screen on, and the rules for each app.
 Item {
     id: root
     readonly property var all: S.Notifications
     property bool ruling: false        // showing the rules
     property string expanded: ""
     readonly property bool empty: all.list.length === 0
-    readonly property int room: 600    // most height for the list
-    implicitHeight: 194 + list.height + 12 + 48
+    readonly property int room: 548    // most height for the list
+    implicitHeight: 246 + list.height + 12 + 48
     // Opening it takes the pop-ups away. Everything counts as seen once it closes.
     Component.onCompleted: all.hidePopups()
     Component.onDestruction: { all.markSeen(); all.answering = null; }
@@ -52,6 +52,14 @@ Item {
         }
     }
 
+    Rectangle {
+        y: 190; width: root.width - 3; height: 48; color: Theme.panel
+        Glyph { x: 24; y: 12; width: 24; height: 24; name: "awake"; color: S.Awake.on ? Theme.acid : Theme.bone }
+        Label { x: 60; y: 14; role: "display"; font.pixelSize: 18; text: "Keep awake" }
+        Label { anchors { right: awake.left; rightMargin: 14 } y: 16; font.pixelSize: 14; text: S.Awake.on ? "Screen stays on" : "Screen turns off as usual"; color: Theme.quiet }
+        Switch { id: awake; anchors { right: parent.right; rightMargin: 21 } y: 11; on: S.Awake.on; onToggled: S.Awake.toggle() }
+    }
+
     component Head: Item {
         property string text
         property string hint
@@ -62,7 +70,7 @@ Item {
 
     Flickable {
         id: list
-        x: 24; y: 194; width: root.width - 48
+        x: 24; y: 246; width: root.width - 48
         height: Math.min(root.room, contentHeight); contentHeight: root.ruling ? rules.height : waiting.height
         clip: true; interactive: contentHeight > height; boundsBehavior: Flickable.StopAtBounds
 
@@ -149,5 +157,6 @@ Item {
             }
         }
     }
-    Footer { y: list.y + list.height + 9; width: root.width - 3; height: 48; inset: 24; visible: !root.ruling; text: "Rules for each app"; onPressed: root.ruling = true }
+    Footer { y: list.y + list.height + 9; width: (root.width - 3) / 2; height: 48; inset: 24; visible: !root.ruling; text: "Rules for each app"; onPressed: root.ruling = true }
+    Footer { x: (root.width - 3) / 2; y: list.y + list.height + 9; width: (root.width - 3) / 2; height: 48; inset: 24; visible: !root.ruling; text: "Power options"; onPressed: S.Session.show() }
 }

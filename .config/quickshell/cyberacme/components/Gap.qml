@@ -8,6 +8,8 @@ ShaderEffect {
     property vector2d origin: Qt.vector2d(0, 0) // where it is on the screen
     property vector2d area: Qt.vector2d(1920, 1080)
     property real cell: 6
+    property bool flip: false          // open to the left or the top instead
+    readonly property real turned: flip ? 1 : 0
     property color light: Theme.bone
     property color dark: Theme.ink
     readonly property vector2d size: Qt.vector2d(width, height)

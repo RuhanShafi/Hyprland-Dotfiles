@@ -10,6 +10,7 @@ import qs.theme
 Singleton {
     id: root
     readonly property string text: {
+        if (!Config.colours.terminal) return "# The wallpaper's colours are switched off, so kitty.conf decides.\n";
         const tint = (base, colour, share) => Theme.readable(Theme.mix(base, colour, share)), bright = c => Theme.mix(c, "#FFFFFF", 0.25);
         const blue = Theme.mix("#5A98D6", Theme.accent, 0.25), magenta = tint("#C48AB9", Theme.music, 0.4), cyan = tint("#7FC4B8", Theme.music, 0.3);
         const line = Theme.mix(Theme.line, Theme.accent, 0.22);
