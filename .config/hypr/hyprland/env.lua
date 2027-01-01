@@ -4,10 +4,9 @@
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 
--- Qt/GTK Theming
-hl.env("GTK_THEME", "catppuccin-mocha-mauve-standard+default")
-hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
-hl.env("QT_STYLE_OVERRIDE", "kvantum")
+-- Qt/GTK Theming: the CyberAcme shell writes the colours (scripts/apps.py), and KDE's plugin gives them to Qt apps.
+-- GTK_THEME and QT_STYLE_OVERRIDE would win over that, so they stay unset.
+hl.env("QT_QPA_PLATFORMTHEME", "kde")
 
 -- File associations
 hl.env("XDG_MENU_PREFIX", "arch-")

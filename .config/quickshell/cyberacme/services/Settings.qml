@@ -18,6 +18,7 @@ Singleton {
     property real belt: 0              // how far the front has turned
     property string find: ""
     property string aim: ""            // the setting a page was opened for
+    property bool scrolls: false       // the open page is longer than the screen
     property int hit: 0                // chosen while searching
     property int act: 0
     property string problem: ""
@@ -41,6 +42,7 @@ Singleton {
     // ---- Every setting. `kind` is flip, slide or pick; "own" ones are drawn by their page.
     // `also` lists settings that always follow this one, `needs` what has to be set for it to do anything.
     function percent(v) { return Math.round(v) + "%"; }
+    function pieces(v) { const n = Object.keys(v).length; return n === 0 ? "As it was" : n + (n === 1 ? " piece" : " pieces"); }
     function pixels(v) { return v + " px"; }
     function seconds(v) { return v / 1000 + " s"; }
     function minutes(v) { return v % 1 ? Math.floor(v) + ":" + String(Math.round(v % 1 * 60)).padStart(2, "0") : v + " min"; }
@@ -53,6 +55,8 @@ Singleton {
         { page: 0, path: "colours.scheme", name: "Colour scheme", note: "Default, or Catppuccin", kind: "pick", options: Schemes.list.map(s => [s.name, s.id]), needs: [["colours.from", "scheme"]] },
         { page: 0, path: "colours.mine", name: "Colours you changed", note: "In the schemes", kind: "own", show: v => { const n = Schemes.list.reduce((sum, s) => sum + Object.keys(Theme.changes(s.id)).length, 0); return n === 0 ? "None" : n + (n === 1 ? " colour" : " colours"); } },
         { page: 0, path: "colours.terminal", name: "Colour the terminal too", note: "Off leaves it to kitty.conf", kind: "flip" },
+        { page: 0, path: "colours.apps", name: "Colour GTK and Qt apps too", note: "Off puts back what they had before", kind: "flip" },
+        { page: 0, path: "colours.appsFont", name: "The shell's font in apps", note: "The one for sentences, in menus and buttons", kind: "flip", needs: [["colours.apps", true]] },
         { page: 0, path: "colours.panels", name: "Colour in panels", note: "How far dark areas take it", kind: "slide", from: 0, to: 100, step: 5, show: percent },
         { page: 0, path: "colours.contrast", name: "Contrast", note: "The least on black", kind: "slide", from: 4.5, to: 10, step: 0.5, show: v => v + " to 1" },
 
@@ -124,6 +128,14 @@ Singleton {
         { page: 9, path: "lock.music", name: "Show what is playing", note: "On the lock screen", kind: "flip" },
         { page: 9, path: "lock.notices", name: "Show how many notifications wait", note: "The number, never what they say", kind: "flip" },
         { page: 9, path: "lock.events", name: "Events", note: "Anyone near can read them", kind: "pick", options: [["Off", "off"], ["Times", "time"], ["Names too", "title"]] },
+        { page: 9, path: "standby.screen", name: "Standby shows on", note: "Super + Shift + L. The laptop's own screen, if it is on", kind: "pick", options: [["Laptop", "laptop"], ["Where you are", "here"], ["Every screen", "all"]] },
+        { page: 9, path: "standby.popups", name: "Pop-ups during Standby", note: "Off: they only go to Standby. Urgent ones still pop up", kind: "flip" },
+        { page: 9, path: "standby.moving", name: "Standby picture moves", note: "Still uses less power", kind: "flip" },
+        { page: 9, path: "lock.layout", name: "Arrange the lock screen", note: "Move, size and hide everything on it", kind: "own", show: v => root.pieces(v) },
+        { page: 9, path: "standby.layout", name: "Arrange Standby", note: "Move, size and hide everything on it", kind: "own", show: v => root.pieces(v) },
+        { page: 9, path: "standby.sync", name: "Standby looks like the lock screen", note: "Or each has its own arrangement", kind: "own", show: v => v ? "Same" : "Its own" },
+        { page: 9, path: "focus.minutes", name: "Focus", note: "How long. The timer on the lock screen and Standby", kind: "slide", from: 5, to: 60, step: 5, show: minutes },
+        { page: 9, path: "focus.rest", name: "Break", note: "How long, after that", kind: "slide", from: 5, to: 30, step: 5, show: minutes },
         { page: 9, path: "lock.fall", name: "Desktop falls apart", note: "When it locks", kind: "flip" },
         { page: 9, path: "lock.rise", name: "Desktop comes back together", note: "When you unlock", kind: "flip" },
         { page: 9, path: "lock.pace", name: "Lock screen speed", note: "Both of those, and its numbers", kind: "pick", options: [["Slow", 1.5], ["Normal", 1], ["Fast", 0.6]] },

@@ -18,7 +18,6 @@ Item {
     Component.onCompleted: { S.Sound.wanted = true; S.Microphone.listening = true; }
     Component.onDestruction: { S.Sound.wanted = false; S.Microphone.listening = false; }
 
-    function setLevel(v) { if (S.Audio.ready) { S.Audio.sink.audio.muted = false; S.Audio.sink.audio.volume = v; } }
     Press {
         x: 18; y: 18; width: 170; height: 84; base: Theme.ink; bare: true
         onPressed: S.Audio.toggleMute()
@@ -33,7 +32,7 @@ Item {
         Rectangle { anchors { fill: parent; margins: -5 } visible: parent.activeFocus && S.Popouts.keys; color: "transparent"; border { color: Theme.acid; width: 2 } }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-            function send(x) { root.setLevel(Math.max(0, Math.min(1, x / width))); }
+            function send(x) { S.Audio.set(Math.max(0, Math.min(1, x / width))); }
             onPressed: mouse => send(mouse.x)
             onPositionChanged: mouse => send(mouse.x)
             onWheel: wheel => S.Audio.step(Math.sign(wheel.angleDelta.y))

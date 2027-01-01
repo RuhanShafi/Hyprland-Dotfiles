@@ -25,7 +25,9 @@ Item {
 
     readonly property real before: ring.side + ring.lean + 22
     readonly property real span: width - 2 * before
-    readonly property real k: Math.min(1, span / 1460, (height - 126 - 62) / 936)
+    // As wide as there is room for. What does not fit below is reached by scrolling.
+    readonly property real k: Math.min(1, span / 1460)
+    readonly property real high: height - 126 - 62
     // The blade carries its page along; the one it covers gives way a little.
     readonly property real slide: coming ? (1 - ring.t) * ring.travel : -ring.t * 90
     readonly property real share: ring.still ? 1 : coming ? Math.min(1, 0.08 + ring.t * 1.05) : Math.max(0, 1 - ring.t * 1.12)
@@ -47,8 +49,9 @@ Item {
                 Small { width: parent.width; wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight; lineHeight: 1.3; horizontalAlignment: Text.AlignRight; font.pixelSize: 15; color: S.Settings.trouble ? Theme.signal : Theme.bone; text: S.Settings.trouble || root.about.about }
             }
             Piece {
-                x: (root.width - width) / 2; y: 126; width: 1460 * root.k; height: 936 * root.k; seed: 0.21
-                Loader { active: root.loaded; width: 1460; height: 936; scale: root.k; transformOrigin: Item.TopLeft; source: root.loaded ? Qt.resolvedUrl("pages/" + root.about.file + ".qml") : "" }
+                // A little wider than the page, for the squares and outlines that stick out.
+                x: (root.width - width) / 2; y: 126; width: 1516 * root.k; height: root.high; seed: 0.21
+                Scroller { id: scroller; anchors.fill: parent; k: root.k; open: root.enabled; page: loader; Loader { id: loader; x: 28; active: root.loaded; width: 1460; height: Math.max(936, item?.tall ?? 0); source: root.loaded ? Qt.resolvedUrl("pages/" + root.about.file + ".qml") : ""; onLoaded: { const from = item.start ?? 0; scroller.begin(0); if (from > 0) Qt.callLater(scroller.begin, from); } } }
             }
         }
     }

@@ -5,7 +5,8 @@
 -- none were changed there.
 local function timed(kind, program)
 	local script = "~/.config/quickshell/cyberacme/scripts/timers.py"
-	hl.exec_cmd("[ -x " .. script .. " ] && command -v python3 >/dev/null && exec " .. script .. " start " .. kind .. " ~/.local/state/cyberacme; exec " .. program)
+	-- `test`, as Hyprland takes a [ at the start for window rules and drops it.
+	hl.exec_cmd("test -x " .. script .. " && command -v python3 >/dev/null && exec " .. script .. " start " .. kind .. " ~/.local/state/cyberacme; exec " .. program)
 end
 
 hl.on("hyprland.start", function()

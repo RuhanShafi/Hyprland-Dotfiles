@@ -21,6 +21,8 @@ bind(mainMod .. " + Q", "Close: Close the window", hl.dsp.window.close())
 bind(mainMod .. " + F", "Float: Float the window, or tile it again", hl.dsp.window.float({ action = "toggle" }))
 bind(mainMod .. " + J", "Split: Split the other way", hl.dsp.layout("togglesplit"))
 bind(mainMod .. " + L", "Lock: Lock the screen", hl.dsp.exec_cmd("~/.config/hypr/hyprlock/cyberacme/lock.sh"))
+-- Closing the laptop locks it, also when a monitor keeps it awake. Without the effect, as nobody sees it.
+bind("switch:on:Lid Switch", "Lid: Lock when the laptop is closed", hl.dsp.exec_cmd("CYBERACME_LOCK_QUICK=1 ~/.config/hypr/hyprlock/cyberacme/lock.sh"), { locked = true })
 bind(mainMod .. " + P", "Displays: Arrange your screens", hl.dsp.exec_cmd("nwg-displays"))
 
 -- Focus Movement
@@ -34,6 +36,40 @@ bind(mainMod .. " + SHIFT + RIGHT", "Resize: Make the window wider", hl.dsp.wind
 bind(mainMod .. " + SHIFT + LEFT", "Resize: Make the window narrower", hl.dsp.window.resize({ x = -30, y = 0, relative = true }), { repeating = true })
 bind(mainMod .. " + SHIFT + UP", "Resize: Make the window shorter", hl.dsp.window.resize({ x = 0, y = -30, relative = true }), { repeating = true })
 bind(mainMod .. " + SHIFT + DOWN", "Resize: Make the window taller", hl.dsp.window.resize({ x = 0, y = 30, relative = true }), { repeating = true })
+
+-- How see-through the window is, in steps of 5%. A tag on the window remembers it, also when this file is read again.
+local function opacity(by)
+	return function()
+		local window = hl.get_active_window()
+		if not window then
+			return
+		end
+		local usual = hl.get_config("decoration.active_opacity") * 100
+		local dimmer = usual - hl.get_config("decoration.inactive_opacity") * 100
+		local level, old = usual, nil
+		for _, tag in ipairs(type(window.tags) == "table" and window.tags or {}) do
+			local found = tag:match("^opacity_(%d+)")
+			if found then
+				level, old = tonumber(found), "opacity_" .. found
+			end
+		end
+		level = math.floor(math.max(20, math.min(100, level + by)) + 0.5)
+		local function set(prop, value)
+			hl.dispatch(hl.dsp.window.set_prop({ prop = prop, value = tostring(value) }))
+		end
+		-- Exactly this, and not times what every window has. It still dims as usual when you leave it.
+		set("opacity", level / 100)
+		set("opacity_override", 1)
+		set("opacity_inactive", math.max(10, level - dimmer) / 100)
+		set("opacity_inactive_override", 1)
+		if old then
+			hl.dispatch(hl.dsp.window.tag({ tag = "-" .. old }))
+		end
+		hl.dispatch(hl.dsp.window.tag({ tag = "+opacity_" .. level }))
+	end
+end
+bind(mainMod .. " + ALT + minus", "Fainter: Make the window more see-through", opacity(-5), { repeating = true })
+bind(mainMod .. " + ALT + equal", "Solid: Make the window less see-through", opacity(5), { repeating = true })
 
 -- Special Workspace (Scratchpad)
 bind(mainMod .. " + S", "Scratchpad: Show or hide the scratchpad", hl.dsp.workspace.toggle_special("magic"))
@@ -110,6 +146,7 @@ bind(mainMod .. " + R", "Launcher: Open apps, windows, files and commands", hl.d
 bind(mainMod .. " + V", "Clipboard: Show everything you have copied", hl.dsp.exec_cmd(shell .. "clipboard toggle"))
 bind(mainMod .. " + C", "Calendar: Show your events and add new ones", hl.dsp.exec_cmd(shell .. "calendar toggle"))
 bind(mainMod .. " + I", "Settings: Change how the shell looks and works", hl.dsp.exec_cmd(shell .. "settings toggle"))
+bind(mainMod .. " + SHIFT + L", "Standby: Show the lock screen without locking", hl.dsp.exec_cmd(shell .. "standby toggle"))
 -- Straight to the shell, which also hears when the keys are let go (Settings, Overview, "Go when you let go").
 bind(mainMod .. " + Tab", "Overview: Show every workspace", hl.dsp.global("cyberacme:overview"))
 -- 133 is the left Super key. By its name this is not heard while Tab is still down.

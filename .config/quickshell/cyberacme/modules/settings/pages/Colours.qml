@@ -48,7 +48,7 @@ Item {
         Option { path: "colours.tone"; room: 100; enabled: !Theme.skwd; opacity: enabled ? 1 : 0.4; note: enabled ? entry.note : "Not with skwd's own style" }
         Option { path: "colours.panels"; room: 100 }
         Option { path: "colours.contrast"; room: 100 }
-        Option { path: "colours.terminal" }
+        Follow {}
     }
     Item {
         visible: root.from !== "scheme"; y: 400; width: 1460; height: 290
@@ -95,7 +95,7 @@ Item {
     }
     Column {
         visible: root.from === "scheme"; x: 768; y: 84; width: 692
-        Option { path: "colours.terminal" }
+        Follow {}
         Line {
             readonly property color against: ["tile", "panel", "line", "dim", "ink"].includes(root.role) ? Theme.bone : Theme.ink
             readonly property real much: Theme.contrast(Theme.fixed[root.role], against)

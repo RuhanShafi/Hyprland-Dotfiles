@@ -38,13 +38,13 @@ WlSessionLockSurface {
         source: Lock.source; accent: Lock.accent
         still: image.status === Image.Ready ? image : null
         bars: Qt.vector4d(Sides.left(root.on), Sides.top(root.on), Sides.right(root.on), Sides.bottom(root.on))
-        frame: face.frame; song: face.song
+        floors: face.places.floors
         onFailed: Lock.missing()
-        Face { id: face; anchors.fill: parent; output: root.on }
+        Face { id: face; anchors.fill: parent; output: root.on; from: Lock; gate: Component { Password { turned: face.places.far } } }
     }
     Connections {
         target: Lock
-        function onKicked() { stage.kick(face.password.x + face.password.end); }
+        function onKicked() { stage.kick(face.slot.end); }
         function onRefused() { stage.refuse(); }
     }
 }

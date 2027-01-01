@@ -31,7 +31,13 @@ def look(path):
         dark = ImageStat.Stat(part.point([0 if i >= 114 else int(255 * (114 - i) / (230 - i)) for i in range(256)])).mean[0]
         return {"dark": light > dark + 12, "shade": round(min(1, 0.55 + min(light, dark) / 110), 2)}
 
-    found = {"path": str(path), "hour": digits(HOUR), "minute": digits(MINUTE)}
+    # The same for every part of the picture, since things can be moved.
+    parts = (32, 18)
+    light = grey.point([0 if i <= 112 else int(255 * (1 - 112 / i)) for i in range(256)]).resize(parts, Image.BOX)
+    dark = grey.point([0 if i >= 114 else int(255 * (114 - i) / (230 - i)) for i in range(256)]).resize(parts, Image.BOX)
+    grid = {"wide": parts[0], "light": list(light.tobytes()), "dark": list(dark.tobytes())}
+
+    found = {"path": str(path), "hour": digits(HOUR), "minute": digits(MINUTE), "grid": grid}
     with tempfile.NamedTemporaryFile(suffix=".png") as copy:
         small.save(copy.name)
         try:

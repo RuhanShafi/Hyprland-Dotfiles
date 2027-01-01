@@ -102,15 +102,16 @@ Item {
     }
     Rectangle {
         x: 3; y: 252 + root.rows * 46 + 14; width: root.wide - 6; height: 96; color: Theme.panel
-        Label { x: 22; y: 16; role: "display"; font.pixelSize: 18; text: "Timer" }
-        Label { x: 22; y: 44; width: 190; font.pixelSize: 14; lineHeight: 1.15; wrapMode: Text.WordWrap; color: S.Countdown.running ? Theme.acid : Theme.quiet; text: S.Countdown.running ? S.Countdown.text + " left" : "Shows on the clock while it runs" }
+        Label { x: 22; y: 16; role: "display"; font.pixelSize: 18; text: S.Focus.active ? S.Focus.title : "Timer" }
+        Label { x: 22; y: 44; width: 190; font.pixelSize: 14; lineHeight: 1.15; wrapMode: Text.WordWrap; color: S.Focus.running ? Theme.acid : S.Focus.paused ? Theme.bone : Theme.quiet; text: S.Focus.active ? S.Focus.text + (S.Focus.paused ? ", paused" : " left") : "Shows on the clock while it runs" }
         Row {
             anchors { right: parent.right; rightMargin: 21; verticalCenter: parent.verticalCenter } spacing: 8
             Repeater {
                 model: [5, 15, 25, 60]
-                Press { required property int modelData; width: S.Countdown.running ? 74 : 90; height: 46; text: modelData === 60 ? "1 hour" : modelData + " min"; size: S.Countdown.running ? 13 : 14; selected: S.Countdown.minutes === modelData; onPressed: S.Countdown.start(modelData) }
+                Press { required property int modelData; width: S.Focus.active ? 62 : 90; height: 46; text: modelData === 60 ? "1 hour" : modelData + " min"; size: S.Focus.active ? 13 : 14; selected: S.Focus.active && S.Focus.minutes === modelData; onPressed: S.Focus.start(modelData) }
             }
-            Press { visible: S.Countdown.running; width: 62; height: 46; text: "Stop"; danger: true; size: 13; onPressed: S.Countdown.stop() }
+            Press { visible: S.Focus.active; width: 44; height: 46; icon: S.Focus.running ? "pause" : "play"; onPressed: S.Focus.toggle() }
+            Press { visible: S.Focus.active; width: 58; height: 46; text: "Stop"; danger: true; size: 13; onPressed: S.Focus.reset() }
         }
     }
     Label { x: 25; anchors { bottom: parent.bottom; bottomMargin: 18 } font.pixelSize: 14; text: Qt.formatDateTime(root.today, "t") + " time zone"; color: Theme.quiet }

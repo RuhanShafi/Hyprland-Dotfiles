@@ -70,7 +70,6 @@ alias grep='grep --color=auto'
 PS1='[\u@\h \W]\$ '
 
 export PATH=$PATH:/home/ruhanshafi/.spicetify
-export GTK_THEME="catppuccin-mocha-mauve-standard+default:dark"
 
 # ---- Eza (better ls) -----
 

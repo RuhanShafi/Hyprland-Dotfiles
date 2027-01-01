@@ -10,6 +10,7 @@ Item {
     property real spacing: 3
     property color color: Theme.bone
     property color empty: Theme.dim
+    property bool wheel: true
     property bool editable: false
     property real step: 0.05
     signal moved(real value)
@@ -43,6 +44,7 @@ Item {
         function send(x) { root.moved(Math.max(0, Math.min(1, (x - 6) / root.width))); }
         onPressed: mouse => send(mouse.x)
         onPositionChanged: mouse => send(mouse.x)
-        onWheel: wheel => root.moved(Math.max(0, Math.min(1, root.level + Math.sign(wheel.angleDelta.y) * root.step)))
+        // On a page that scrolls, the wheel is for that.
+        onWheel: wheel => { if (!root.wheel) wheel.accepted = false; else root.moved(Math.max(0, Math.min(1, root.level + Math.sign(wheel.angleDelta.y) * root.step))); }
     }
 }

@@ -134,6 +134,6 @@ Item {
         Small { x: 30; y: 356; width: 492; elide: Text.ElideRight; color: Theme.bone; font { family: both.reading; pixelSize: 15 } text: "~/dotfiles  git status  0 1 2 3 4 5 6 7 8 9" }
         Small { x: 30; y: 388; width: 492; elide: Text.ElideRight; font.family: both.reading; text: "Small text, as in notes like this one" }
         Rectangle { x: 30; y: 432; width: 492; height: 1; color: Theme.line }
-        Small { x: 30; y: 450; width: 470; wrapMode: Text.Wrap; lineHeight: 1.3; text: "The bars, panels and lock screen all follow. The terminal keeps the font in kitty.conf." }
+        Small { x: 30; y: 450; width: 470; wrapMode: Text.Wrap; lineHeight: 1.3; text: "The bars, panels and lock screen all follow. " + (Config.colours.apps && Config.colours.appsFont ? "Apps use the one for sentences. " : "") + "The terminal keeps the font in kitty.conf." }
     }
 }

@@ -13,7 +13,7 @@ Item {
     readonly property var b: S.BatteryDetails.battery
     readonly property var past: S.BatteryDetails.history
     implicitHeight: 606 - (S.BatteryDetails.limitPossible ? 0 : 72)
-    Component.onCompleted: S.BatteryDetails.read()
+    Component.onCompleted: { S.BatteryDetails.read(); S.PowerMode.look(); }
     Timer { interval: 60000; repeat: true; running: true; onTriggered: S.BatteryDetails.read() }
 
     function span(seconds) { const m = Math.round(seconds / 60), h = Math.floor(m / 60); return h > 0 ? h + " h " + m % 60 + " min" : m + " min"; }
@@ -60,6 +60,7 @@ Item {
                 title: S.PowerMode.names[index] === "Full" ? "Full speed" : S.PowerMode.names[index]
                 detail: selected ? "In use" : ["Longest battery", "Everyday use", "Fastest, warmest"][index]
                 selected: S.PowerMode.current === index
+                enabled: S.PowerMode.ready; opacity: enabled ? 1 : 0.4
                 onPressed: S.PowerMode.set(index)
             }
         }

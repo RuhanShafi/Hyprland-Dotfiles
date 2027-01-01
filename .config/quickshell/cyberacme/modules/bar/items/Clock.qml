@@ -14,7 +14,7 @@ BarItem {
     SystemClock { id: clock; precision: SystemClock.Minutes }
     Block { anchors.fill: parent; color: Theme.bone; bottomLeft: 18; flipY: root.far }
     // The date, a timer, or what is about to start.
-    readonly property bool event: !Countdown.running && Agenda.near
+    readonly property bool event: !Focus.running && Agenda.near
     onEventChanged: words.again()
     Build {
         id: words
@@ -22,7 +22,7 @@ BarItem {
         Label {
             visible: !root.event
             anchors.verticalCenter: parent.verticalCenter; font { bold: true; pixelSize: 14 }
-            text: Countdown.running ? "Timer " + Countdown.text : Qt.formatDateTime(clock.date, "dddd d MMM yyyy"); color: Theme.ink
+            text: Focus.active ? Focus.title + (Focus.paused ? " paused " : " ") + Focus.text : Qt.formatDateTime(clock.date, "dddd d MMM yyyy"); color: Theme.ink
         }
         Rectangle { visible: root.event; anchors.verticalCenter: parent.verticalCenter; width: 8; height: 14; color: Theme.ink }
         Label { visible: root.event; x: 16; width: 178 - left.implicitWidth - 8; anchors.verticalCenter: parent.verticalCenter; font { bold: true; pixelSize: 14 } text: Agenda.next?.title ?? ""; color: Theme.ink }

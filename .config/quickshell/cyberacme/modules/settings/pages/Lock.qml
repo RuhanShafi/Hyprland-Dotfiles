@@ -7,9 +7,17 @@ import qs.services as S
 
 Item {
     id: root
-    property bool timing: S.Settings.aim.startsWith("idle.")
-    Component.onCompleted: S.Settings.aim = ""
-    LockView { id: view; width: 800; picture: 3; playable: true }
+    property string tab: S.Settings.aim.startsWith("idle.") ? "timing" : /^standby\.(screen|popups|moving)/.test(S.Settings.aim) ? "standby" : "effects"
+    readonly property bool timing: tab === "timing"
+    readonly property real tall: 992 + arrange.height
+    property real start: 0             // how far down it opens
+    signal go(real y)                  // the page scrolls there
+    Component.onCompleted: {
+        const aim = S.Settings.aim; S.Settings.aim = "";
+        if (/\.(layout|sync)$|^focus\./.test(aim)) { arrange.which = aim === "lock.layout" ? "lock" : "standby"; start = arrange.y - 24; if (aim.startsWith("focus.")) arrange.many = ["timer"]; }
+        S.Standby.prepare();
+    }
+    LockView { id: view; width: 800; playable: true }
     Rectangle { width: 800; height: 450; color: "transparent"; border { width: 3; color: Theme.bone } }
     Column {
         x: 848; y: -8; width: 612
@@ -23,12 +31,14 @@ Item {
     }
     Row {
         y: 474; spacing: 4
-        Press { height: 42; text: "Effects"; selected: !root.timing; onPressed: root.timing = false }
-        Press { height: 42; text: "When it locks"; selected: root.timing; onPressed: root.timing = true }
+        Press { height: 42; text: "Effects"; selected: root.tab === "effects"; onPressed: root.tab = "effects" }
+        Press { height: 42; text: "When it locks"; selected: root.timing; onPressed: root.tab = "timing" }
+        Press { height: 42; text: "Standby"; selected: root.tab === "standby"; onPressed: root.tab = "standby" }
+        Press { height: 42; text: "Arrange"; onPressed: root.go(arrange.y - 24) }
     }
     // The real thing, on the small screen above.
     Row {
-        anchors.right: parent.right; y: 474; spacing: 4; visible: !root.timing && effects.enabled
+        anchors.right: parent.right; y: 474; spacing: 4; visible: root.tab === "effects" && effects.enabled
         Small { height: 42; verticalAlignment: Text.AlignVCenter; rightPadding: 12; text: "Try it up there" }
         Press { height: 42; text: "Lock"; onPressed: view.fall() }
         Press { height: 42; text: "Type"; onPressed: view.type() }
@@ -37,7 +47,7 @@ Item {
     }
     Item {
         id: effects
-        y: 530; width: 1460; height: 340; visible: !root.timing
+        y: 530; width: 1460; height: 340; visible: root.tab === "effects"
         enabled: Config.lockMotion.enabled; opacity: enabled ? 1 : 0.35
         Column {
             width: 690
@@ -55,7 +65,25 @@ Item {
         }
     }
     // This one is there without the effects too.
-    Option { visible: !root.timing; x: 770; y: 734; width: 690; path: "lock.dim" }
+    Option { visible: root.tab === "effects"; x: 770; y: 734; width: 690; path: "lock.dim" }
+
+    // The same screen without the lock.
+    Item {
+        y: 530; width: 1460; height: 340; visible: root.tab === "standby"
+        Column {
+            width: 690
+            Option { path: "standby.screen"; name: "Show it on"; note: "The laptop's own screen, if it is on" }
+            Option { path: "standby.popups"; name: "Pop-ups elsewhere too"; note: "Urgent ones always pop up" }
+            Option { path: "standby.moving"; name: "Picture moves"; note: "Still uses less power" }
+        }
+        Column {
+            x: 770; width: 690; spacing: 14
+            Title { text: "The lock screen, without locking" }
+            Small { width: 690; wrapMode: Text.Wrap; lineHeight: 1.35; font.pixelSize: 15; color: Theme.bone; text: "For a screen you only glance at while you work on another. It has the time, what is playing, today's events and your notifications in full, and anyone can read and use it. Super + Shift + L opens and closes it." }
+            Small { width: 690; wrapMode: Text.Wrap; lineHeight: 1.35; text: "Pictures, slideshow, music and events are the ones set above, and the effects are the lock screen's too. Escape also closes it, when it is on the screen you are on." }
+            Press { height: 42; text: "Open Standby"; base: Theme.bone; onPressed: { S.Settings.close(); S.Standby.show(); } }
+        }
+    }
 
     // Minutes run left to right, on a scale that gives the first ones room.
     Item {
@@ -111,11 +139,12 @@ Item {
                     onReleased: { S.Settings.set(mark.path, line.pulled); line.held = ""; }
                     onCanceled: line.held = ""
                     onDoubleClicked: S.Settings.reset(mark.path)
-                    onWheel: wheel => { const now = Config.value(mark.path); S.Settings.set(mark.path, line.within(mark.path, now + Math.sign(wheel.angleDelta.y) * (now < 10 ? 0.5 : 1))); }
+                    onWheel: wheel => { if (S.Settings.scrolls) { wheel.accepted = false; return; } const now = Config.value(mark.path); S.Settings.set(mark.path, line.within(mark.path, now + Math.sign(wheel.angleDelta.y) * (now < 10 ? 0.5 : 1))); }
                 }
             }
         }
     }
     Small { visible: root.timing; y: 884; font.pixelSize: 15; color: Theme.bone; text: "Drag a marker to move it, or double click to put it back. They always stay in this order, so it never sleeps unlocked." }
     Small { visible: root.timing; y: 910; font.pixelSize: 14; text: "Awake, or an app that keeps the screen on, stops all four." }
+    Arrange { id: arrange; y: 992 }
 }

@@ -22,7 +22,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: root.width - root.room; height: 20
         count: Math.min(root.width > 700 ? 60 : 30, Math.round(root.range / root.entry.step))
-        editable: true; step: root.entry.step / root.range; color: root.color; empty: root.empty
+        editable: true; wheel: !S.Settings.scrolls; step: root.entry.step / root.range; color: root.color; empty: root.empty
         value: (root.value - root.base) / root.range
         onMoved: share => S.Settings.set(root.path, S.Settings.tidy(root.entry, root.base + share * root.range))
     }

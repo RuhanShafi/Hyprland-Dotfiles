@@ -10,8 +10,10 @@ Item {
     property string value
     property var look: null            // { dark, shade }: which kind stands out on the picture
     property bool ending: false        // lines up on the right
-    readonly property int size: 400
-    width: 560; height: 344
+    property real k: 1                 // drawn at this size rather than stretched, so that it stays sharp
+    property color light: Theme.bone
+    readonly property real size: 400 * k
+    width: 560 * k; height: 344 * k
     property bool second: false
     onValueChanged: { if ((second ? two : one).text === value) return; (second ? one : two).text = value; second = !second; }
     Component.onCompleted: { one.text = value; }
@@ -25,10 +27,10 @@ Item {
             id: digits
             renderType: Text.CurveRendering // sharp corners at this size
             // By the shape of the digits, not the space around them.
-            x: root.ending ? root.width - 20 - shape.tightBoundingRect.x - shape.tightBoundingRect.width : 20 - shape.tightBoundingRect.x
-            y: 312 - baselineOffset
-            font { family: Theme.display; bold: true; pixelSize: root.size; letterSpacing: -8 }
-            color: root.look?.dark ? Theme.ink : Theme.bone
+            x: root.ending ? root.width - 20 * root.k - shape.tightBoundingRect.x - shape.tightBoundingRect.width : 20 * root.k - shape.tightBoundingRect.x
+            y: 312 * root.k - baselineOffset
+            font { family: Theme.display; bold: true; pixelSize: root.size; letterSpacing: -8 * root.k }
+            color: root.look?.dark ? Theme.ink : root.light
             Behavior on color { ColorAnimation { duration: 600 } }
         }
     }

@@ -18,6 +18,7 @@ import qs.modules.shortcuts as Keyboard
 import qs.modules.clipboard as Copies
 import qs.modules.launcher as Opening
 import qs.modules.settings as Setup
+import qs.modules.standby as Resting
 
 // CyberAcme shell. Plan: assets/plans/cyberacme-shell.md
 ShellRoot {
@@ -29,7 +30,8 @@ ShellRoot {
     readonly property var start: [Config.version, Theme.accent, Graphics.names.length, Registry.items,
         Workspaces.all.length, Switching.target, Audio.ready, Power.present, BluetoothInfo.present, Notifications.count, Caps.on, Awake.on,
         SystemStats.cpu, Network.online, Weather.fresh, Media.present, Spectrum.bars,
-        Brightness.present, KeyboardLight.present, Microphone.ready, NightLight.on, PowerMode.current, Session.open, Overview.open, Shortcuts.open, Clipboard.open, Launcher.open, Settings.open, Timers.nightFile, Agenda.present, Blocks.last, Compositor.line, Terminal.text, Palette.used]
+        Brightness.present, KeyboardLight.present, Microphone.ready, NightLight.on, PowerMode.current, Session.open, Overview.open, Shortcuts.open, Clipboard.open, Launcher.open, Settings.open, Timers.nightFile, Agenda.present, Blocks.last, Compositor.line, Terminal.text, AppColours.text, Palette.used, Standby.open, Focus.kept]
+    Binding { target: Focus; property: "announces"; value: true }
 
     Variants {
         model: root.bars ? Quickshell.screens : []
@@ -82,6 +84,7 @@ ShellRoot {
     LazyLoader { active: Clipboard.present; Copies.Clipboard { screen: Quickshell.screens.find(s => s.name === Clipboard.screen) ?? null } }
     LazyLoader { active: Launcher.present; Opening.Launcher { screen: Quickshell.screens.find(s => s.name === Launcher.screen) ?? null } }
     LazyLoader { active: Settings.present; Setup.Settings { screen: Quickshell.screens.find(s => s.name === Settings.screen) ?? null } }
+    Variants { model: Quickshell.screens.filter(s => Standby.present && Standby.screens.includes(s.name)); Resting.Standby { required property var modelData; screen: modelData } }
     LazyLoader { active: NowPlaying.present; Cards.NowPlaying { screen: Quickshell.screens.find(s => s.name === NowPlaying.screen) ?? null } }
 
     Variants {
@@ -120,6 +123,12 @@ ShellRoot {
         // Where the vertical bars have their menu and bell. The lock screen asks.
         function spots(): string { return JSON.stringify(Sides.spots); }
     }
+    // The lock screen without the lock. It never asks for a password, and never hides that it is not locked.
+    IpcHandler { target: "standby"; function toggle(): void { Standby.toggle(); } function close(): void { Standby.close(); } function picture(): void { Standby.change(); } }
+    // The timer: start, pause or go on, start over, or start one of any length
+    IpcHandler { target: "focus"; function toggle(): void { Focus.toggle(); } function reset(): void { Focus.reset(); } function start(minutes: int): void { Focus.start(minutes); } function left(): string { return Focus.text; } }
+    // For the lock screen
+    IpcHandler { target: "switches"; function state(): string { return JSON.stringify(Switches.list); } function flip(name: string): void { Switches.flip(name); } }
     IpcHandler { target: "awake"; function toggle(): void { Awake.toggle(); } }
     IpcHandler { target: "night"; function toggle(): void { NightLight.toggle(); } }
     IpcHandler { target: "power"; function next(): void { PowerMode.next(); } }

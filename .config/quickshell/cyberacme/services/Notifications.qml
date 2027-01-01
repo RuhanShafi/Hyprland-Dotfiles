@@ -138,7 +138,7 @@ Singleton {
             list = [entry, ...list.filter(e => e !== entry)];
             list.slice(Config.notifications.keep).forEach(e => dismiss(e));
         }
-        const pops = Popouts.current !== "notifications" && (entry.critical || (!silenced && rule(entry.app) === "popup"));
+        const pops = Popouts.current !== "notifications" && (entry.critical || (!silenced && rule(entry.app) === "popup" && (Config.standby.popups || !Standby.open)));
         if (!pops) { if (entry.brief) dismiss(entry); return; }
         if (!popups.some(e => e.up)) screen = Quickshell.screens.find(s => s.name === Popouts.focused())?.name ?? Quickshell.screens[0]?.name ?? "";
         entry.stamp++; entry.up = true;

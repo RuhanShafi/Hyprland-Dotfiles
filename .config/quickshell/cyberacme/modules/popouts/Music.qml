@@ -94,12 +94,13 @@ Item {
             }
         }
     }
+    // The computer's volume, the same as on the bar. An app's own is in the volume popout.
     Item {
         id: volume
-        visible: root.player?.volumeSupported ?? false
+        visible: S.Audio.ready
         x: 0; y: 378 + (root.several ? 78 : 0); width: root.width; height: 52
         Label { x: 27; y: 16; font.pixelSize: 14; text: "Volume"; color: Theme.quiet }
-        SegmentBar { x: 100; y: 17; width: 440; height: 16; count: 55; color: Theme.music; editable: true; value: root.player?.volume ?? 0; onMoved: v => root.player.volume = v }
-        Label { anchors { right: parent.right; rightMargin: 26 } y: 16; font.bold: true; text: Math.round((root.player?.volume ?? 0) * 100) }
+        SegmentBar { x: 100; y: 17; width: 440; height: 16; count: 55; color: S.Audio.muted ? Theme.steel : Theme.music; editable: true; step: Config.volume.step / 100; value: S.Audio.percent / 100; onMoved: v => S.Audio.set(v) }
+        Label { anchors { right: parent.right; rightMargin: 26 } y: 16; font.bold: true; text: S.Audio.muted ? "Off" : S.Audio.percent; color: S.Audio.muted ? Theme.quiet : Theme.bone }
     }
 }

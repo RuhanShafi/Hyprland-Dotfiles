@@ -16,8 +16,8 @@ Item {
     property color accent: Theme.accent
     property Item still: null          // the desktop as it was, as something a shader can read
     property vector4d bars             // how much of each edge the bars take
-    required property Item frame
-    property bool song: false          // its plate is there
+    property var floors: []            // what the debris lies on: [from, to, how high]
+    property bool calm: false          // the picture stands still once it is there
     default property alias content: build.data
     signal failed()
 
@@ -42,7 +42,7 @@ Item {
         effect: root.effects; fade: 700
         enter: 1100; leave: 380; cell: 6
         // Busier for a moment after a key.
-        live: heap.thrown > 0 ? 0.11 : 0.05
+        live: root.calm ? 0 : heap.thrown > 0 ? 0.11 : 0.05
         jolt: root.effects ? tear.level : 0
         light: root.wrong ? Theme.mix(Theme.signal, Theme.ink, 0.25) : Theme.mix(root.accent, Theme.ink, 0.45)
         hot: root.wrong ? Theme.signal : Theme.bone
@@ -69,12 +69,10 @@ Item {
         property real base: 0          // it settles on the edge of the frame, in pixels
         property real at: 0
         // It lies higher on the plates along the bottom: from, to, and how high.
-        readonly property vector4d work: plate(0, 600, 220)
-        readonly property vector4d pass: plate(624, root.frame.passAt + 644, 108)
-        readonly property vector4d song: plate(root.frame.passAt + 700, root.width, songTall)
-        property real songTall: root.song ? 68 : 0
-        Behavior on songTall { NumberAnimation { duration: 400 } }
-        function plate(from, to, tall) { const x = root.frame.px(from, to - from); return Qt.vector4d(x, x + to - from, tall * base / 24, 0); }
+        readonly property vector4d work: plate(root.floors[0])
+        readonly property vector4d pass: plate(root.floors[1])
+        readonly property vector4d song: plate(root.floors[2])
+        function plate(floor) { return floor ? Qt.vector4d(floor[0], floor[1], floor[2] * base / 24, 0) : Qt.vector4d(0, 0, 0, 0); }
         readonly property real tick: ticker.at
         readonly property color color: root.wrong ? Theme.signal : root.accent
         readonly property color hot: Theme.bone

@@ -17,7 +17,7 @@ Singleton {
 
     // rank: 2 urgent, 1 something you did, 0 happened in the background.
     readonly property var kinds: ({
-        volume:     { style: "level",  rank: 1, popout: "volume" },
+        volume:     { style: "level",  rank: 1, popout: "volume", also: "music" },
         output:     { style: "level",  rank: 0, popout: "volume" },
         microphone: { style: "level",  rank: 1, popout: "volume" },
         brightness: { style: "level",  rank: 1 },
@@ -40,7 +40,7 @@ Singleton {
     function show(name, about) {
         const next = kinds[name], monitor = Hyprland.focusedMonitor;
         if (!next || !monitor) return;
-        if (next.popout && Popouts.current === next.popout) return;
+        if (next.popout && (Popouts.current === next.popout || Popouts.current === next.also)) return;
         if (name === "low") lowBattery = true;
         if (next.rank === 0) {
             // Background news never interrupts a full-screen app or something you are doing.

@@ -29,8 +29,9 @@ Singleton {
         // from: "wallpaper" or "colour" (both through matugen), or "scheme" for a ready-made one. style: matugen's, or "skwd" for
         // the ones skwd makes. source: which colour in the wallpaper, most common first. tone: matugen's contrast, in percent.
         // colour: the one to start from. scheme: from theme/Schemes.qml, and mine: what you changed, { scheme: { role: colour } }.
+        // apps: GTK and Qt apps get the colours too, and with appsFont the font of `fonts.text`.
         // panels: how much of the wallpaper dark areas take, in percent. contrast: the least a colour has on ink.
-        colours: { from: "wallpaper", style: "skwd", source: 0, tone: 0, colour: "#7FC4B8", scheme: "default", mine: {}, terminal: true, panels: 55, contrast: 6 },
+        colours: { from: "wallpaper", style: "skwd", source: 0, tone: 0, colour: "#7FC4B8", scheme: "default", mine: {}, terminal: true, apps: true, appsFont: true, panels: 55, contrast: 6 },
         // windows, workspaces: blocks when a window opens or closes, or the workspace changes.
         // speed: how long things take, 1 is normal. cell: the size of a block. pictures: never quite settle,
         // restless: by how much, in percent. saver: pictures stand still on battery. drift: how fast the settings pages pass by,
@@ -59,7 +60,13 @@ Singleton {
         // cell: the size of a block. heap: what is left along the bottom, jumps: how far it jumps as you type, restless: how much of
         // the picture is loose, dim: how much darker it is, all in percent. shake: a wrong password tears the picture. slideshow: a new picture every so many minutes.
         // music, notices: show what is playing, and how many notifications wait. events: today's and the next one, as "off", "time" or "title".
-        lock: { effects: true, fall: true, rise: true, pace: 1, cell: 6, heap: 100, jumps: 100, shake: true, restless: 100, dim: 20, slideshow: true, minutes: 1, music: true, notices: true, events: "title", pictures: "~/Pictures/Wallpapers", maxMb: 20 },
+        lock: { effects: true, fall: true, rise: true, pace: 1, cell: 6, heap: 100, jumps: 100, shake: true, restless: 100, dim: 20, slideshow: true, minutes: 1, music: true, notices: true, events: "title", pictures: "~/Pictures/Wallpapers", maxMb: 20, layout: {} },
+        // Standby: the lock screen's look without locking. screen: "laptop", "here" for the one you are on, or "all".
+        // popups: notifications still pop up elsewhere meanwhile. moving: its picture keeps shifting.
+        // layout, for both: where the pieces are, see services/Pieces.qml. sync: Standby has the lock screen's.
+        standby: { screen: "laptop", popups: true, moving: true, sync: true, layout: {} },
+        // The focus timer, in minutes: how long, and the break after it.
+        focus: { minutes: 25, rest: 5 },
         volume: { step: 5 },
         brightness: { step: 5, min: 1 },
         // soon: minutes before an event that the clock counts down, or 0. add: the calendar new events go to, by its id.
@@ -110,6 +117,10 @@ Singleton {
     readonly property var launcher: JSON.parse(launcherText)
     readonly property string lockText: JSON.stringify(section("lock"))
     readonly property var lock: JSON.parse(lockText)
+    readonly property string standbyText: JSON.stringify(section("standby"))
+    readonly property var standby: JSON.parse(standbyText)
+    readonly property string focusText: JSON.stringify(section("focus"))
+    readonly property var focus: JSON.parse(focusText)
     readonly property string volumeText: JSON.stringify(section("volume"))
     readonly property var volume: JSON.parse(volumeText)
     readonly property string brightnessText: JSON.stringify(section("brightness"))
@@ -148,17 +159,17 @@ Singleton {
     function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
 
     // Returns false, and saves nothing, if the setting does not exist or the file needs fixing.
-    function set(path, value) { return setAll([[path, value]]); }
-    // Several at once, undone together.
-    function setAll(pairs) {
+    function set(path, value, what) { return setAll([[path, value]], what); }
+    // Several at once, undone together. what: the part of it that changes, or "" if this is always a step of its own.
+    function setAll(pairs, what) {
         if (problem !== "" || !pairs.every(p => known(p[0]) && sameKind(p[1], initial(p[0])))) return false;
         const before = pairs.map(p => [p[0], section(p[0].split(".")[0])[p[0].split(".")[1]]]);
         if (pairs.every((p, i) => same(p[1], before[i][1]))) return true;
         put(pairs);
         const last = past[past.length - 1], now = Date.now();
         // One pull on a slider is one change.
-        if (last && now - last.time < 1500 && pairs.length === 1 && last.list.length === 1 && last.list[0][0] === pairs[0][0]) { last.time = now; pastChanged(); }
-        else past = [...past, { time: now, list: before }].slice(-50);
+        if (last && now - last.time < 1500 && pairs.length === 1 && last.list.length === 1 && last.list[0][0] === pairs[0][0] && last.what === what && what !== "") { last.time = now; pastChanged(); }
+        else past = [...past, { time: now, list: before, what: what }].slice(-50);
         changed(pairs.map(p => p[0]));
         return true;
     }

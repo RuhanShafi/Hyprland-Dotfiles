@@ -17,6 +17,8 @@ Singleton {
         const next = percent + by * Config.volume.step;
         sink.audio.volume = Math.max(0, Math.min(by > 0 ? Math.max(100, percent) : next, next)) / 100;
     }
+    // 0 to 1. Every volume bar goes through here.
+    function set(level) { if (!ready) return; sink.audio.muted = false; sink.audio.volume = level; }
     function toggleMute() { if (ready) sink.audio.muted = !muted; }
     PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
 }

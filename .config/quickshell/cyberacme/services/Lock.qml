@@ -110,6 +110,18 @@ Singleton {
         stdout: StdioCollector { onStreamFinished: { const n = parseInt(text); root.notices = isNaN(n) ? "0" : n > 9 ? "9+" : String(n); } }
     }
     Timer { interval: 10000; running: true; repeat: true; triggeredOnStart: true; onTriggered: counter.running = true }
+    // The quick switches belong to the shell, so it is asked about them while they are shown.
+    property var switches: []
+    readonly property bool flips: !Pieces.options("lock", "switches").hide
+    function flip(name) { flipper.command = ["qs", "-c", "cyberacme", "ipc", "call", "switches", "flip", name]; flipper.running = true; }
+    Process { id: flipper; onExited: { switcher.running = true; later.restart(); } }
+    Process {
+        id: switcher
+        command: ["qs", "-c", "cyberacme", "ipc", "call", "switches", "state"]
+        stdout: StdioCollector { onStreamFinished: { try { root.switches = JSON.parse(text); } catch (error) { root.switches = []; } } }
+    }
+    Timer { id: later; interval: 700; onTriggered: switcher.running = true }
+    Timer { interval: 10000; running: root.flips; repeat: true; triggeredOnStart: true; onTriggered: switcher.running = true }
     // Where the bar has its menu and bell on each screen, so that they stay put. Empty without the shell.
     property var spots: ({})
     Connections { target: Quickshell; function onScreensChanged() { again.restart(); } }
