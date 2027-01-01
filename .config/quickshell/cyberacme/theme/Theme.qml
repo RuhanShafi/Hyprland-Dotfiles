@@ -9,22 +9,42 @@ import qs.config
 Singleton {
     id: root
 
-    // Fixed
-    readonly property color ink: "#0B0C0E"
-    readonly property color bone: "#E6E8E3"
-    readonly property color steel: "#8B959A"
-    readonly property color dim: "#3A4146"
-    readonly property color acid: "#C8FF00"    // focus, selected, on
-    readonly property color signal: "#FF4B1F"  // critical only
+    // Where they come from: "wallpaper" or "colour", both through matugen, or "scheme" for a ready-made one.
+    readonly property string from: ["wallpaper", "colour"].includes(Config.colours.from) ? Config.colours.from : "scheme"
+    // Skwd makes some for every wallpaper too, in a way of its own.
+    readonly property bool skwd: from === "wallpaper" && Config.colours.style === "skwd"
+    readonly property var scheme: Schemes.find(Config.colours.scheme)
+    readonly property var mine: changes(scheme.id)
+    // What you changed in a scheme.
+    function changes(id) { const all = Config.colours.mine[id] ?? {}, out = {}; for (const r of Schemes.roles) if (Schemes.valid(all[r])) out[r] = all[r]; return out; }
+    readonly property var fixed: from === "scheme" ? Object.assign({}, scheme.colours, mine) : Schemes.list[0].colours
+    readonly property var made: { if (from === "scheme") return null; const own = skwd ? null : matugen.data?.styles?.[style]; return own ?? (palette.loaded ? palette : null); }
+    readonly property string style: Config.colours.style === "skwd" ? "tonal-spot" : Config.colours.style
+    readonly property alias matugen: matugen
+    readonly property var skwdColours: palette.loaded ? palette : null
+    readonly property bool live: made !== null
 
-    // From the wallpaper
-    readonly property bool live: Config.colours.followWallpaper && palette.loaded
-    property color accent: live ? readable(palette.primary) : "#FFB2BE"
-    property color music: live ? readable(palette.tertiary) : "#FFB595"
-    property color panel: live ? mix(palette.surface, ink, 1 - Config.colours.panels / 100) : "#17191C"
-    property color tile: live ? mix(palette.surfaceContainer, ink, Math.min(1, 1.1 - Config.colours.panels / 100)) : "#24282C"
-    property color line: live ? mix(palette.outline, ink, 0.78) : "#2A2E32"
-    property color quiet: live ? mix(palette.outline, steel, 0.7) : steel
+    // The same with every wallpaper
+    property color ink: fixed.ink
+    property color bone: fixed.bone
+    property color steel: fixed.steel
+    property color dim: fixed.dim
+    property color acid: fixed.acid        // focus, selected, on
+    property color signal: fixed.signal    // critical only
+    Behavior on ink { ColorAnimation { duration: root.slow } }
+    Behavior on bone { ColorAnimation { duration: root.slow } }
+    Behavior on steel { ColorAnimation { duration: root.slow } }
+    Behavior on dim { ColorAnimation { duration: root.slow } }
+    Behavior on acid { ColorAnimation { duration: root.slow } }
+    Behavior on signal { ColorAnimation { duration: root.slow } }
+
+    // From the wallpaper, or the colour you chose
+    property color accent: live ? readable(made.primary) : fixed.accent
+    property color music: live ? readable(made.tertiary) : fixed.music
+    property color panel: live ? mix(made.surface, fixed.ink, 1 - Config.colours.panels / 100) : fixed.panel
+    property color tile: live ? mix(made.surfaceContainer, fixed.ink, Math.min(1, 1.1 - Config.colours.panels / 100)) : fixed.tile
+    property color line: live ? mix(made.outline, fixed.ink, 0.78) : fixed.line
+    property color quiet: live ? mix(made.outline, fixed.steel, 0.7) : fixed.quiet
     Behavior on accent { ColorAnimation { duration: root.slow } }
     Behavior on music { ColorAnimation { duration: root.slow } }
     Behavior on panel { ColorAnimation { duration: root.slow } }
@@ -66,7 +86,7 @@ Singleton {
     }
     // Lightens a colour until it stands out on ink.
     function readable(c) {
-        for (let i = 0; i < 30 && contrast(c, ink) < Config.colours.contrast; i++) c = mix(c, "#FFFFFF", 0.12);
+        for (let i = 0; i < 30 && contrast(c, fixed.ink) < Config.colours.contrast; i++) c = mix(c, "#FFFFFF", 0.12);
         return Qt.color(c);
     }
     // Ink or bone, whichever is easier to read on `c`.
@@ -101,6 +121,15 @@ Singleton {
                 loaded = true;
             } catch (error) {}
         }
+    }
+    // What matugen made, written by services/Palette.qml.
+    FileView {
+        id: matugen
+        property var data: null
+        path: root.from !== "scheme" && !root.skwd ? Config.folder + "/palette.json" : ""
+        watchChanges: true; blockLoading: true; printErrors: false
+        onFileChanged: reload()
+        onLoaded: { try { const d = JSON.parse(text()); if (Schemes.valid(d.styles["tonal-spot"].primary)) data = d; } catch (error) {} }
     }
     FileView {
         path: root.cache + "/colors.json"

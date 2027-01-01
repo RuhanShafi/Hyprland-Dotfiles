@@ -96,3 +96,11 @@ export PATH="$PATH:/home/ruhanshafi/.local/bin"
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 export BAT_THEME="Catppuccin Mocha"
+
+# ---- Full-screen apps reach the edge of the window -----
+# nmtui and the like: no blue background
+export NEWT_COLORS='root=white,default'
+# These always paint their own background, so the terminal's margin takes that colour while they run.
+framed() { local colour=$1; shift; printf '\e]11;%s\a' "$colour"; command "$@"; local code=$?; printf '\e]111\a'; return $code; }
+smassh() { framed '#1e1e2e' smassh "$@"; }
+anilist-tui() { framed '#000000' anilist-tui "$@"; }

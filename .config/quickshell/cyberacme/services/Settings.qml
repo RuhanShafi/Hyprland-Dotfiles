@@ -24,7 +24,7 @@ Singleton {
     readonly property string trouble: Config.problem || problem || Timers.problem
 
     readonly property var pages: [
-        { name: "Colours", file: "Colours", about: "Five colours come from your wallpaper. Four never change." },
+        { name: "Colours", file: "Colours", about: "From your wallpaper, from one colour, or a ready-made scheme." },
         { name: "Bars", file: "Bars", about: "Drag a piece along its bar, or off it to put it away. The real bars follow." },
         { name: "Windows", file: "Windows", about: "The corner of two windows, ten times life size. Your real windows follow." },
         { name: "Motion", file: "Motion", about: "Everything breaks apart and rebuilds in blocks. Move along the strip to see any moment." },
@@ -37,13 +37,19 @@ Singleton {
     ]
 
     // ---- Every setting. `kind` is flip, slide or pick; "own" ones are drawn by their page.
-    // `also` lists settings that always follow this one.
+    // `also` lists settings that always follow this one, `needs` what has to be set for it to do anything.
     function percent(v) { return Math.round(v) + "%"; }
     function pixels(v) { return v + " px"; }
     function seconds(v) { return v / 1000 + " s"; }
     function minutes(v) { return v % 1 ? Math.floor(v) + ":" + String(Math.round(v % 1 * 60)).padStart(2, "0") : v + " min"; }
     readonly property var all: [
-        { page: 0, path: "colours.followWallpaper", name: "Follow the wallpaper", note: "Off keeps one set of colours, whatever the picture", kind: "flip" },
+        { page: 0, path: "colours.from", name: "Colours from", note: "The wallpaper, one you pick, or ready-made", kind: "pick", options: [["Wallpaper", "wallpaper"], ["One colour", "colour"], ["Scheme", "scheme"]] },
+        { page: 0, path: "colours.style", name: "Matugen style", note: "How the rest is made from the wallpaper or your colour", kind: "own", show: v => styles.find(s => s[0] === v)?.[1] ?? "Skwd's own" },
+        { page: 0, path: "colours.source", name: "Colour in the wallpaper", note: "Which one matugen starts from, most common first", kind: "own", show: v => "Number " + (v + 1) },
+        { page: 0, path: "colours.tone", name: "Matugen contrast", note: "0 is as designed", kind: "slide", from: -100, to: 100, step: 10, show: v => (v > 0 ? "+" : "") + v },
+        { page: 0, path: "colours.colour", name: "Colour to start from", note: "When colours come from one colour", kind: "own", show: v => v },
+        { page: 0, path: "colours.scheme", name: "Colour scheme", note: "Default, or Catppuccin", kind: "pick", options: Schemes.list.map(s => [s.name, s.id]), needs: [["colours.from", "scheme"]] },
+        { page: 0, path: "colours.mine", name: "Colours you changed", note: "In the schemes", kind: "own", show: v => { const n = Schemes.list.reduce((sum, s) => sum + Object.keys(Theme.changes(s.id)).length, 0); return n === 0 ? "None" : n + (n === 1 ? " colour" : " colours"); } },
         { page: 0, path: "colours.terminal", name: "Colour the terminal too", note: "Off leaves it to kitty.conf", kind: "flip" },
         { page: 0, path: "colours.panels", name: "Colour in panels", note: "How far dark areas take it", kind: "slide", from: 0, to: 100, step: 5, show: percent },
         { page: 0, path: "colours.contrast", name: "Contrast", note: "The least on black", kind: "slide", from: 4.5, to: 10, step: 0.5, show: v => v + " to 1" },
@@ -136,6 +142,15 @@ Singleton {
         { page: 8, path: "temperature.critical", name: "Too hot at", note: "The reading turns orange", kind: "slide", from: 60, to: 100, step: 5, show: v => v + "\u00b0" },
         { page: 8, path: "weather.city", name: "Weather for", note: "Checked every hour", kind: "own", show: v => v }
     ]
+    // Matugen's ways of making colours.
+    readonly property var styles: [["tonal-spot", "Tonal spot"], ["content", "Content"], ["expressive", "Expressive"], ["fidelity", "Fidelity"], ["fruit-salad", "Fruit salad"], ["monochrome", "Monochrome"], ["neutral", "Neutral"], ["rainbow", "Rainbow"], ["vibrant", "Vibrant"], ["smart", "Smart"]]
+    // Changes one colour of the scheme in use. No colour puts it back, and no role puts them all back.
+    function paint(role, colour) {
+        const all = Object.assign({}, Config.colours.mine), id = Theme.scheme.id, next = role === "" ? {} : Object.assign({}, all[id]);
+        if (role !== "") { if (colour === "" || Qt.colorEqual(colour, Theme.scheme.colours[role])) delete next[role]; else next[role] = colour.toUpperCase(); }
+        if (Object.keys(next).length === 0) delete all[id]; else all[id] = next;
+        set("colours.mine", all);
+    }
     readonly property var byPath: { const out = {}; for (const e of all) out[e.path] = e; return out; }
     // Anything changed by hand in the file still shows up, by its own name.
     function entry(path) { return byPath[path] ?? { page: -1, path: path, name: path, note: "Set in the file", kind: "own", show: v => { const t = JSON.stringify(v); return t.length > 24 ? "Changed" : t; } }; }
@@ -145,7 +160,7 @@ Singleton {
         if (e.kind === "pick") return e.options.find(o => o[1] === value)?.[0] ?? String(value);
         return String(e.show(value));
     }
-    function set(path, value) { return Config.setAll([path, ...(entry(path).also ?? [])].map(p => [p, value])); }
+    function set(path, value) { return Config.setAll([path, ...(entry(path).also ?? [])].map(p => [p, value]).concat(entry(path).needs ?? [])); }
     function reset(path) { return Config.setAll([path, ...(entry(path).also ?? [])].map(p => [p, Config.initial(p)])); }
     function resetPage(index) {
         const paths = [].concat(...all.filter(e => e.page === index).map(e => [e.path, ...(e.also ?? [])]));

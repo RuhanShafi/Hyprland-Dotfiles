@@ -41,7 +41,7 @@ Item {
                         spacing: 24
                         Level { visible: row.modelData.kind === "slide"; path: visible ? row.modelData.path : "motion.cell"; width: 420; room: 110; size: 30; color: Theme.ink; empty: Theme.mix(Theme.acid, Theme.ink, 0.25); anchors.verticalCenter: parent.verticalCenter }
                         Title { visible: row.modelData.kind === "own"; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 30; color: Theme.ink; text: S.Settings.shown(row.modelData.path, Config.value(row.modelData.path)) }
-                        Actions { width: Math.min(620, { flip: 270, pick: 520 }[row.modelData.kind] ?? 170); list: S.Settings.acts.map(a => a.text); chosen: S.Settings.act; onChoose: i => S.Settings.act = i; onRun: i => S.Settings.acts[i]?.run() }
+                        Actions { width: Math.min(720, { flip: 270, pick: 720 }[row.modelData.kind] ?? 170); list: S.Settings.acts.map(a => a.text); chosen: S.Settings.act; onChoose: i => S.Settings.act = i; onRun: i => S.Settings.acts[i]?.run() }
                     }
                 }
             }

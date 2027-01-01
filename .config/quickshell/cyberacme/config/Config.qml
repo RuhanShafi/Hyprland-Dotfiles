@@ -26,8 +26,11 @@ Singleton {
             mono: ["JetBrainsMono Nerd Font", "CaskaydiaCove Nerd Font", "FiraCode Nerd Font", "Hack Nerd Font", "MesloLGS Nerd Font", "monospace"],
             text: ["JetBrainsMono Nerd Font", "CaskaydiaCove Nerd Font", "FiraCode Nerd Font", "Hack Nerd Font", "MesloLGS Nerd Font", "sans-serif"]
         },
+        // from: "wallpaper" or "colour" (both through matugen), or "scheme" for a ready-made one. style: matugen's, or "skwd" for
+        // the ones skwd makes. source: which colour in the wallpaper, most common first. tone: matugen's contrast, in percent.
+        // colour: the one to start from. scheme: from theme/Schemes.qml, and mine: what you changed, { scheme: { role: colour } }.
         // panels: how much of the wallpaper dark areas take, in percent. contrast: the least a colour has on ink.
-        colours: { followWallpaper: true, terminal: true, panels: 55, contrast: 6 },
+        colours: { from: "wallpaper", style: "skwd", source: 0, tone: 0, colour: "#7FC4B8", scheme: "default", mine: {}, terminal: true, panels: 55, contrast: 6 },
         // windows, workspaces: blocks when a window opens or closes, or the workspace changes.
         // speed: how long things take, 1 is normal. cell: the size of a block. pictures: never quite settle,
         // restless: by how much, in percent. saver: pictures stand still on battery. drift: how fast the settings pages pass by,

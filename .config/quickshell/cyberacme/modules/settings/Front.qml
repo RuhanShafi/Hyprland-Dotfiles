@@ -65,7 +65,7 @@ Item {
     // ---- What each page is set to now
     function places() { const at = b => ({ top: "Top", bottom: "Bottom", left: "left", right: "right", off: "off" })[S.Sides.of(S.Settings.screen, b)], a = at("top"), b = at("rail"); return a === "off" && b === "off" ? "Both off on this screen" : a === "off" ? "Only on the " + b : b === "off" ? a + " only" : a + " and " + b; }
     readonly property var lines: ({
-        Colours: Config.colours.followWallpaper ? "From your wallpaper" : "The same with every wallpaper",
+        Colours: Theme.from === "wallpaper" ? "From your wallpaper" : Theme.from === "colour" ? "Made from " + Config.colours.colour : Theme.scheme.name + (Object.keys(Theme.mine).length ? ", with your changes" : ""),
         Bars: root.places(),
         Windows: S.Settings.forTwo + " of the screen for two windows",
         Motion: !Config.motion.enabled ? "Off" : Config.motion.windows && Config.motion.workspaces && Config.motion.pictures ? "On, everywhere" : "On, in places",

@@ -5,23 +5,27 @@ import Quickshell.Io
 import qs.config
 import qs.theme
 
-// Gives Kitty the wallpaper's colours: it reads this file after its own, and is told to read it again
-// whenever they change. Red, green, yellow and the text stay as in kitty.conf, so errors look like errors.
+// Gives Kitty the shell's colours: it reads this file after its own, and is told to read it again
+// whenever they change. Red, green and yellow stay as in kitty.conf, so errors look like errors, unless a scheme has its own.
 Singleton {
     id: root
     readonly property string text: {
-        if (!Config.colours.terminal) return "# The wallpaper's colours are switched off, so kitty.conf decides.\n";
+        if (!Config.colours.terminal) return "# The shell's colours are switched off, so kitty.conf decides.\n";
         const tint = (base, colour, share) => Theme.readable(Theme.mix(base, colour, share)), bright = c => Theme.mix(c, "#FFFFFF", 0.25);
         const blue = Theme.mix("#5A98D6", Theme.accent, 0.25), magenta = tint("#C48AB9", Theme.music, 0.4), cyan = tint("#7FC4B8", Theme.music, 0.3);
+        const own = Theme.from === "scheme" ? Theme.scheme.terminal ?? null : null;
         const line = Theme.mix(Theme.line, Theme.accent, 0.22);
         const colours = {
-            background: Theme.mix(Theme.ink, Theme.panel, 0.5),
+            foreground: Theme.bone, background: own ? Theme.panel : Theme.mix(Theme.ink, Theme.panel, 0.5),
+            cursor: Theme.acid, cursor_text_color: Theme.ink, active_border_color: Theme.acid, active_tab_background: Theme.acid, active_tab_foreground: Theme.on(Theme.acid), inactive_tab_foreground: Theme.bone,
             selection_background: Theme.accent, selection_foreground: Theme.on(Theme.accent), url_color: Theme.accent,
             inactive_border_color: line, tab_bar_background: Theme.ink, inactive_tab_background: Theme.tile,
             mark1_background: Theme.accent, mark2_background: Theme.music,
             color4: half(blue), color12: Theme.readable(bright(blue)), color5: magenta, color13: bright(magenta), color6: cyan, color14: bright(cyan)
         };
-        return "# Written by the CyberAcme shell from the wallpaper (services/Terminal.qml). Changes here are lost.\n"
+        // The prompt writes on colour 4, so that one is always a little darker than the scheme's.
+        if (own) own.forEach((c, i) => colours["color" + i] = i === 4 ? half(Qt.color(c)) : Qt.color(c));
+        return "# Written by the CyberAcme shell (services/Terminal.qml). Changes here are lost.\n"
             + Object.keys(colours).map(k => k + " #" + colours[k].toString().slice(-6)).join("\n") + "\n";
     }
     // Half way between light and dark: the prompt puts light text on it, and folders are written in it.

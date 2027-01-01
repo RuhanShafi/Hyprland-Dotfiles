@@ -1,5 +1,6 @@
 [app]
-overall = { bg = "#1e1e2e" }
+# No background here, so that the terminal's own reaches the edge of the window.
+overall = {}
 
 [mgr]
 cwd = { fg = "#94e2d5" }

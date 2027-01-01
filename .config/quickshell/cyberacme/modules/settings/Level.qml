@@ -14,7 +14,7 @@ Item {
     property real size: 22
     readonly property var entry: S.Settings.entry(path)
     // One that starts at its first step still has a block to show there.
-    readonly property real base: entry.from <= entry.step ? 0 : entry.from
+    readonly property real base: entry.from >= 0 && entry.from <= entry.step ? 0 : entry.from
     readonly property real range: entry.to - base
     readonly property var value: Config.value(path)
     implicitHeight: 34

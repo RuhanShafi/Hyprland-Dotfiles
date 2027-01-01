@@ -28,7 +28,7 @@ ShellRoot {
     readonly property var start: [Config.version, Theme.accent, Graphics.names.length, Registry.items,
         Workspaces.all.length, Switching.target, Audio.ready, Power.present, BluetoothInfo.present, Notifications.count, Caps.on, Awake.on,
         SystemStats.cpu, Network.online, Weather.fresh, Media.present, Spectrum.bars,
-        Brightness.present, KeyboardLight.present, Microphone.ready, NightLight.on, PowerMode.current, Session.open, Overview.open, Shortcuts.open, Clipboard.open, Launcher.open, Settings.open, Timers.nightFile, Agenda.present, Blocks.last, Compositor.line, Terminal.text]
+        Brightness.present, KeyboardLight.present, Microphone.ready, NightLight.on, PowerMode.current, Session.open, Overview.open, Shortcuts.open, Clipboard.open, Launcher.open, Settings.open, Timers.nightFile, Agenda.present, Blocks.last, Compositor.line, Terminal.text, Palette.used]
 
     Variants {
         model: root.bars ? Quickshell.screens : []
@@ -142,6 +142,14 @@ ShellRoot {
         function turn(by: int): void { if (Settings.open) Settings.turn(by); }
         function undo(): void { Config.undo(); }
         function close(): void { Settings.close(); }
+    }
+    IpcHandler {
+        target: "colours"
+        // Examples: ipc call colours scheme catppuccin-mocha, ipc call colours style vibrant, ipc call colours start "#7FC4B8"
+        function wallpaper(): void { Settings.set("colours.from", "wallpaper"); }
+        function scheme(name: string): string { const ids = Schemes.list.map(s => s.id); if (!ids.includes(name)) return "One of: " + ids.join(", "); Config.setAll([["colours.from", "scheme"], ["colours.scheme", name]]); return name; }
+        function style(name: string): string { const ids = ["skwd"].concat(Settings.styles.map(s => s[0])); if (!ids.includes(name)) return "One of: " + ids.join(", "); Settings.set("colours.style", name); return name; }
+        function start(colour: string): string { if (!Schemes.valid(colour)) return "A colour looks like #7FC4B8"; Config.setAll([["colours.from", "colour"], ["colours.colour", colour.toUpperCase()]]); return colour; }
     }
     // The volume keys, so that they follow the step in the settings.
     IpcHandler { target: "volume"; function up(): void { Audio.step(1); } function down(): void { Audio.step(-1); } }

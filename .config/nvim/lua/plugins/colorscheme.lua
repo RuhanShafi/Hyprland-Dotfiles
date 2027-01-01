@@ -5,7 +5,7 @@ return {
     priority = 1000, -- load before other plugins
     opts = {
       flavour = "mocha", -- latte, frappe, macchiato, mocha
-      transparent_background = false,
+      transparent_background = true,
       integrations = {
         cmp = true,
         gitsigns = true,
@@ -20,7 +20,7 @@ return {
   {
     "LazyVim/LazyVim",
     opts = {
-      colorscheme = "catppuccin",
+      colorscheme = "catppuccin-nvim", -- Neovim has a "catppuccin" of its own, which ignores the options above
     },
   },
 }
