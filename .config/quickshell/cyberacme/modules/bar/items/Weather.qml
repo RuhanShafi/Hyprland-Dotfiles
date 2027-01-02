@@ -14,6 +14,6 @@ BarItem {
     Label {
         anchors { right: parent.right; rightMargin: 9; verticalCenter: parent.verticalCenter }
         font { bold: true; pixelSize: 14 }
-        text: Weather.fresh ? Weather.degrees + "°" : "-"
+        text: Widgets.weather
     }
 }

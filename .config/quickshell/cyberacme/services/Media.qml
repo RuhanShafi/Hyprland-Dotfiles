@@ -8,7 +8,10 @@ import qs.config
 Singleton {
     id: root
     // playerctld only repeats another player.
-    readonly property var players: Mpris.players.values.filter(p => !p.dbusName.endsWith(".playerctld") && p.trackTitle)
+    readonly property var players: Mpris.players.values.filter(p => !p.dbusName.endsWith(".playerctld") && p.trackTitle && wanted(p))
+    // Only these, if the music widget names any. It may be part of a name.
+    readonly property var named: String(Config.widgets.music?.players ?? "").toLowerCase().split(",").map(n => n.trim()).filter(n => n)
+    function wanted(p) { return named.length === 0 || named.some(n => (p.identity + " " + p.dbusName).toLowerCase().includes(n)); }
     readonly property var active: players.filter(p => p.isPlaying)
     property var player: null
     onPlayersChanged: pick()
@@ -21,7 +24,7 @@ Singleton {
         if (active.length > 0) { gap.stop(); had = true; player = active[0]; return; }
         if (players.includes(player)) { gap.stop(); return; }
         // Browsers drop their player, or its title, for a moment between videos.
-        if (Mpris.players.values.includes(player)) { if (!gap.running) gap.restart(); return; }
+        if (Mpris.players.values.includes(player) && wanted(player)) { if (!gap.running) gap.restart(); return; }
         if (had) moved.restart();
         player = players[0] ?? null; had = player !== null;
     }
@@ -44,8 +47,9 @@ Singleton {
     function setCoverEffect(value) { return Config.set("media.coverEffect", value); }
     // Fetched only while the music popout is open.
     property bool coverWanted: false
+    property int coverUsers: 0          // widgets that show it all the time
     readonly property string cover: file.source
-    CoverFile { id: file; name: "cover"; wanted: root.coverWanted; art: root.player?.trackArtUrl ?? "" }
+    CoverFile { id: file; name: "cover"; wanted: root.coverWanted || root.coverUsers > 0; art: root.player?.trackArtUrl ?? "" }
 
     function time(seconds) {
         const s = Math.max(0, Math.floor(seconds)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;

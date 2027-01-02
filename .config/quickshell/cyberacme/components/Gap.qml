@@ -26,8 +26,12 @@ ShaderEffect {
     }
     Copy { id: one }
     Copy { id: two }
-    readonly property ShaderEffectSource first: ShaderEffectSource { sourceItem: one; smooth: false }
-    readonly property ShaderEffectSource second: ShaderEffectSource { sourceItem: two; smooth: false }
+    // Children, for the same reason as in Mosh.
+    component Shot: ShaderEffectSource { width: one.width; height: one.height; visible: false; smooth: false }
+    Shot { id: firstShot; sourceItem: one }
+    Shot { id: secondShot; sourceItem: two }
+    readonly property ShaderEffectSource first: firstShot
+    readonly property ShaderEffectSource second: secondShot
     property bool useSecond: false
     property bool started: false
     property real blend: useSecond ? 1 : 0

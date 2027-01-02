@@ -13,13 +13,32 @@ Singleton {
         bar: {
             top: ["music", "wallpaper", "cpu", "memory", "temperature", "network", "weather", "clock"],
             rail: ["menu", "workspaces", "wallpaper", "status", "tray", "servers", "bluetooth", "volume", "battery", "notifications"],
+            // What you chose for each gap, divider and group, by name. services/Bars.qml has more.
+            extras: {},
             spectrum: true,
+            // Screens with bars of their own: { "DP-1": { top: [...], rail: [...], topSize: 36, looks: { clock: "time" } } }.
+            screens: {},
+            // Bars that are off on every screen, as in a preset without the vertical one.
+            off: [],
+            // hide: "full" for only under full-screen apps, or "point" to hide until you point at the edge. twice: the same widget on two
+            // screens, or only where you are. full: when there is no room, "shrink" all of it, or "short" for shorter looks.
+            hide: "full", twice: true, full: "shrink",
             // Which edge, for each screen: on its own, and what differs while another one is connected.
             places: {},
             docked: {},
             topSize: 30,
             railSize: 48
         },
+        // Whole bars to switch between. use: the one in use, whose own entry is only brought up to date when you leave it.
+        // back: the one to return to after it switched by itself. services/Presets.qml has more.
+        presets: { saved: { use: "everyday", back: "", list: {
+            everyday: { name: "Everyday", key: 1, when: "never", bar: {}, widgets: {} },
+            work: { name: "Work", key: 2, when: "never", bar: { top: ["workspaces", "gap:1", "clock", "gap:2", "cpu", "network"], rail: ["menu", "notifications", "wallpaper", "servers", "volume", "battery"] }, widgets: { workspaces: { look: "numbers" }, clock: { look: "next" }, network: { look: "name" } } },
+            gaming: { name: "Gaming", key: 3, when: "never", bar: { top: ["menu", "workspaces", "cpu", "temperature", "wallpaper", "volume", "battery", "clock"], rail: [], off: ["rail"], spectrum: false }, widgets: { workspaces: { look: "dots" }, temperature: { look: "blocks" }, clock: { look: "time" } } },
+            saver: { name: "Saver", key: 0, when: "never", bar: { top: ["menu", "workspaces", "gap:1", "battery", "clock"], rail: [], off: ["rail"], spectrum: false }, widgets: { workspaces: { look: "dots" }, battery: { look: "time" }, clock: { look: "time" } } }
+        } } },
+        // Widgets you made: { "own:1": { name: "Updates", command: "checkupdates | wc -l", every: 3600 } }. services/Own.qml runs them.
+        own: { widgets: {} },
         fonts: {
             // The first one installed is used: Nerd Fonts that terminals often come with, then whatever there is.
             display: ["JetBrainsMono Nerd Font", "CaskaydiaCove Nerd Font", "FiraCode Nerd Font", "Hack Nerd Font", "MesloLGS Nerd Font", "monospace"],
@@ -83,7 +102,11 @@ Singleton {
         night: { temperature: 5000, from: "18:00", to: "7:30" },
         battery: { warn: 30, critical: 15 },
         temperature: { critical: 80 },
-        weather: { city: "Canberra", minutes: 60 }
+        weather: { city: "Canberra", minutes: 60 },
+        // How you arranged each submenu. services/Menus.qml has its sections.
+        menus: { system: {}, network: {}, weather: {}, calendar: {}, music: {}, volume: {}, servers: {}, battery: {}, bluetooth: {}, notifications: {} },
+        // What differs about each widget on the bars, by its name in Registry.qml: { look: "time", right: "timer" }. services/Widgets.qml has the list.
+        widgets: { menu: {}, workspaces: {}, wallpaper: {}, status: {}, tray: {}, servers: {}, bluetooth: {}, volume: {}, battery: {}, notifications: {}, music: {}, cpu: {}, memory: {}, temperature: {}, network: {}, weather: {}, clock: {} }
     })
 
     property var overrides: ({})
@@ -93,6 +116,10 @@ Singleton {
     // Each goes through text, so that a change in one section does not disturb what reads another.
     readonly property string barText: JSON.stringify(section("bar"))
     readonly property var bar: JSON.parse(barText)
+    readonly property string presetsText: JSON.stringify(section("presets"))
+    readonly property var presets: JSON.parse(presetsText)
+    readonly property string ownText: JSON.stringify(section("own"))
+    readonly property var own: JSON.parse(ownText)
     readonly property string fontsText: JSON.stringify(section("fonts"))
     readonly property var fonts: JSON.parse(fontsText)
     readonly property string coloursText: JSON.stringify(section("colours"))
@@ -148,6 +175,10 @@ Singleton {
     readonly property var temperature: JSON.parse(temperatureText)
     readonly property string weatherText: JSON.stringify(section("weather"))
     readonly property var weather: JSON.parse(weatherText)
+    readonly property string widgetsText: JSON.stringify(section("widgets"))
+    readonly property var widgets: JSON.parse(widgetsText)
+    readonly property string menusText: JSON.stringify(section("menus"))
+    readonly property var menus: JSON.parse(menusText)
 
     function sameKind(a, b) {
         if (typeof a === "number" && !isFinite(a)) return false;

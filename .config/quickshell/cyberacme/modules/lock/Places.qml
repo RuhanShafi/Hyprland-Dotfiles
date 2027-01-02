@@ -17,7 +17,7 @@ Item {
     property var held: null            // while you arrange them: { hour: { x, y, size } }
 
     readonly property bool far: Sides.of(output, "rail") === "right"
-    readonly property real grown: Config.bar.railSize / 48
+    readonly property real grown: Sides.deep(output, "rail") / 48
     readonly property int edge: 24
     readonly property string layout: JSON.stringify([Config.lock.layout, Config.standby.layout, Config.standby.sync])
 

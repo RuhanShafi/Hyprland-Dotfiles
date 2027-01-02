@@ -10,32 +10,36 @@ import qs.services as S
 // Clicks go through it. It sits above windows but below full-screen apps.
 PanelWindow {
     id: root
-    readonly property var item: S.Popouts.items.find(i => i.popout === "music" && i.bar.screen.name === S.NowPlaying.screen) ?? null
+    readonly property var item: S.Popouts.items.find(i => i.popout === "music" && i.bar.spot === undefined && i.bar.screen.name === S.NowPlaying.screen) ?? null
     WlrLayershell.namespace: "cyberacme:nowplaying"
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
     readonly property string on: screen?.name ?? ""
-    readonly property bool far: S.Sides.of(on, "top") === "bottom"
-    anchors { top: !far; bottom: far; left: true }
-    margins { top: S.Sides.top(on); bottom: S.Sides.bottom(on); left: S.Sides.left(on) + 5 + (item?.place ?? 0) }
+    readonly property bool beside: item?.bar.side === "rail" // the track title is on the vertical bar
+    readonly property bool far: S.Sides.of(on, beside ? "rail" : "top") === (beside ? "right" : "bottom")
+    anchors { top: !far || beside; bottom: far && !beside; left: !far || !beside; right: far && beside }
+    margins {
+        top: beside ? Math.max(S.Sides.top(on), Math.min((screen?.height ?? 1080) - S.Sides.bottom(on) - implicitHeight, item.place)) : S.Sides.top(on); bottom: S.Sides.bottom(on); right: S.Sides.right(on)
+        left: S.Sides.left(on) + (beside ? 0 : 5 + Math.max(0, Math.min((screen?.width ?? 1920) - S.Sides.left(on) - S.Sides.right(on) - implicitWidth - 5, item?.place ?? 0)))
+    }
     // As wide as the title above it.
-    implicitWidth: Math.max(390, (item?.width ?? 0) - 8); implicitHeight: 117
+    implicitWidth: Math.max(390, beside ? 0 : (item?.width ?? 0) - 8); implicitHeight: 117
     color: "transparent"
     mask: Region {}
 
     Build {
         anchors.fill: parent
         shown: S.NowPlaying.shown && root.backingWindowVisible
-        from: Qt.vector2d(0, root.far ? 1 : -1)
-        Block { anchors.fill: parent; outline: Theme.music; bottomRight: 22; flipY: root.far }
+        from: root.beside ? Qt.vector2d(root.far ? 1 : -1, 0) : Qt.vector2d(0, root.far ? 1 : -1)
+        Block { anchors.fill: parent; outline: Theme.music; bottomRight: 22; flipX: root.beside && root.far; flipY: !root.beside && root.far }
         // Joined to the bar, so no line on that side.
-        Rectangle { visible: S.Sides.on(root.on, "top"); x: Theme.stroke; y: root.far ? parent.height - height : 0; width: parent.width - 2 * Theme.stroke; height: Theme.stroke; color: Theme.ink }
-        Cover { x: 3; y: root.far ? 3 : 0; width: 114; height: 114; source: S.NowPlaying.cover }
+        Rectangle { visible: S.Sides.on(root.on, root.beside ? "rail" : "top"); x: !root.beside ? Theme.stroke : root.far ? parent.width - width : 0; y: root.beside ? Theme.stroke : root.far ? parent.height - height : 0; width: root.beside ? Theme.stroke : parent.width - 2 * Theme.stroke; height: root.beside ? parent.height - 2 * Theme.stroke : Theme.stroke; color: Theme.ink }
+        Cover { x: 3; y: root.beside || root.far ? 3 : 0; width: root.beside ? 111 : 114; height: width; source: S.NowPlaying.cover }
         // Only the words rebuild for a new track.
         Build {
             id: words
-            x: 132; y: root.far ? 3 : 0; width: root.width - 150; height: 114
+            x: 132; y: root.beside || root.far ? 3 : 0; width: root.width - 150; height: 114
             Label { y: 11; width: parent.width; role: "display"; font.pixelSize: 20; minimumPixelSize: 14; fontSizeMode: Text.HorizontalFit; text: S.NowPlaying.title }
             Label { y: 40; width: parent.width; font.pixelSize: 15; text: S.NowPlaying.artist }
             Label { y: 62; width: parent.width; font.pixelSize: 13; text: S.NowPlaying.album; color: Theme.quiet }

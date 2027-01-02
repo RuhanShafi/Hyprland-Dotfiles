@@ -27,7 +27,7 @@ ShellRoot {
     Binding { target: Popouts; property: "ready"; value: root.bars }
 
     // Singletons start on first use, so start these at launch.
-    readonly property var start: [Config.version, Theme.accent, Graphics.names.length, Registry.items,
+    readonly property var start: [Config.version, Theme.accent, Graphics.names.length, Registry.items, Bars.away, Presets.current, Own.names,
         Workspaces.all.length, Switching.target, Audio.ready, Power.present, BluetoothInfo.present, Notifications.count, Caps.on, Awake.on,
         SystemStats.cpu, Network.online, Weather.fresh, Media.present, Spectrum.bars,
         Brightness.present, KeyboardLight.present, Microphone.ready, NightLight.on, PowerMode.current, Session.open, Overview.open, Shortcuts.open, Clipboard.open, Launcher.open, Settings.open, Timers.nightFile, Agenda.present, Blocks.last, Compositor.line, Terminal.text, AppColours.text, Palette.used, Standby.open, Focus.kept]
@@ -41,8 +41,8 @@ ShellRoot {
             readonly property string output: modelData.name
             readonly property string railAt: Sides.of(output, "rail")
             readonly property string topAt: Sides.of(output, "top")
-            Reserve { screen: screen.modelData; edge: screen.railAt === "right" ? "right" : "left"; size: Sides.size(screen.output, "rail") }
-            Reserve { screen: screen.modelData; edge: screen.topAt === "bottom" ? "bottom" : "top"; size: Sides.size(screen.output, "top") }
+            Reserve { screen: screen.modelData; edge: screen.railAt === "right" ? "right" : "left"; size: Bars.hides ? 0 : Sides.size(screen.output, "rail") }
+            Reserve { screen: screen.modelData; edge: screen.topAt === "bottom" ? "bottom" : "top"; size: Bars.hides ? 0 : Sides.size(screen.output, "top") }
             // Made anew on another edge, so that it builds itself up there.
             LazyLoader { id: railSlot; readonly property var output: screen.modelData; readonly property string at: screen.railAt; active: at !== "off" && !screen.moving; Rail { screen: railSlot.output; edge: railSlot.at } }
             LazyLoader { id: topSlot; readonly property var output: screen.modelData; readonly property string at: screen.topAt; active: at !== "off" && !screen.moving; TopBar { screen: topSlot.output; edge: topSlot.at } }
@@ -61,8 +61,10 @@ ShellRoot {
                 }
             }
             LazyLoader {
-                active: Popouts.isPresent("tray", screen.modelData.name) && railSlot.item !== null
-                TrayPopout { rail: railSlot.item }
+                id: traySlot
+                readonly property var bar: Popouts.traySide === "top" ? topSlot.item : railSlot.item
+                active: Popouts.isPresent("tray", screen.modelData.name) && bar !== null
+                TrayPopout { rail: traySlot.bar }
             }
         }
     }
@@ -120,6 +122,26 @@ ShellRoot {
         // The same for one profile: ipc call bars putin docked eDP-1 rail right, or alone
         function putin(which: string, screen: string, bar: string, where: string): bool { return Sides.put(screen, bar, where, which); }
         function profile(): string { return Sides.profile; }
+        // Whole bars: ipc call bars preset Work, bars presets, or bars save to keep these as a new one.
+        function preset(name: string): bool { const id = Presets.named(name); return id !== "" && Presets.use(id); }
+        function presets(): string { return Presets.names.map(n => Presets.title(n) + (n === Presets.current ? " (in use)" : "")).join("\n"); }
+        function save(name: string): bool { const id = Presets.keep(); return id !== "" && (name === "" || Presets.rename(id, name) || true); }
+        // As a file, and back as a new preset. "" means it went well.
+        function write(file: string): void { Presets.save(file); }
+        function read(file: string): string { return Presets.load(file); }
+        // occasion: monitor, game, battery, low, else or never
+        function when(name: string, occasion: string): bool { const id = Presets.named(name); return id !== "" && Presets.whens.some(w => w[1] === occasion) && Presets.give(id, "when", occasion); }
+        // Bars of its own for a screen, or the same as the others: ipc call bars own DP-1 true
+        function own(screen: string, yes: bool): bool { return Bars.separate(screen, yes); }
+        function copy(from: string, to: string): bool { return Bars.copy(from, to); }
+        // Which screen the ones below are about. Without it, the last one you changed.
+        function screen(name: string): void { Bars.screen = name; }
+        // What is on them. Places are top, rail, a group such as group:1, or "" for put away.
+        function list(): string { return ["top", "rail"].map(b => b + ": " + Bars.list(b).join(", ")).concat(Bars.groups.map(g => g + " (" + Widgets.get(g, "style") + "): " + Bars.members(g).join(", ")), "put away: " + Bars.away.join(", ")).join("\n"); }
+        // Examples: ipc call bars move clock rail 0, or move volume "" 0. The place counts from 0, and -1 is the end.
+        function move(name: string, to: string, at: int): bool { return Bars.move(name, Bars.place(name), to, at < 0 ? undefined : at) !== ""; }
+        // A new group, line or gap, or the wallpaper: ipc call bars add gap top 0. Gives back its name.
+        function add(what: string, to: string, at: int): string { return Bars.move(what, "", to, at < 0 ? undefined : at); }
         // Where the vertical bars have their menu and bell. The lock screen asks.
         function spots(): string { return JSON.stringify(Sides.spots); }
     }
@@ -143,6 +165,44 @@ ShellRoot {
     }
     IpcHandler { target: "session"; function toggle(): void { Session.toggle(); } function close(): void { Session.close(); } }
     // Straight from Hyprland's keys (keybinds.lua), so that it is known when they are let go.
+    // Examples: ipc call menus edit calendar, ipc call menus size calendar month half, ipc call menus put battery history,
+    // ipc call menus move calendar timer 2 date (into the second column, above date), ipc call menus reset calendar
+    IpcHandler {
+        target: "menus"
+        function edit(name: string): bool { return Menus.edit(name); }
+        function done(): void { Menus.editing = ""; }
+        function list(name: string): string {
+            const s = Menus.shapes[name];
+            return s ? s.cols.map((ids, c) => (s.cols.length > 1 ? "column " + (c + 1) + ": " : "") + ids.map(id => id + " (" + s.size[id] + ")").join(", ")).join("\n") + (s.away.length > 0 ? "\nput away: " + s.away.join(", ") : "") : Object.keys(Menus.all).join(", ");
+        }
+        function move(name: string, id: string, column: int, before: string): bool { const s = Menus.shapes[name]; return Menus.has(name, id) && s.cols[column - 1] !== undefined && Menus.arrange(name, Menus.placed(s.cols, id, column - 1, before)); }
+        function size(name: string, id: string, size: string): bool { return Menus.resize(name, id, size); }
+        function put(name: string, id: string): bool { return Menus.putAway(name, id); }
+        function bring(name: string, id: string): bool { return Menus.bringBack(name, id); }
+        function set(name: string, id: string, key: string, value: string): bool {
+            const o = Menus.option(name, id, key);
+            return o !== null && Menus.set(name, id, key, o.choices ? o.choices.find(c => c[0] === value || String(c[1]) === value)?.[1] : value);
+        }
+        function reset(name: string): bool { return Menus.reset(name); }
+    }
+    Variants { model: [1, 2, 3, 4, 5, 6]; Scope { id: f; required property int modelData; GlobalShortcut { appid: "cyberacme"; name: "preset" + f.modelData; description: "Super + F" + f.modelData; onPressed: Presets.byKey(f.modelData) } } }
+    GlobalShortcut { appid: "cyberacme"; name: "edit"; description: "Super + right click on a widget"; onPressed: Widgets.edit(Widgets.under) }
+    // Widgets you made: ipc call own add, own run own:1, own says own:1. What it runs is set like any other: widgets set own:1 command date
+    IpcHandler { target: "own"; function add(): string { return Own.make(); } function run(name: string): void { Own.run(name); } function says(name: string): string { return JSON.stringify(Own.of(name)); } function remove(name: string): bool { return Own.names.includes(name) && Own.remove(name); } }
+    IpcHandler {
+        target: "widgets"
+        // Examples: ipc call widgets edit clock, ipc call widgets set clock look time, ipc call widgets reset clock
+        function edit(name: string): bool { return Widgets.editNamed(name); }
+        function options(name: string): string { return Object.entries(Widgets.defs[Registry.kind(name)] ?? {}).map(([k, d]) => k + " = " + JSON.stringify(Widgets.get(name, k)) + (d.options ? "   (" + d.options.map(o => o[1]).join(", ") + ")" : "")).join("\n"); }
+        function set(name: string, key: string, value: string): bool {
+            if (!Widgets.def(name, key)) return false;
+            const words = Widgets.def(name, key).options?.find(o => String(o[1]) === value);
+            if (words) return Widgets.set(name, key, words[1]);
+            try { if (typeof Widgets.get(name, key) !== "string") return Widgets.set(name, key, JSON.parse(value)); } catch (error) { return false; }
+            return Widgets.set(name, key, value);
+        }
+        function reset(name: string): void { if (Widgets.about(name)) Widgets.resetAll(name); }
+    }
     GlobalShortcut { appid: "cyberacme"; name: "overview"; description: "Super + Tab"; onPressed: Overview.press(1); onReleased: Overview.release("tab") }
     GlobalShortcut { appid: "cyberacme"; name: "overview-super"; description: "Super let go"; onReleased: Overview.release("mod") }
     IpcHandler { target: "overview"; function next(): void { Overview.next(1); } function previous(): void { Overview.next(-1); }

@@ -3,32 +3,41 @@ import QtQuick
 import Quickshell
 
 // Everything that can go on a bar. The bars are built from Config.bar.top and Config.bar.rail,
-// which hold these names in order. Set `file` once an item has been built.
+// which hold these names in order. Any of them can be on either.
+// native: the bar its own drawing is made for. On the other one it is put together by Looks.qml. "" draws both itself.
 Singleton {
     id: root
 
     readonly property var items: ({
-        menu:          { title: "Menu",          bars: ["rail"],        popout: "",              file: "items/Menu.qml" },
-        workspaces:    { title: "Workspaces",    bars: ["rail"],        popout: "",              file: "items/Workspaces.qml" },
-        wallpaper:     { title: "Wallpaper",     bars: ["top", "rail"], popout: "",              file: "items/Wallpaper.qml" },
-        status:        { title: "Awake, caps",   bars: ["rail"],        popout: "",              file: "items/Status.qml" },
-        tray:          { title: "Hidden apps",   bars: ["rail"],        popout: "tray",          file: "items/Tray.qml" },
-        bluetooth:     { title: "Bluetooth",     bars: ["rail"],        popout: "bluetooth",     file: "items/Bluetooth.qml" },
-        servers:       { title: "Servers",       bars: ["rail"],        popout: "servers",       file: "items/Servers.qml" },
-        volume:        { title: "Volume",        bars: ["rail"],        popout: "volume",        file: "items/Volume.qml" },
-        battery:       { title: "Battery",       bars: ["rail"],        popout: "battery",       file: "items/Battery.qml" },
-        notifications: { title: "Notifications", bars: ["rail"],        popout: "notifications", file: "items/Notifications.qml" },
-        music:         { title: "Music",         bars: ["top"],         popout: "music",         file: "items/Music.qml" },
-        cpu:           { title: "Processor",     bars: ["top"],         popout: "system",        file: "items/Cpu.qml" },
-        memory:        { title: "Memory",        bars: ["top"],         popout: "system",        file: "items/Memory.qml" },
-        temperature:   { title: "Temperature",   bars: ["top"],         popout: "system",        file: "items/Temperature.qml" },
-        network:       { title: "Network",       bars: ["top"],         popout: "network",       file: "items/Network.qml" },
-        weather:       { title: "Weather",       bars: ["top"],         popout: "weather",       file: "items/Weather.qml" },
-        clock:         { title: "Clock",         bars: ["top"],         popout: "calendar",      file: "items/Clock.qml" }
+        menu:          { title: "Menu",          native: "",     popout: "",              file: "items/Menu.qml" },
+        workspaces:    { title: "Workspaces",    native: "",     popout: "",              file: "items/Workspaces.qml" },
+        wallpaper:     { title: "Wallpaper",     native: "",     popout: "",              file: "items/Wallpaper.qml" },
+        status:        { title: "Awake, caps",   native: "",     popout: "",              file: "items/Status.qml" },
+        tray:          { title: "Hidden apps",   native: "",     popout: "tray",          file: "items/Tray.qml" },
+        bluetooth:     { title: "Bluetooth",     native: "rail", popout: "bluetooth",     file: "items/Bluetooth.qml" },
+        servers:       { title: "Servers",       native: "rail", popout: "servers",       file: "items/Servers.qml" },
+        volume:        { title: "Volume",        native: "rail", popout: "volume",        file: "items/Volume.qml" },
+        battery:       { title: "Battery",       native: "rail", popout: "battery",       file: "items/Battery.qml" },
+        notifications: { title: "Notifications", native: "",     popout: "notifications", file: "items/Notifications.qml" },
+        music:         { title: "Music",         native: "top",  popout: "music",         file: "items/Music.qml" },
+        cpu:           { title: "Processor",     native: "top",  popout: "system",        file: "items/Cpu.qml" },
+        memory:        { title: "Memory",        native: "top",  popout: "system",        file: "items/Memory.qml" },
+        temperature:   { title: "Temperature",   native: "top",  popout: "system",        file: "items/Temperature.qml" },
+        network:       { title: "Network",       native: "top",  popout: "network",       file: "items/Network.qml" },
+        weather:       { title: "Weather",       native: "top",  popout: "weather",       file: "items/Weather.qml" },
+        clock:         { title: "Clock",         native: "top",  popout: "calendar",      file: "items/Clock.qml" },
+        // As many as you like: each has a number, such as "group:1". See services/Bars.qml.
+        group:         { title: "Group",         native: "",     popout: "group",         file: "items/Cluster.qml", made: true },
+        line:          { title: "Divider",       native: "",     popout: "",              file: "items/Divider.qml", made: true },
+        gap:           { title: "Gap",           native: "",     popout: "",              file: "items/Space.qml", made: true },
+        // The ones you made yourself, such as "own:1". See services/Own.qml.
+        own:           { title: "Your own",      native: "",     popout: "",              file: "items/Own.qml", made: true }
     })
 
-    // The names in `list` that can be shown on `bar`. Unknown or misplaced ones are skipped.
-    function usable(list, bar) {
-        return list.filter(name => name in items && items[name].bars.includes(bar));
+    function kind(name) { return name.split(":")[0]; }
+    function about(name) { return items[kind(name)] ?? null; }
+    // The names in `list` that exist, each once.
+    function usable(list) {
+        return [...new Set(list)].filter(name => typeof name === "string" && (about(name)?.file ?? "") !== "" && (about(name).made === true) === name.includes(":") && (kind(name) !== "own" || name in Config.own.widgets));
     }
 }

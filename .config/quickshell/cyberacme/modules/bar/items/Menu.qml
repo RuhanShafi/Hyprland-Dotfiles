@@ -7,12 +7,11 @@ import qs.modules.bar
 
 BarItem {
     id: root
-    implicitHeight: 60
+    readonly property bool lying: bar.horizontal
+    implicitWidth: 52; implicitHeight: 60
     highlight: false
-    onPrimary: Settings.toggle()
-    onSecondary: Session.toggle()
     Block {
-        width: 48; height: 54; topRight: 12; bottomRight: 12; flipX: root.far; color: parent.hovered ? Theme.acid : Theme.bone
-        Glyph { anchors.centerIn: parent; width: 34; height: 34; name: "logo"; color: Theme.ink }
+        width: 48; height: root.lying ? root.height : 54; topRight: root.lying ? 0 : 12; bottomRight: 12; flipX: root.far && !root.lying; flipY: root.far && root.lying; color: root.hovered ? Theme.acid : Theme.bone
+        Glyph { anchors.centerIn: parent; width: root.lying ? 24 : 34; height: width; name: "logo"; color: Theme.ink }
     }
 }

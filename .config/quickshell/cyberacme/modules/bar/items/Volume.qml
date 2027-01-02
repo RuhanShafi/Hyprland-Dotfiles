@@ -9,8 +9,6 @@ BarItem {
     id: root
     readonly property color front: Audio.muted || !Audio.ready ? Theme.quiet : Theme.bone
     implicitHeight: 54
-    onSecondary: Audio.toggleMute()
-    onScrolled: by => Audio.step(by)
     Glyph { x: 3; y: 8; width: 19; height: 19; name: Audio.muted ? "volume-muted" : "volume"; color: root.front }
     Label {
         anchors { right: parent.right; rightMargin: 3 }

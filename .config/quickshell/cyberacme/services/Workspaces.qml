@@ -9,17 +9,18 @@ Singleton {
     readonly property int perMonitor: 10
     readonly property var all: Hyprland.workspaces.values
 
-    function shown(monitor) {
+    // With `least`, also the first so many without windows.
+    function shown(monitor, least) {
         if (!monitor) return [];
-        return all.filter(w => w.id > 0 && w.monitor?.name === monitor.name && (w.toplevels.values.length > 0 || w.active))
+        return all.filter(w => w.id > 0 && w.monitor?.name === monitor.name && (w.toplevels.values.length > 0 || w.active || label(w) <= (least ?? 0)))
             .sort((a, b) => a.id - b.id);
     }
     // The number on the key: 11 to 20 on a second monitor are also 1 to 10.
     function label(workspace) { return (workspace.id - 1) % perMonitor + 1; }
 
     function go(workspace) { Switching.to(workspace.id); }
-    function step(monitor, by) {
-        const list = shown(monitor), at = list.findIndex(w => w.active);
+    function step(monitor, by, least) {
+        const list = shown(monitor, least), at = list.findIndex(w => w.active);
         if (list.length > 1 && at >= 0) go(list[(at + by + list.length) % list.length]);
     }
 

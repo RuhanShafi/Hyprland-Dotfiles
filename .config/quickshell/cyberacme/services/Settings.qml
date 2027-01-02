@@ -26,7 +26,7 @@ Singleton {
 
     readonly property var pages: [
         { name: "Colours", file: "Colours", about: "From your wallpaper, from one colour, or a ready-made scheme." },
-        { name: "Bars", file: "Bars", about: "Drag a piece along its bar, or off it to put it away. The real bars follow." },
+        { name: "Bars", file: "Bars", about: "Click a widget to change it. Drag it along its bar, or off it to put it away. The real bars follow." },
         { name: "Windows", file: "Windows", about: "The corner of two windows, ten times life size. Your real windows follow." },
         { name: "Overview", file: "Overview", about: "Super + Tab. Three ways to see everything that is open." },
         { name: "Motion", file: "Motion", about: "Everything breaks apart and rebuilds in blocks. Move along the strip to see any moment." },
@@ -60,13 +60,23 @@ Singleton {
         { page: 0, path: "colours.panels", name: "Colour in panels", note: "How far dark areas take it", kind: "slide", from: 0, to: 100, step: 5, show: percent },
         { page: 0, path: "colours.contrast", name: "Contrast", note: "The least on black", kind: "slide", from: 4.5, to: 10, step: 0.5, show: v => v + " to 1" },
 
+        ...Object.keys(Widgets.all).filter(n => !Registry.items[n].made && Object.values(Widgets.defs[n]).some(d => !d.path)).map(n => ({ page: 1, path: "widgets." + n, name: Widgets.title(n) + " on the bar", note: "Its look, when it shows and what clicks do", kind: "own", show: v => { const c = Object.keys(v).length; return c === 0 ? "As it was" : c + (c === 1 ? " change" : " changes"); } })),
+        ...Object.keys(Menus.all).map(n => ({ page: 1, path: "menus." + n, name: Menus.all[n].title + " submenu", note: "Its sections: where, how big, and which", kind: "own", show: v => Object.keys(v).length === 0 ? "As it was" : "Arranged" })),
         { page: 1, path: "bar.topSize", name: "Horizontal bar", note: "Height", kind: "slide", from: 26, to: 40, step: 1, show: pixels },
         { page: 1, path: "bar.railSize", name: "Vertical bar", note: "Width", kind: "slide", from: 44, to: 64, step: 2, show: pixels },
         { page: 1, path: "bar.spectrum", name: "Sound in the wallpaper strip", note: "Bars that move with the music", kind: "flip" },
         { page: 1, path: "bar.places", name: "Where the bars are", note: "Which edge, or off, for a screen on its own", kind: "own", show: v => Sides.told(v, "Top, left") },
         { page: 1, path: "bar.docked", name: "Bars with a monitor", note: "Switches by itself when you plug one in", kind: "own", show: v => Sides.told(v, "The same") },
-        { page: 1, path: "bar.top", name: "Pieces on the top bar", note: "", kind: "own", show: v => v.length + " pieces" },
-        { page: 1, path: "bar.rail", name: "Pieces on the rail", note: "", kind: "own", show: v => v.length + " pieces" },
+        { page: 1, path: "bar.top", name: "On the horizontal bar", note: "Widgets, groups, gaps and dividers", kind: "own", show: v => v.length + " pieces" },
+        { page: 1, path: "bar.rail", name: "On the vertical bar", note: "Widgets, groups, gaps and dividers", kind: "own", show: v => v.length + " pieces" },
+        { page: 1, path: "presets.saved", name: "Presets", note: "Whole bars to switch between", kind: "own", stays: true, show: v => { const n = Object.keys(v.list ?? {}).length; return n + (n === 1 ? " preset" : " presets"); } },
+        { page: 1, path: "own.widgets", name: "Widgets you made", note: "From what a command prints", kind: "own", stays: true, show: v => { const n = Object.keys(v).length; return n === 0 ? "None" : String(n); } },
+        { page: 1, path: "bar.screens", name: "Screens with their own bars", note: "Other widgets, looks and sizes", kind: "own", show: v => Sides.told(v, "None") },
+        { page: 1, path: "bar.off", name: "Bars that are off everywhere", note: "As in a preset with one bar", kind: "own", show: v => v.length === 0 ? "None" : v.map(b => b === "top" ? "Horizontal" : "Vertical").join(", ") },
+        { page: 1, path: "bar.hide", name: "Hide the bars", note: "In full screen, or until you point at the edge", kind: "pick", options: [["In full screen", "full"], ["Until I point", "point"]] },
+        { page: 1, path: "bar.twice", name: "The same widget on two screens", note: "Off shows it only where you are", kind: "flip" },
+        { page: 1, path: "bar.full", name: "When a bar is full", note: "Everything shrinks, or the last ones become icons", kind: "pick", options: [["Shrink all", "shrink"], ["Shorter looks", "short"]] },
+        { page: 1, path: "bar.extras", name: "Groups, gaps and dividers", note: "What is in each group, and how they look", kind: "own", show: v => { const c = Object.keys(v).length; return c === 0 ? "None changed" : c + " changed"; } },
 
         { page: 2, path: "windows.edge", name: "Edge gap", note: "", kind: "slide", from: 0, to: 24, step: 1, show: v => v },
         { page: 2, path: "windows.between", name: "Between two", note: "", kind: "slide", from: 0, to: 24, step: 2, show: v => v },
@@ -190,7 +200,7 @@ Singleton {
     function set(path, value) { return Config.setAll([path, ...(entry(path).also ?? [])].map(p => [p, value]).concat(entry(path).needs ?? [])); }
     function reset(path) { return Config.setAll([path, ...(entry(path).also ?? [])].map(p => [p, Config.initial(p)])); }
     function resetPage(index) {
-        const paths = [].concat(...all.filter(e => e.page === index).map(e => [e.path, ...(e.also ?? [])]));
+        const paths = [].concat(...all.filter(e => e.page === index && !e.stays).map(e => [e.path, ...(e.also ?? [])]));
         Config.setAll(paths.filter(p => Config.differing.includes(p)).map(p => [p, Config.initial(p)]));
     }
     function resetAll() { Config.setAll(Config.differing.map(p => [p, Config.initial(p)])); }
@@ -342,6 +352,8 @@ Singleton {
         const home = Quickshell.env("HOME");
         dialog.command = what === "folder" ? ["zenity", "--file-selection", "--directory", "--title=Folder for pictures", "--filename=" + Config.session.pictures.replace(/^~/, home) + "/"]
             : what === "save" ? ["zenity", "--file-selection", "--save", "--title=Save a copy of your settings", "--filename=" + home + "/cyberacme-settings.json"]
+            : what === "share" ? ["zenity", "--file-selection", "--save", "--title=Save this preset", "--filename=" + home + "/" + Presets.title(Presets.current).replace(/[^\w -]/g, "").toLowerCase().replace(/ /g, "-") + "-bars.json"]
+            : what === "preset" ? ["zenity", "--file-selection", "--title=Preset to load", "--file-filter=Presets | *.json"]
             : ["zenity", "--file-selection", "--title=Settings to use", "--file-filter=Settings | *.json"];
         close(); dialog.running = true;
     }
@@ -355,8 +367,11 @@ Singleton {
             if (code === 0 && file.startsWith("/")) {
                 if (what === "folder") root.set("session.pictures", file.replace(new RegExp("^" + Quickshell.env("HOME")), "~"));
                 else if (what === "save") copy.write(file);
+                else if (what === "share") Presets.save(file);
+                else if (what === "preset") said = Presets.load(file);
                 else said = copy.use(file);
             }
+            if (what === "share" || what === "preset") root.aim = "presets.saved";
             root.show(root.back); root.problem = said;
         }
     }
@@ -366,7 +381,7 @@ Singleton {
         function write(file) { path = file; setText(JSON.stringify(Object.assign({ version: Config.version }, Config.overrides), null, 2) + "\n"); }
         // Only what exists and is of the right kind. The rest goes back to the defaults, so it matches the copy.
         function use(file) {
-            path = file; reload();
+            path = ""; path = file; reload(); waitForJob(); // or it still has the one before
             let data; try { data = JSON.parse(text()); } catch (error) { return "That file could not be read"; }
             if (typeof data !== "object" || data === null || Array.isArray(data) || !("version" in data)) return "That is not a copy of these settings";
             const pairs = Config.differing.map(p => [p, Config.initial(p)]).filter(p => data[p[0].split(".")[0]]?.[p[0].split(".")[1]] === undefined);

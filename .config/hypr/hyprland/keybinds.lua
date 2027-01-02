@@ -82,6 +82,12 @@ bind(mainMod .. " + SHIFT + S", "Stash: Move the window to the scratchpad", hl.d
 -- Move/resize windows with mouse
 bind(mainMod .. " + mouse:272", "Move: Drag to move the window", hl.dsp.window.drag(), { mouse = true })
 bind(mainMod .. " + mouse:273", "Resize: Right drag to resize the window", hl.dsp.window.resize(), { mouse = true })
+-- On a bar there is no window to resize, so there it edits the widget instead.
+bind(mainMod .. " + mouse:273", "Edit: Right click a widget on a bar to change it", hl.dsp.global("cyberacme:edit"))
+-- The bars' presets. Which one has which key is set in the settings menu.
+for n = 1, 6 do
+    bind(mainMod .. " + F" .. n, "Preset " .. n .. ": Use the bars with this key", hl.dsp.global("cyberacme:preset" .. n))
+end
 
 -- Asks the CyberAcme shell. The part after || works without it.
 local shell = "qs -c cyberacme ipc call "

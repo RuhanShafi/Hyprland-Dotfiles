@@ -82,6 +82,11 @@ Item {
     }
     Picture { id: before }
     Picture { id: after; source: root.now }
+    // Children like any other, so that they let go of the window in time. As mere properties of the effect they outlive it, and
+    // the shell crashes when a screen is unplugged while a symbol is hidden.
+    component Shot: ShaderEffectSource { width: root.width; height: root.height; visible: false }
+    Shot { id: old; sourceItem: before }
+    Shot { id: fresh; sourceItem: after }
     ShaderEffect {
         id: effect
         anchors.fill: parent
@@ -92,8 +97,8 @@ Item {
         property color color: root.color
         property vector2d kind: Qt.vector2d(0, 0)
         readonly property vector2d grey: Qt.vector2d(wasGrey ? 1 : 0, root.own ? 1 : 0)
-        property var before: ShaderEffectSource { sourceItem: before }
-        property var after: ShaderEffectSource { sourceItem: after }
+        property var before: old
+        property var after: fresh
         fragmentShader: Qt.resolvedUrl("../theme/shaders/mosh.frag.qsb")
     }
 }

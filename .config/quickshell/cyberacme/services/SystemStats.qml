@@ -10,7 +10,10 @@ Singleton {
     property real cpu: 0
     property var cpuHistory: []
     property real memory: 0
+    property real used: 0              // bytes
+    property var memoryHistory: []
     property real degrees: NaN         // NaN when there is no sensor
+    property var degreesHistory: []    // from 30 to 100 degrees
 
     property var last: null
     property string sensor: ""
@@ -38,9 +41,9 @@ Singleton {
 
         const info = mem.text(), size = name => parseInt(info.match(new RegExp(name + ":\\s+(\\d+)"))?.[1]);
         const all = size("MemTotal"), free = size("MemAvailable");
-        if (all > 0 && free >= 0) memory = 1 - free / all;
+        if (all > 0 && free >= 0) { memory = 1 - free / all; used = (all - free) * 1024; memoryHistory = [...memoryHistory, memory].slice(-keep); }
 
-        if (sensor !== "") { temp.reload(); degrees = parseInt(temp.text()) / 1000; }
+        if (sensor !== "") { temp.reload(); degrees = parseInt(temp.text()) / 1000; degreesHistory = [...degreesHistory, (degrees - 30) / 70].slice(-keep); }
     }
     Timer { interval: 2000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.update() }
 }

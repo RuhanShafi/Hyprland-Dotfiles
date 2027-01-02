@@ -14,6 +14,15 @@ Singleton {
     readonly property string city: Config.weather.city
     readonly property bool fresh: data !== null && now - updated < 3 * 3600 * 1000
     readonly property int degrees: fresh ? parseInt(data.current_condition[0].temp_C) : 0
+    readonly property int feels: fresh ? parseInt(data.current_condition[0].FeelsLikeC) : 0
+    // When rain is most likely in the next twelve hours: { chance, hours: from now, at: "16:00" }.
+    readonly property var wet: {
+        if (!fresh) return null;
+        const at = new Date(now), hour = at.getHours() + at.getMinutes() / 60;
+        const slots = [].concat(...data.weather.slice(0, 2).map((day, i) => (day.hourly ?? []).map(h => ({ chance: Math.max(+h.chanceofrain || 0, +h.chanceofsnow || 0), hours: parseInt(h.time) / 100 + 24 * i - hour, at: String(parseInt(h.time) / 100).padStart(2, "0") + ":00" }))));
+        const near = slots.filter(s => s.hours > -3 && s.hours <= 12), top = Math.max(...near.map(s => s.chance));
+        return near.find(s => s.chance === top) ?? null;
+    }
     readonly property string words: fresh ? data.current_condition[0].weatherDesc[0].value.trim() : ""
     readonly property string icon: fresh ? iconFor(parseInt(data.current_condition[0].weatherCode), night) : "cloud"
     readonly property bool night: {

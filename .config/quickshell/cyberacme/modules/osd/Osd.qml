@@ -85,6 +85,7 @@ PanelWindow {
         case "device": return deviceIcon(about.icon ?? "");
         case "network": return !about.on ? "wifi-off" : S.Network.isWired ? "ethernet" : "wifi";
         case "screenshot": return "camera";
+        case "preset": return "arrange";
         }
         return "";
     }
@@ -233,6 +234,7 @@ PanelWindow {
                 low: [S.Power.percent + "% left", (time + " Plug in soon.").trim()],
                 device: [root.about.name, root.off ? "Disconnected" : "Connected" + (root.about.level >= 0 ? ", " + Math.round(root.about.level * 100) + "% charged" : "")],
                 network: root.off ? ["Offline", root.about.name ? "Lost " + root.about.name : "No connection"] : [root.about.name || "Online", S.Network.isWired ? "Connected by cable" : "Connected, signal " + S.Network.signal + "%"],
+                preset: [root.about.name ?? "", "These bars are in use now"],
                 screenshot: ["Saved", "Click to open the screenshot"]
             })[root.kind] ?? ["", ""]
             Heading { width: 500 - (eventBox.cell ? 190 : root.kind === "device" ? 110 : 150); text: eventBox.words[0] }

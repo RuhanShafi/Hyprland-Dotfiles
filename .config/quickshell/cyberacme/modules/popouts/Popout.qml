@@ -13,18 +13,24 @@ PanelWindow {
     required property string name
     required property var bars
     readonly property var about: Popouts.panels[name]
-    readonly property bool top: about.bar === "top"
+    property string side: Popouts.side // kept too
+    readonly property bool top: side === "top"
     readonly property bool open: Popouts.isOpen(name, screen?.name ?? "")
-    readonly property color line: panel.item?.line ?? Theme.accent
+    readonly property bool arranging: panel.item?.arranging ?? false
+    readonly property color line: arranging ? Theme.acid : panel.item?.line ?? Theme.accent
     property real at: 0                // kept, because the next popout changes Popouts.at
-    Component.onCompleted: at = Popouts.at
+    Component.onCompleted: { side = Popouts.side; at = Popouts.at; Popouts.wide = implicitWidth; }
+    // The editor can go straight from one widget to the next.
+    onOpenChanged: if (open) { side = Popouts.side; at = Popouts.at; Popouts.wide = implicitWidth; }
+    onImplicitWidthChanged: if (open) Popouts.wide = implicitWidth
+    onArrangingChanged: if (open) box.again()
 
     WlrLayershell.namespace: "cyberacme:popout"
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
     // "off" when that bar is, and then it hangs from the edge of the screen.
-    readonly property string edge: Sides.of(screen.name, about.bar)
+    readonly property string edge: Sides.of(screen.name, side)
     readonly property bool far: edge === "right" || edge === "bottom"
     readonly property bool joined: edge !== "off"
     anchors { top: !(top && far); bottom: top && far; left: top || !far; right: !top && far }
@@ -36,7 +42,7 @@ PanelWindow {
         left: Sides.left(screen.name) + (top ? along : 0); right: Sides.right(screen.name)
         top: Sides.top(screen.name) + (top ? 0 : along); bottom: Sides.bottom(screen.name)
     }
-    implicitWidth: about.width
+    implicitWidth: panel.item?.implicitWidth || about.width
     implicitHeight: Math.max(60, Math.min(roomY, (panel.item?.implicitHeight ?? 60) + (top && !joined ? Theme.stroke : 0)))
     color: "transparent"
     mask: Region { item: root.open ? box : null }
@@ -64,13 +70,13 @@ PanelWindow {
                 }
                 Keys.onTabPressed: step(true)
                 Keys.onBacktabPressed: step(false)
-                Keys.onEscapePressed: Popouts.close()
+                Keys.onEscapePressed: if (root.arranging) Menus.editing = ""; else Popouts.close()
                 Keys.onDownPressed: step(true)
                 Keys.onUpPressed: step(false)
                 Keys.onRightPressed: step(true)
                 Keys.onLeftPressed: step(false)
                 // The panels leave room for the line on the side away from the bar.
-                Loader { id: panel; x: !root.top && (root.far || !root.joined) ? Theme.stroke : 0; y: root.top && (root.far || !root.joined) ? Theme.stroke : 0; width: parent.width - (root.top || root.joined ? 0 : Theme.stroke); source: root.about.file; focus: true }
+                Loader { id: panel; x: !root.top && (root.far || !root.joined) ? Theme.stroke : 0; y: root.top && (root.far || !root.joined) ? Theme.stroke : 0; width: parent.width - (root.top || root.joined ? 0 : Theme.stroke); source: root.about.file; focus: true; onLoaded: { if (item.most !== undefined) item.most = Qt.binding(() => root.roomY); if (item.hangs !== undefined) item.hangs = Qt.binding(() => root.top); } }
             }
             // Joined to the bar, so no line on that side.
             Rectangle {

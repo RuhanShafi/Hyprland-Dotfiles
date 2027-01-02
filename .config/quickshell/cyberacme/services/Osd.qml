@@ -32,7 +32,8 @@ Singleton {
         low:        { style: "event",  rank: 2 },
         device:     { style: "event",  rank: 0, popout: "bluetooth" },
         network:    { style: "event",  rank: 0, popout: "network" },
-        screenshot: { style: "event",  rank: 1 }
+        screenshot: { style: "event",  rank: 1 },
+        preset:     { style: "event",  rank: 1 }
     })
     readonly property string style: kinds[kind]?.style ?? ""
     readonly property bool clickable: kind === "low" || kind === "screenshot"

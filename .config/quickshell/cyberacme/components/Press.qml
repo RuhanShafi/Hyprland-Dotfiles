@@ -40,6 +40,8 @@ Rectangle {
         Label { visible: root.text !== ""; text: root.text; font { bold: true; pixelSize: root.size } color: root.front }
     }
     Rectangle { anchors { fill: parent; margins: -3 } visible: root.activeFocus && Popouts.keys; color: "transparent"; border { color: root.selected ? Theme.bone : Theme.acid; width: 2 } }
-    MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.act() }
+    MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; // A field that saves when you leave it does so before the button acts.
+        onClicked: { const field = Window.activeFocusItem; if (field?.saves) field.focus = false; root.act(); }
+    }
     Item { id: inside; anchors.fill: parent }
 }

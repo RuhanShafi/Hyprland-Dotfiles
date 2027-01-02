@@ -10,14 +10,17 @@ import qs.services
 // Apps running in the background. Click opens the app; right click or the arrow opens its menu.
 PopupWindow {
     id: root
-    required property var rail
+    required property var rail         // the bar it hangs from, which can be either
+    readonly property bool high: rail.side === "top"
+    readonly property bool low: high && rail.far
     property var chosen: null          // the app whose menu is open
     readonly property int rowHeight: 48
 
     anchor.window: rail
-    readonly property bool far: rail.far
-    anchor.rect.x: far ? -width : rail.width
-    anchor.rect.y: Math.max(Sides.top(rail.screen.name) + 8, Math.min(rail.height - Sides.bottom(rail.screen.name) - height - 8, Popouts.at - height / 2))
+    readonly property real along: Math.max(0, Math.min(rail.width - 300, Popouts.at - 150))
+    readonly property bool far: high ? along + 580 > rail.width : rail.far
+    anchor.rect.x: high ? along - (far ? 280 : 0) : far ? -width : rail.width
+    anchor.rect.y: high ? (low ? -height : rail.height) : Math.max(Sides.top(rail.screen.name) + 8, Math.min(rail.height - Sides.bottom(rail.screen.name) - height - 8, Popouts.at - height / 2))
     // On the right, menus open to the left of the list, so it always has room for one.
     implicitWidth: 300 + (chosen || far ? 280 : 0)
     mask: Region { item: listBox; Region { item: root.chosen ? menuBox : null } }
@@ -36,16 +39,16 @@ PopupWindow {
 
     Build {
         id: listBox
-        x: root.far ? 280 : 0; from: Qt.vector2d(root.far ? 1 : -1, 0)
+        x: root.far ? 280 : 0; y: root.low ? root.height - height : 0; from: root.high ? Qt.vector2d(0, root.low ? 1 : -1) : Qt.vector2d(root.far ? 1 : -1, 0)
         width: list.width; height: list.height; shown: Popouts.current === "tray"
         Block {
             id: list
             width: 300; height: 54 + SystemTray.items.values.length * root.rowHeight + 8
-            outline: Theme.accent; topRight: Theme.cut; flipX: root.far
+            outline: Theme.accent; topRight: root.high ? 0 : Theme.cut; bottomLeft: root.high ? Theme.cut : 0; flipX: !root.high && root.far; flipY: root.low
             focus: true
             Keys.onEscapePressed: Popouts.close()
             // Joined to the rail, so no line on this side.
-            Rectangle { x: root.far ? 297 : 0; width: 3; y: 3; height: parent.height - 6; color: Theme.ink }
+            Rectangle { x: root.high ? 3 : root.far ? 297 : 0; width: root.high ? 294 : 3; y: root.high ? (root.low ? parent.height - 3 : 0) : 3; height: root.high ? 3 : parent.height - 6; color: Theme.ink }
 
             Label { x: 20; y: 18; role: "display"; font.pixelSize: 17; text: "Background apps" }
             Column {
@@ -91,7 +94,7 @@ PopupWindow {
 
     Build {
         id: menuBox
-        x: root.far ? 4 : 300; from: Qt.vector2d(root.far ? 1 : -1, 0); y: 40; width: menu.width; height: menu.height; shown: root.chosen !== null && Popouts.current === "tray"
+        x: root.far ? 4 : 300; from: Qt.vector2d(root.far ? 1 : -1, 0); y: root.low ? Math.max(0, root.height - menu.height - 40) : 40; width: menu.width; height: menu.height; shown: root.chosen !== null && Popouts.current === "tray"
         Block {
             id: menu
             width: 276; height: entries.height + 16

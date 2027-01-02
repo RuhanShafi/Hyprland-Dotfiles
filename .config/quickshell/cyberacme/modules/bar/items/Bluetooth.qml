@@ -13,9 +13,8 @@ BarItem {
     readonly property var charged: Config.bluetooth.battery ? BluetoothInfo.charged.slice(0, 3) : []
     available: BluetoothInfo.present
     implicitHeight: 38 + rows.length * 46
-    onSecondary: Quickshell.execDetached(["blueman-manager"])
-    Glyph { x: parent.count > 0 ? 6 : 14; y: 9; width: 20; height: 20; name: "bluetooth"; color: BluetoothInfo.on ? Theme.bone : Theme.dim }
-    Label { visible: parent.count > 0; x: 26; width: 18; y: 10; horizontalAlignment: Text.AlignHCenter; font.bold: true; text: parent.count }
+    Glyph { x: root.count > 0 ? 6 : 14; y: 9; width: 20; height: 20; name: "bluetooth"; color: BluetoothInfo.on ? Theme.bone : Theme.dim }
+    Label { visible: root.count > 0; x: 26; width: 18; y: 10; horizontalAlignment: Text.AlignHCenter; font.bold: true; text: root.count }
 
     // Keeps one that left for as long as it takes to break up.
     property var rows: []
