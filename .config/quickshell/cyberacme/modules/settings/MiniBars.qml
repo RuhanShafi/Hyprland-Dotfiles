@@ -20,9 +20,11 @@ Item {
     readonly property bool far: railAt === "right"
     readonly property real beside: railAt === "off" ? 0 : 48 * zoom
     readonly property real along: topAt === "off" ? 0 : 30 * zoom
+    property real inset: 0             // how far in from the side the vertical bar starts, with the bar's colour beside it
+    readonly property int fine: Math.ceil(Math.max(width, height * 16 / 9))
     clip: true
     Rectangle { anchors.fill: parent; color: Theme.panel }
-    Image { anchors.fill: parent; source: S.Settings.shot(root.picture, true); fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize.width: 900 }
+    Image { anchors.fill: parent; source: root.fine > 900 ? S.Settings.photo(root.picture) : S.Settings.shot(root.picture, true); fillMode: Image.PreserveAspectCrop; asynchronous: true; mipmap: true; sourceSize.width: Math.max(900, root.fine) }
 
     // The widgets in groups side by side, and a folded group as its symbol.
     function flat(list) { return [...new Set([].concat(...Registry.usable(list ?? []).map(n => Registry.kind(n) === "group" && bar.extras?.[n]?.style !== "folded" ? Registry.usable(bar.extras?.[n]?.items ?? []) : [n])))]; }
@@ -79,6 +81,7 @@ Item {
             width: strip.tall ? strip.width : Math.max(0, strip.width - from); height: strip.tall ? Math.max(0, strip.height - from) : strip.height
         }
     }
-    Strip { visible: root.railAt !== "off"; tall: true; names: visible ? root.flat(root.bar.rail) : []; x: root.far ? root.width - width : 0; width: 48 * root.zoom; height: root.height }
-    Strip { visible: root.topAt !== "off"; names: visible ? root.flat(root.bar.top) : []; x: root.far ? 0 : root.beside; y: root.low ? root.height - height : 0; width: root.width - root.beside; height: 30 * root.zoom }
+    Strip { visible: root.railAt !== "off"; tall: true; names: visible ? root.flat(root.bar.rail) : []; x: root.far ? root.width - width - root.inset : root.inset; width: 48 * root.zoom; height: root.height }
+    Rectangle { visible: root.inset > 0 && root.railAt !== "off"; x: root.far ? root.width - width : 0; width: root.inset; height: root.height; color: Theme.ink }
+    Strip { visible: root.topAt !== "off"; names: visible ? root.flat(root.bar.top) : []; x: root.far ? 0 : root.beside + (root.railAt === "off" ? 0 : root.inset); y: root.low ? root.height - height : 0; width: root.width - root.beside - (root.railAt === "off" ? 0 : root.inset); height: 30 * root.zoom }
 }

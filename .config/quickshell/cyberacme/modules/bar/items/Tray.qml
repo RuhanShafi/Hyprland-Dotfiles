@@ -1,17 +1,42 @@
 import QtQuick
+import Quickshell
 import Quickshell.Services.SystemTray
+import Quickshell.Widgets
 import qs.theme
-import qs.components
+import qs.services
 import qs.modules.bar
 
+// Apps running in the background, as their own icons. Click opens the app, right click its menu.
 BarItem {
     id: root
-    readonly property color front: open ? Theme.ink : Theme.bone
-    available: SystemTray.items.values.length > 0
     readonly property bool lying: bar.horizontal
-    readonly property bool up: bar.side === "rail" ? false : open !== far
-    implicitWidth: 52; implicitHeight: 42
-    Rectangle { width: root.lying ? root.width : 48; height: root.lying ? root.height : 38; y: root.lying ? 0 : 2; color: Theme.bone; visible: root.open }
-    Glyph { x: 7; y: root.lying ? Math.round((root.height - 18) / 2) : 12; width: 18; height: 18; name: root.bar.side === "top" ? (root.up ? "chevron-up" : "chevron-down") : root.open !== root.far ? "chevron-left" : "chevron-right"; color: root.front }
-    Label { x: 26; width: 18; y: root.lying ? Math.round((root.height - height) / 2) : 12; horizontalAlignment: Text.AlignHCenter; font.bold: true; color: root.front; text: SystemTray.items.values.length }
+    available: SystemTray.items.values.length > 0
+    highlight: false
+    implicitWidth: lying ? strip.width + 12 : 48; implicitHeight: strip.height + 8
+    function menu(app) {
+        if (open && Popouts.app === app) { Popouts.close(); return; }
+        if (!open) Popouts.toggle("tray", bar.screen.name, middle(), bar.side);
+        Popouts.app = app;
+    }
+    Grid {
+        id: strip
+        anchors.centerIn: parent; columns: root.lying ? 99 : 1
+        Repeater {
+            model: SystemTray.items
+            Item {
+                id: app
+                required property var modelData
+                width: root.lying ? 30 : 48; height: root.lying ? 30 : 32
+                Rectangle { anchors.fill: parent; color: over.containsMouse ? Theme.bone : Theme.tile; visible: over.containsMouse || (root.open && Popouts.app === app.modelData) }
+                IconImage { anchors.centerIn: parent; implicitSize: 18; source: app.modelData.icon }
+                Rectangle { visible: app.modelData.status === Status.NeedsAttention; x: parent.width - 9; y: 4; width: 6; height: 6; color: Theme.acid }
+                MouseArea {
+                    id: over
+                    anchors.fill: parent; enabled: !root.preview; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onClicked: event => { if (app.modelData.hasMenu && (event.button === Qt.RightButton || app.modelData.onlyMenu)) root.menu(app.modelData); else if (event.button === Qt.LeftButton) app.modelData.activate(); }
+                }
+            }
+        }
+    }
 }

@@ -7,7 +7,8 @@ import qs.config
 import qs.components
 import qs.services as S
 
-// The one on-screen display. It builds itself out of the rail, over full-screen apps too.
+// The one on-screen display. It comes from the edge of the screen: out from under the vertical bar, or, over a
+// full-screen app, where there is no bar, from the very edge.
 PanelWindow {
     id: root
     readonly property string kind: S.Osd.kind
@@ -38,6 +39,8 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     readonly property bool far: S.Sides.of(S.Osd.screen, "rail") === "right"
     anchors { left: !far; right: far; bottom: true }
+    readonly property int bar: S.Osd.full || !S.Bars.needed(S.Osd.screen) ? 0 : S.Sides.size(S.Osd.screen, "rail")
+    margins { left: far ? 0 : bar; right: far ? bar : 0 }
     // Above any notifications.
     margins.bottom: S.Notifications.screen === S.Osd.screen && S.Notifications.stack > 0 ? Math.max(160, S.Notifications.stack + 2 * Theme.gap) : 160
     implicitWidth: 594; implicitHeight: 102
@@ -86,6 +89,7 @@ PanelWindow {
         case "network": return !about.on ? "wifi-off" : S.Network.isWired ? "ethernet" : "wifi";
         case "screenshot": return "camera";
         case "preset": return "arrange";
+        case "opacity": return "opacity";
         }
         return "";
     }
@@ -105,14 +109,14 @@ PanelWindow {
         id: level
         Item {
             id: levelBox
-            readonly property int number: ({ brightness: S.Brightness.percent, keyboard: S.KeyboardLight.level, microphone: S.Microphone.percent })[root.kind] ?? S.Audio.percent
-            readonly property string caption: ({ brightness: "Laptop screen", keyboard: "Keyboard light", microphone: root.off ? "Microphone off" : "Microphone" })[root.kind]
+            readonly property int number: ({ brightness: S.Brightness.percent, keyboard: S.KeyboardLight.level, microphone: S.Microphone.percent, opacity: root.about.level })[root.kind] ?? S.Audio.percent
+            readonly property string caption: ({ brightness: "Laptop screen", keyboard: "Keyboard light", microphone: root.off ? "Microphone off" : "Microphone", opacity: root.about.name })[root.kind]
                 ?? (root.off ? "Muted" : S.Audio.sink?.description || "Speakers")
-            readonly property string note: ({ brightness: "", keyboard: "of " + S.KeyboardLight.max, microphone: root.off ? "" : "Live level" })[root.kind] ?? (S.Audio.percent > 100 ? "Boosted" : "")
+            readonly property string note: ({ brightness: "", keyboard: "of " + S.KeyboardLight.max, microphone: root.off ? "" : "Live level", opacity: root.about.level >= 100 ? "Solid" : root.about.level <= 20 ? "As faint as it gets" : "How solid" })[root.kind] ?? (S.Audio.percent > 100 ? "Boosted" : "")
             Label { x: 20; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 4; role: "display"; font.pixelSize: 68; text: levelBox.number; color: root.front }
             Loader {
                 x: 224; y: 12; width: 298; height: 60
-                sourceComponent: ({ brightness: field, keyboard: steps, microphone: voice })[root.kind] ?? ruler
+                sourceComponent: ({ brightness: field, keyboard: steps, microphone: voice, opacity: veil })[root.kind] ?? ruler
             }
             Label { x: 224; y: 76; width: 298 - noteText.width - 12; font.pixelSize: 14; text: levelBox.caption; color: Theme.quiet }
             Label { id: noteText; anchors { right: parent.right; rightMargin: 24 } y: 76; font.pixelSize: 14; text: levelBox.note; color: Theme.quiet }
@@ -131,6 +135,25 @@ PanelWindow {
                 fragmentShader: Qt.resolvedUrl("../../theme/shaders/density.frag.qsb")
             }
             Rectangle { x: Math.round(S.Brightness.percent / 100 * 289); width: 5; height: 60; color: Theme.acid }
+        }
+    }
+    // From see-through to solid: each step covers the squares behind it a little more.
+    Component {
+        id: veil
+        Item {
+            Repeater {
+                model: 17
+                Item {
+                    id: pane
+                    required property int index
+                    readonly property int level: 20 + index * 5
+                    readonly property bool lit: level <= (root.about.level ?? 0)
+                    x: Math.round(index * 17.6); y: 10; width: 15; height: 45; clip: true
+                    Repeater { model: 27; Rectangle { required property int index; x: index % 3 * 5; y: Math.floor(index / 3) * 5; width: 5; height: 5; color: index % 2 ? Theme.ink : pane.lit ? Theme.steel : Theme.dim } }
+                    Rectangle { anchors.fill: parent; visible: pane.lit; color: Theme.bone; opacity: pane.level / 100 }
+                }
+            }
+            Rectangle { x: Math.round(((root.about.level ?? 20) - 20) / 5 * 17.6) + 5; y: 2; width: 5; height: 58; color: Theme.acid }
         }
     }
     component Choice: Rectangle {

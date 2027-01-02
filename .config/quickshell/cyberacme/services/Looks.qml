@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Services.SystemTray
 import Quickshell.Services.UPower
 import qs.theme
 import qs.config
@@ -110,6 +111,7 @@ Singleton {
             if (look === "icon" || BluetoothInfo.connected.length === 0) return [sign];
             return [].concat(...BluetoothInfo.connected.slice(0, 3).map(d => [{ k: "g", v: BluetoothInfo.icon(d) }, { k: "s", v: d.name }]));
         },
+        tray: look => look === "icon" ? [{ k: "g", v: "tray" }] : [{ k: "g", v: "tray" }, { k: "t", v: String(SystemTray.items.values.length) }],
         servers: look => look === "icon" ? [{ k: "g", v: "server" }] : kept([{ k: "g", v: "server" }, { k: "t", v: String(Servers.count) }, look === "blocks" ? { k: "b", v: Servers.count === 0 ? 0 : Servers.starting ? 0.5 : 1, n: 7, tint: Servers.starting && !Servers.alarm ? Theme.acid : undefined } : null])
     })
     // The colour of a widget that is switched off in some way.

@@ -36,8 +36,10 @@ PanelWindow {
     anchors { top: !(top && far); bottom: top && far; left: top || !far; right: !top && far }
     readonly property real roomX: screen.width - Sides.left(screen.name) - Sides.right(screen.name)
     readonly property real roomY: screen.height - Sides.top(screen.name) - Sides.bottom(screen.name)
+    // What a panel unfolds goes on below it, so that what you clicked stays where it is while there is room.
+    readonly property real middle: (implicitHeight - (panel.item?.unfolded ?? 0)) / 2
     readonly property real along: top ? Math.round(Math.max(0, Math.min(roomX - implicitWidth, at - implicitWidth / 2)))
-        : Math.round(Math.max(0, Math.min(Math.max(8, at - Sides.top(screen.name) - implicitHeight / 2), roomY - implicitHeight)))
+        : Math.round(Math.max(0, Math.min(Math.max(8, at - Sides.top(screen.name) - middle), roomY - implicitHeight)))
     margins {
         left: Sides.left(screen.name) + (top ? along : 0); right: Sides.right(screen.name)
         top: Sides.top(screen.name) + (top ? 0 : along); bottom: Sides.bottom(screen.name)

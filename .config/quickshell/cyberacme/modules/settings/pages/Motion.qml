@@ -23,8 +23,7 @@ Item {
                     x: 6; y: 6; width: 270; height: 388
                     Item {
                         anchors.fill: parent; clip: true
-                        Image { x: -200; width: 690; height: 388; source: S.Settings.shot(5, true); asynchronous: true }
-                        Block { y: 288; width: 270; height: 100; color: Theme.acid; topRight: 26; Title { x: 20; y: 28; font.pixelSize: 44; text: "Open"; color: Theme.ink } }
+                        Scene { x: -14; width: 690; height: 388; zoom: 0.7; bars: false; picture: 5; windows: [["music", 0.02, 0, 0.37, 1]] }
                     }
                 }
                 Title { y: 412; font.pixelSize: 20; text: Math.round((frame.on ? root.moment : frame.index / 4) * 300 * Config.motion.speed) + " ms"; color: frame.on ? Theme.acid : Theme.mix(Theme.quiet, Theme.bone, 0.45) }

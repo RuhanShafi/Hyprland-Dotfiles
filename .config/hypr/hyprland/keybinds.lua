@@ -66,6 +66,9 @@ local function opacity(by)
 			hl.dispatch(hl.dsp.window.tag({ tag = "-" .. old }))
 		end
 		hl.dispatch(hl.dsp.window.tag({ tag = "+opacity_" .. level }))
+		-- The shell shows it on the screen. Only plain characters of the app's name, as this goes through a shell.
+		local app = (window.class or ""):gsub("[^%w%._ -]", "")
+		hl.dispatch(hl.dsp.exec_cmd(string.format("qs -c cyberacme ipc call osd opacity %d '%s'", level, app)))
 	end
 end
 bind(mainMod .. " + ALT + minus", "Fainter: Make the window more see-through", opacity(-5), { repeating = true })

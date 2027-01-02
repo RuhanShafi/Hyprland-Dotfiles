@@ -1,16 +1,19 @@
 import QtQuick
-import qs.theme
 import qs.components
+import qs.services as S
+import qs.modules.notifications
 
-// What a notification looks like.
-Block {
-    width: 420; height: 124; color: Theme.ink; outline: Theme.accent; outlineWidth: 2; bottomRight: 20
-    Rectangle { x: 18; y: 18; width: 44; height: 44; color: Theme.accent; Glyph { anchors.centerIn: parent; width: 26; height: 26; name: "app-claude"; color: Theme.ink } }
-    Title { x: 78; y: 20; font.pixelSize: 18; text: "Claude" }
-    Small { x: 78; y: 46; color: Theme.bone; text: "Your reply is ready" }
-    Small { anchors { right: parent.right; rightMargin: 18 } y: 21; text: "Now" }
-    Row {
-        x: 78; y: 76; spacing: 8
-        Repeater { model: ["Open", "Later"]; Rectangle { required property string modelData; required property int index; width: 74; height: 32; color: index === 0 ? Theme.bone : Theme.tile; Label { anchors.centerIn: parent; font { bold: true; pixelSize: 13 } text: parent.modelData; color: parent.index === 0 ? Theme.ink : Theme.bone } } }
-    }
+// What a notification looks like: the real card, with something from the system on it. It cannot be clicked.
+Card {
+    id: root
+    property int index: 0
+    readonly property var all: [
+        { app: "system", name: "System", title: "14 updates are ready", body: "Restart when it suits you.", actions: [{ text: "Update" }, { text: "Later" }] },
+        { app: "spectacle", name: "Screenshot", title: "Saved to Pictures", body: "Copied to the clipboard too.", image: S.Settings.shot(4, true) },
+        { app: "calinator", name: "Calendar", title: "Dinner in 30 minutes", body: "18:30, at the harbour." },
+        { app: "org.kde.dolphin", name: "Files", title: "212 files copied", body: "To the external drive." },
+        { app: "system", name: "Storage", title: "34 GB left on this disk", body: "Empty the bin to get 6 GB back.", actions: [{ text: "Empty" }] }
+    ]
+    width: 420; enabled: false; popup: true; swipe: false
+    entry: Object.assign({ title: "", body: "", image: "", actions: [], code: "", reply: false, critical: false, opens: false, low: false, hint: "", up: true, time: S.Settings.now }, all[index % all.length])
 }

@@ -60,12 +60,6 @@ ShellRoot {
                     Popout { name: slot.modelData; screen: slot.output; bars: [railSlot.item, topSlot.item].filter(b => b) }
                 }
             }
-            LazyLoader {
-                id: traySlot
-                readonly property var bar: Popouts.traySide === "top" ? topSlot.item : railSlot.item
-                active: Popouts.isPresent("tray", screen.modelData.name) && bar !== null
-                TrayPopout { rail: traySlot.bar }
-            }
         }
     }
 
@@ -136,8 +130,8 @@ ShellRoot {
         function copy(from: string, to: string): bool { return Bars.copy(from, to); }
         // Which screen the ones below are about. Without it, the last one you changed.
         function screen(name: string): void { Bars.screen = name; }
-        // What is on them. Places are top, rail, a group such as group:1, or "" for put away.
-        function list(): string { return ["top", "rail"].map(b => b + ": " + Bars.list(b).join(", ")).concat(Bars.groups.map(g => g + " (" + Widgets.get(g, "style") + "): " + Bars.members(g).join(", ")), "put away: " + Bars.away.join(", ")).join("\n"); }
+        // What is on them. Places are top, rail, drawer, a group such as group:1, or "" for put away.
+        function list(): string { return ["top", "rail"].map(b => b + ": " + Bars.list(b).join(", ")).concat(Bars.groups.map(g => g + " (" + Widgets.get(g, "style") + "): " + Bars.members(g).join(", ")), Bars.drawer ? ["drawer: " + Bars.members("drawer").join(", ")] : [], "put away: " + Bars.away.join(", ")).join("\n"); }
         // Examples: ipc call bars move clock rail 0, or move volume "" 0. The place counts from 0, and -1 is the end.
         function move(name: string, to: string, at: int): bool { return Bars.move(name, Bars.place(name), to, at < 0 ? undefined : at) !== ""; }
         // A new group, line or gap, or the wallpaper: ipc call bars add gap top 0. Gives back its name.
@@ -251,7 +245,12 @@ ShellRoot {
         function get(): int { Brightness.read(); return Brightness.percent; }
     }
     IpcHandler { target: "keylight"; function up(): bool { return KeyboardLight.step(1); } function down(): bool { return KeyboardLight.step(-1); } }
-    IpcHandler { target: "osd"; function screenshot(file: string): void { Osd.show("screenshot", { file: file }); } }
+    IpcHandler {
+        target: "osd"
+        function screenshot(file: string): void { Osd.show("screenshot", { file: file }); }
+        // How solid a window just became, in percent. The shortcuts in keybinds.lua send it.
+        function opacity(level: int, app: string): void { Osd.show("opacity", { level: level, name: Apps.brief(Apps.title(app)) }); }
+    }
     IpcHandler {
         target: "config"
         // Example: ipc call config set volume.step 10

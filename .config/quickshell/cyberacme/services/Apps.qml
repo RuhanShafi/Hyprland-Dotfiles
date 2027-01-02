@@ -11,7 +11,7 @@ Singleton {
         [/code|codium|nvim|jetbrains|zed|sublime/i, "code"], [/kitty|alacritty|foot|ghostty|wezterm|konsole|terminal/i, "terminal"],
         [/dolphin|nautilus|thunar|nemo|pcmanfm/i, "files"], [/spotify|pwvucontrol|music/i, "music"],
         [/discord|vesktop|telegram|signal|slack|element/i, "chat"], [/steam|lutris|heroic|gamescope|minecraft/i, "game"],
-        [/^mpv$|vlc|obs/i, "video"], [/rustdesk|remmina|anydesk|moonlight|virt-manager/i, "remote"]
+        [/^mpv$|vlc|obs/i, "video"], [/spectacle|flameshot|screenshot|satty/i, "picture"], [/rustdesk|remmina|anydesk|moonlight|virt-manager/i, "remote"]
     ]
     // Everything else goes by the categories in its desktop file.
     readonly property var categories: [

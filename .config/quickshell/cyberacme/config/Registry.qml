@@ -13,7 +13,8 @@ Singleton {
         workspaces:    { title: "Workspaces",    native: "",     popout: "",              file: "items/Workspaces.qml" },
         wallpaper:     { title: "Wallpaper",     native: "",     popout: "",              file: "items/Wallpaper.qml" },
         status:        { title: "Awake, caps",   native: "",     popout: "",              file: "items/Status.qml" },
-        tray:          { title: "Hidden apps",   native: "",     popout: "tray",          file: "items/Tray.qml" },
+        drawer:        { title: "Drawer",        native: "",     popout: "drawer",        file: "items/Cluster.qml" }, // holds any of the others
+        tray:          { title: "System tray",   native: "",     popout: "tray",          file: "items/Tray.qml" },
         bluetooth:     { title: "Bluetooth",     native: "rail", popout: "bluetooth",     file: "items/Bluetooth.qml" },
         servers:       { title: "Servers",       native: "rail", popout: "servers",       file: "items/Servers.qml" },
         volume:        { title: "Volume",        native: "rail", popout: "volume",        file: "items/Volume.qml" },

@@ -14,56 +14,152 @@ Item {
     clip: true
     Loader { anchors.fill: parent; sourceComponent: ({ Colours: colours, Bars: bars, Windows: windows, Overview: overview, Motion: motion, Typeface: type, Notifications: notes, Launcher: launcher, Lock: lock, Levels: levels, Shortcuts: shortcuts, Changes: changes })[root.page] ?? null }
 
-    Component { id: colours; Column { Repeater { model: [Theme.accent, Theme.music, Theme.bone, Theme.acid, Theme.quiet, Theme.signal, Theme.line, Theme.tile]; Rectangle { required property color modelData; required property int index; width: root.w; height: root.h * [0.3, 0.16, 0.1, 0.05, 0.13, 0.03, 0.12, 0.11][index]; color: modelData } } } }
+    component Photo: Image { property int shot: 0; asynchronous: true; mipmap: true; fillMode: Image.PreserveAspectCrop; sourceSize.width: Math.max(900, Math.ceil(root.h * 16 / 9)); source: S.Settings.photo(shot) }
+
+    // The colours in use, by name.
+    Component {
+        id: colours
+        Column {
+            Repeater {
+                model: [["Accent", Theme.accent, 0.26], ["Music", Theme.music, 0.17], ["Bone", Theme.bone, 0.12], ["Focus", Theme.acid, 0.12], ["Quiet", Theme.quiet, 0.12], ["Alarm", Theme.signal, 0.09], ["Tile", Theme.tile, 0.12]]
+                Rectangle {
+                    required property var modelData
+                    width: root.w; height: root.h * modelData[2]; color: modelData[1]
+                    Title { x: root.pad + 16; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 17; text: parent.modelData[0]; color: Theme.on(parent.modelData[1]) }
+                    Small { anchors { right: parent.right; rightMargin: root.pad + 16; verticalCenter: parent.verticalCenter } text: String(parent.modelData[1]).toUpperCase(); color: Theme.on(parent.modelData[1]) }
+                }
+            }
+        }
+    }
+    // Your bars, where they are on this screen.
     Component {
         id: bars
-        // Where they are on this screen, and how many pieces they hold.
-        Item {
-            id: desk
-            readonly property bool above: S.Sides.on(S.Settings.screen, "top")
-            readonly property bool beside: S.Sides.on(S.Settings.screen, "rail")
-            readonly property bool low: S.Sides.of(S.Settings.screen, "top") === "bottom"
-            readonly property bool far: S.Sides.of(S.Settings.screen, "rail") === "right"
-            Shot { anchors.fill: parent; source: S.Settings.shot(0, true); cell: 4 }
-            Rectangle { visible: desk.above; y: desk.low ? root.h - 30 : 0; width: root.w; height: 30; color: Theme.ink }
-            Rectangle { visible: desk.beside; x: desk.far ? root.w - width : 0; width: root.pad + 36; height: root.h; color: Theme.ink }
-            Row { visible: desk.above; x: desk.far || !desk.beside ? root.pad : root.pad + 46; y: desk.low ? root.h - 25 : 5; spacing: 4; Repeater { model: Config.bar.top.length; Rectangle { required property int index; width: 38; height: 20; color: index === Config.bar.top.length - 1 ? Theme.bone : Theme.dim } } }
-            Column { visible: desk.beside; x: desk.far ? root.w - root.pad - 32 : root.pad + 4; y: desk.above && !desk.low ? 34 : 4; spacing: 4; Repeater { model: Config.bar.rail; Rectangle { required property string modelData; width: 28; height: modelData === "workspaces" ? 46 : 26; color: modelData === "menu" ? Theme.bone : modelData === "workspaces" ? Theme.acid : Theme.dim } } }
-        }
+        Item { MiniBars { width: Math.max(root.w, S.Settings.wide * zoom); height: root.h; x: railAt === "right" ? root.w - width : 0; zoom: 0.86; inset: root.pad; screen: S.Settings.output; topAt: S.Sides.of(S.Settings.screen, "top"); railAt: S.Sides.of(S.Settings.screen, "rail") } }
     }
     Component {
         id: windows
         Item {
-            Shot { anchors.fill: parent; source: S.Settings.shot(1, true); raw: true }
-            Pane { x: root.pad + 6; y: 20; width: root.w - 2 * root.pad - 12; height: (root.h - 20 - Config.windows.between * 2) / 2; zoom: 2.4 }
-            Pane { x: root.pad + 6; y: 20 + (root.h - 20 + Config.windows.between * 2) / 2; width: root.w - 2 * root.pad - 12; height: root.h / 2 + 40; zoom: 2.4; edge: Theme.steel }
+            id: pair
+            readonly property real gap: Math.max(4, Config.windows.between * 2)
+            readonly property real tall: (root.h - 40 - gap) / 2
+            Photo { anchors.fill: parent; shot: 1 }
+            Repeater {
+                model: ["terminal", "web"]
+                Pane {
+                    id: pane
+                    required property string modelData
+                    required property int index
+                    x: root.pad + 6; y: 20 + index * (pair.tall + pair.gap); width: root.w - 2 * root.pad - 12; height: pair.tall; zoom: 1.6
+                    edge: index ? Theme.steel : Theme.acid; color: Qt.alpha(Theme.ink, (index ? Config.windows.others : Config.windows.active) / 100)
+                    Mock { anchors.fill: parent; kind: pane.modelData; zoom: 0.72; seed: 3 }
+                }
+            }
         }
     }
     Component { id: overview; Item { Model { view: Config.overview.view; height: Math.max(root.h, root.w * 9 / 16); width: height * 16 / 9; x: (root.w - width) / 2; y: (root.h - height) / 2 } } }
-    Component { id: motion; Build { still: true; seed: 0.37; amount: Config.motion.enabled ? 0.52 : 1; cell: 9; from: Qt.vector2d(0, 1); Image { anchors.fill: parent; fillMode: Image.PreserveAspectCrop; source: S.Settings.shot(2, true); asynchronous: true } } }
-    Component { id: type; Rectangle { color: Theme.bone; Title { anchors.centerIn: parent; color: Theme.ink; text: "R7g"; font.pixelSize: Math.min(root.h * 0.6, (root.w - 2 * root.pad) / 2.2) } } }
-    Component { id: notes; Item { Shot { anchors.fill: parent; source: S.Settings.shot(6, true) } Column { x: root.pad + 6; y: root.h * 0.12; spacing: 12; opacity: S.Notifications.silenced ? 0.35 : 1; scale: 0.76; transformOrigin: Item.TopLeft; Repeater { model: Config.notifications.popups; Note {} } } } }
-    Component { id: launcher; Column { Repeater { model: 5; Shot { required property int index; width: root.w; height: root.h / 5; source: S.Settings.shot(index + 7, true); cell: 3 } } } }
+    // A desktop, halfway there.
     Component {
-        id: lock
-        Item {
-            Shot { anchors.fill: parent; source: S.Settings.shot(3, true) }
-            Title { x: root.pad + 12; y: root.h * 0.1; font.pixelSize: Math.min(root.h * 0.36, (root.w - 2 * root.pad - 24) / 3.7); text: Qt.formatTime(new Date(S.Settings.now), "HH:mm") }
-            Rectangle { x: root.pad + 12; y: root.h * 0.7; width: root.w - 2 * root.pad - 24; height: 36; color: Theme.bone; Rectangle { width: 36; height: 36; color: Theme.acid; Glyph { anchors.centerIn: parent; width: 16; height: 16; name: "lock"; color: Theme.ink } } }
+        id: motion
+        Build {
+            still: true; seed: 0.37; amount: Config.motion.enabled ? 0.6 : 1; cell: 9; from: Qt.vector2d(0, 1)
+            Scene { width: root.h * 16 / 9; height: root.h; x: (root.w - width) / 2; picture: 2; zoom: 0.6; bars: false; windows: [["code", 0.1, 0.08, 0.8, 0.84]] }
         }
     }
-    // The hours of the day, coloured while the night light is on.
-    Component { id: levels; Column { spacing: 4; Repeater { model: 24; Rectangle { required property int index; width: root.w; height: (root.h - 23 * 4) / 24; color: S.Settings.isNight(index * 60 + 30) ? Theme.accent : Theme.dim } } } }
-    Component { id: shortcuts; Item { Board { bare: true; height: root.h * 0.8; width: height * 2.1; x: root.pad + 12; y: root.h * 0.1 } } }
-    // Every setting there is, the changed ones in green.
+    // The three fonts and what they are for.
+    Component {
+        id: type
+        Rectangle {
+            color: Theme.bone
+            Column {
+                anchors.centerIn: parent; width: root.w - 2 * root.pad - 40
+                Title { color: Theme.ink; text: "R7g"; font.pixelSize: Math.min(root.h * 0.5, parent.width / 2) }
+                Label { color: Theme.ink; font.pixelSize: 24; text: "0123456789 {}" }
+                Label { role: "text"; color: Theme.ink; font.pixelSize: 24; text: "Rain until four, then clear" }
+            }
+        }
+    }
+    Component {
+        id: notes
+        Item {
+            Photo { anchors.fill: parent; shot: 6 }
+            Column {
+                x: root.pad + 12; anchors { bottom: parent.bottom; bottomMargin: 0 } spacing: 12; opacity: S.Notifications.silenced ? 0.35 : 1
+                scale: (root.w - 2 * root.pad - 24) / 420; transformOrigin: Item.BottomLeft; bottomPadding: 18
+                Repeater { model: Config.notifications.popups; Note { required property int modelData; index: modelData } }
+            }
+        }
+    }
+    // The launcher with what you open most.
+    Component {
+        id: launcher
+        Rectangle {
+            id: menu
+            color: Theme.ink
+            readonly property var apps: S.Launcher.everyApp.slice(0, 7)
+            readonly property real line: (root.h - 76) / 7
+            Title { x: root.pad + 12; y: 22; font.pixelSize: 32; text: "Type to open"; color: Theme.mix(Theme.quiet, Theme.bone, 0.3); Rectangle { x: -10; width: 5; height: parent.height; color: Theme.acid } }
+            Repeater {
+                model: menu.apps
+                Rectangle {
+                    required property var modelData
+                    required property int index
+                    y: 76 + index * menu.line; width: root.w * 0.58; height: menu.line; color: index ? Theme.ink : Theme.acid
+                    AppGlyph { x: root.pad + 12; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; arrive: false; app: parent.modelData.app ?? parent.modelData.id ?? ""; color: parent.index ? Theme.bone : Theme.ink }
+                    Title { x: root.pad + 44; width: parent.width - x - 8; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 17; text: parent.modelData.name ?? ""; color: parent.index ? Theme.bone : Theme.ink }
+                }
+            }
+            Photo { x: root.w * 0.58; y: 76; width: root.w - x; height: root.h - 76; shot: 7; Rectangle { width: 4; height: parent.height; color: Theme.acid } }
+        }
+    }
+    // The lock screen itself, as it is arranged now.
+    Component { id: lock; Item { LockView { width: root.h * 16 / 9; x: S.Sides.of(S.Settings.screen, "rail") === "right" ? root.w - width - root.pad * 0.6 : root.pad * 0.6 } } }
+    // What the page is about, at the level each is at.
+    Component {
+        id: levels
+        Rectangle {
+            color: Theme.ink
+            Column {
+                x: root.pad + 14; anchors.verticalCenter: parent.verticalCenter; width: root.w - 2 * root.pad - 28; spacing: 22
+                Column {
+                    width: parent.width; spacing: 10
+                    Title { text: "Night light" }
+                    Row { spacing: 3; Repeater { model: 24; Rectangle { required property int index; width: (root.w - 2 * root.pad - 28 - 69) / 24; height: 56; color: S.Settings.isNight(index * 60 + 30) ? Theme.accent : Theme.dim } } }
+                }
+                Repeater {
+                    model: [["Battery", S.Power.level, Math.round(S.Power.level * 100) + "%"], ["Volume", S.Audio.percent / 100, S.Audio.percent + "%"], ["Brightness", S.Brightness.percent / 100, S.Brightness.percent + "%"]]
+                    Column {
+                        id: one
+                        required property var modelData
+                        width: root.w - 2 * root.pad - 28; spacing: 9
+                        Item { width: parent.width; height: 20; Title { text: one.modelData[0] } Title { anchors.right: parent.right; text: one.modelData[2] } }
+                        SegmentBar { width: parent.width; height: 24; count: 24; value: one.modelData[1] }
+                    }
+                }
+            }
+        }
+    }
+    Component { id: shortcuts; Rectangle { color: Theme.panel; Board { height: root.h - 60; width: height * 2.35; x: root.pad + 12; y: 30 } } }
+    // The latest changes, and how many there are.
     Component {
         id: changes
-        Grid {
-            id: every
-            readonly property int total: S.Settings.all.length
-            readonly property real cell: { let n = 4; while (n < 40 && Math.ceil(total / n) * root.w / n > root.h) n++; return Math.max(1, root.w / n); }
-            columns: Math.round(root.w / cell)
-            Repeater { model: S.Settings.all; Item { required property var modelData; width: every.cell; height: every.cell; Rectangle { anchors { fill: parent; margins: 3 } color: Config.differing.includes(parent.modelData.path) ? Theme.acid : Theme.dim } } }
+        Rectangle {
+            color: Theme.ink
+            Title { id: sum; x: root.pad + 14; y: 14; font.pixelSize: 110; text: S.Settings.differing.length }
+            Small { x: sum.x + sum.implicitWidth + 18; y: 66; lineHeight: 1.3; text: "of " + S.Settings.all.length + "\nchanged" }
+            Column {
+                y: 142; width: root.w
+                Repeater {
+                    model: S.Settings.differing.slice(0, 5)
+                    Rectangle {
+                        id: row
+                        required property string modelData
+                        required property int index
+                        width: root.w; height: (root.h - 142) / 5; color: index ? index % 2 ? Theme.ink : Theme.panel : Theme.acid
+                        Title { x: root.pad + 14; width: root.w * 0.5; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 16; text: S.Settings.entry(row.modelData).name; color: row.index ? Theme.bone : Theme.ink }
+                        Title { anchors { right: parent.right; rightMargin: root.pad + 14; verticalCenter: parent.verticalCenter } width: Math.min(implicitWidth, root.w * 0.24); elide: Text.ElideRight; font.pixelSize: 16; text: S.Settings.shown(row.modelData, Config.value(row.modelData)); color: row.index ? Theme.accent : Theme.ink }
+                    }
+                }
+            }
         }
     }
 }

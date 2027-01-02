@@ -8,12 +8,12 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    readonly property int version: 1
+    readonly property int version: 2     // 2: the "tray" of before is the "drawer", with the system tray in it
     readonly property var defaults: ({
         bar: {
             top: ["music", "wallpaper", "cpu", "memory", "temperature", "network", "weather", "clock"],
-            rail: ["menu", "workspaces", "wallpaper", "status", "tray", "servers", "bluetooth", "volume", "battery", "notifications"],
-            // What you chose for each gap, divider and group, by name. services/Bars.qml has more.
+            rail: ["menu", "workspaces", "wallpaper", "status", "drawer", "servers", "bluetooth", "volume", "battery", "notifications"],
+            // What you chose for each gap, divider and group, by name, and what is in the drawer: { drawer: { items: ["tray"] } }. services/Bars.qml has more.
             extras: {},
             spectrum: true,
             // Screens with bars of their own: { "DP-1": { top: [...], rail: [...], topSize: 36, looks: { clock: "time" } } }.
@@ -86,12 +86,14 @@ Singleton {
         standby: { screen: "laptop", popups: true, moving: true, sync: true, layout: {} },
         // The focus timer, in minutes: how long, and the break after it.
         focus: { minutes: 25, rest: 5 },
-        volume: { step: 5 },
+        // sound: a tick when it changes, while nothing else plays.
+        volume: { step: 5, sound: true },
         // battery: how full each connected device is, on the bar.
         bluetooth: { battery: true },
         // local, docker, services: what the Servers menu lists. units: which services, ignore: ports it leaves out, both with
         // spaces between. alert: a notification when a container crashes. hide: not on the bar while nothing runs.
-        servers: { local: true, docker: true, services: true, units: "tailscaled vsftpd sshd", ignore: "", alert: true, hide: true },
+        // count: services that are on count as running too.
+        servers: { local: true, docker: true, services: true, units: "tailscaled vsftpd sshd", ignore: "", alert: true, hide: true, count: false },
         brightness: { step: 5, min: 1 },
         // soon: minutes before an event that the clock counts down, or 0. add: the calendar new events go to, by its id.
         // stay: reminders wait until you close them.
@@ -106,7 +108,7 @@ Singleton {
         // How you arranged each submenu. services/Menus.qml has its sections.
         menus: { system: {}, network: {}, weather: {}, calendar: {}, music: {}, volume: {}, servers: {}, battery: {}, bluetooth: {}, notifications: {} },
         // What differs about each widget on the bars, by its name in Registry.qml: { look: "time", right: "timer" }. services/Widgets.qml has the list.
-        widgets: { menu: {}, workspaces: {}, wallpaper: {}, status: {}, tray: {}, servers: {}, bluetooth: {}, volume: {}, battery: {}, notifications: {}, music: {}, cpu: {}, memory: {}, temperature: {}, network: {}, weather: {}, clock: {} }
+        widgets: { menu: {}, workspaces: {}, wallpaper: {}, status: {}, drawer: {}, tray: {}, servers: {}, bluetooth: {}, volume: {}, battery: {}, notifications: {}, music: {}, cpu: {}, memory: {}, temperature: {}, network: {}, weather: {}, clock: {} }
     })
 
     property var overrides: ({})
@@ -236,11 +238,20 @@ Singleton {
     // Waits for a slider to rest. Until then the file is older than what is here.
     Timer { id: save; interval: 150; onTriggered: file.setText(JSON.stringify(Object.assign({ version: root.version }, root.overrides), null, 2) + "\n") }
 
+    // From before there was a drawer: bars, groups and what clicks do, in the settings or one preset.
+    function moved(from) {
+        const again = o => { for (const k of ["top", "rail", "items"]) if (Array.isArray(o?.[k])) o[k] = o[k].map(n => n === "tray" ? "drawer" : n); };
+        again(from?.bar);
+        for (const o of Object.values(from?.bar?.screens ?? {}).concat(Object.values(from?.bar?.extras ?? {}))) again(o);
+        if (from?.widgets?.tray) { from.widgets.drawer = from.widgets.tray; delete from.widgets.tray; }
+    }
+
     function read(text) {
         if (save.running) return;
         try {
             const data = text.trim() === "" ? {} : JSON.parse(text);
             if (typeof data !== "object" || data === null || Array.isArray(data)) throw new Error("expected { }");
+            if (!(data.version >= 2)) { moved(data); Object.values(data.presets?.saved?.list ?? {}).forEach(moved); }
             delete data.version;
             problem = "";
             if (JSON.stringify(data) !== JSON.stringify(overrides)) overrides = data;

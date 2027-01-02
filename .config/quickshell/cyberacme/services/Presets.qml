@@ -26,7 +26,7 @@ Singleton {
     }
     // What a preset has, also the one in use.
     function look(id) { const p = id === current ? now() : list[id] ?? {}; return { bar: Object.assign({}, Config.defaults.bar, p.bar), widgets: p.widgets ?? {} }; }
-    function count(id) { const b = look(id).bar, all = b.top.concat(b.rail); return [...new Set(all.concat(...all.map(n => b.extras[n]?.items ?? [])))].filter(n => !n.includes(":") || n.startsWith("own:")).length; }
+    function count(id) { const b = look(id).bar, all = b.top.concat(b.rail); return [...new Set(all.concat(...all.map(n => b.extras[n]?.items ?? (n === "drawer" ? ["tray"] : []))))].filter(n => !n.includes(":") || n.startsWith("own:")).length; }
 
     function use(id, byItself) {
         if (!(id in list) || id === current) return false;
@@ -92,11 +92,12 @@ Singleton {
         id: file
         blockLoading: true; printErrors: false
     }
-    function save(path) { file.path = path; file.setText(JSON.stringify(Object.assign({ cyberacmePreset: 1, name: title(current) }, clean(now())), null, 2) + "\n"); }
+    function save(path) { file.path = path; file.setText(JSON.stringify(Object.assign({ cyberacmePreset: 2, name: title(current) }, clean(now())), null, 2) + "\n"); }
     function load(path) {
         file.path = ""; file.path = path; file.reload(); file.waitForJob(); // or it still has the one before
         let data; try { data = JSON.parse(file.text()); } catch (error) { return "That file could not be read"; }
         if (!data?.cyberacmePreset) return "That is not a preset";
+        if (!(data.cyberacmePreset >= 2)) Config.moved(data);
         const id = fresh();
         return write(s => s.list[id] = Object.assign({ name: unused(String(data.name || "Preset").slice(0, 24)), key: 0, when: "never" }, clean(data))) ? "" : "That preset could not be kept";
     }

@@ -18,7 +18,8 @@ Singleton {
 
     readonly property var parts: [].concat(...groups.map(g => g.parts))
     readonly property var running: parts.filter(p => p.runs)
-    readonly property int count: local.length + running.length
+    readonly property bool counts: Config.servers.count && Config.servers.services
+    readonly property int count: local.length + running.length + (counts ? units.filter(u => u.on).length : 0)
     readonly property var broken: parts.filter(p => p.state === "broken")
     // Once you have looked, the bar calms down. The list still says so.
     property var seen: ({})
@@ -88,7 +89,7 @@ Singleton {
 
     // ---- The script
     function tell(what) { if (script.running) script.write(JSON.stringify(what) + "\n"); }
-    readonly property var setup: ({ local: Config.servers.local, docker: Config.servers.docker, units: Config.servers.services ? words(Config.servers.units) : [], ignore: words(Config.servers.ignore).map(Number).filter(n => n > 0) })
+    readonly property var setup: ({ local: Config.servers.local, docker: Config.servers.docker, count: counts, units: Config.servers.services ? words(Config.servers.units) : [], ignore: words(Config.servers.ignore).map(Number).filter(n => n > 0) })
     readonly property string setupText: JSON.stringify(setup)
     onSetupTextChanged: tell({ set: setup })
     function words(text) { return String(text).split(/[\s,]+/).filter(w => /^[\w@.:-]+$/.test(w) && !w.startsWith("-")); }

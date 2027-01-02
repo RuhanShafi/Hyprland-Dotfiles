@@ -76,7 +76,7 @@ Singleton {
         { page: 1, path: "bar.hide", name: "Hide the bars", note: "In full screen, or until you point at the edge", kind: "pick", options: [["In full screen", "full"], ["Until I point", "point"]] },
         { page: 1, path: "bar.twice", name: "The same widget on two screens", note: "Off shows it only where you are", kind: "flip" },
         { page: 1, path: "bar.full", name: "When a bar is full", note: "Everything shrinks, or the last ones become icons", kind: "pick", options: [["Shrink all", "shrink"], ["Shorter looks", "short"]] },
-        { page: 1, path: "bar.extras", name: "Groups, gaps and dividers", note: "What is in each group, and how they look", kind: "own", show: v => { const c = Object.keys(v).length; return c === 0 ? "None changed" : c + " changed"; } },
+        { page: 1, path: "bar.extras", name: "Groups, drawer, gaps and dividers", note: "What is in them, and how they look", kind: "own", show: v => { const c = Object.keys(v).length; return c === 0 ? "None changed" : c + " changed"; } },
 
         { page: 2, path: "windows.edge", name: "Edge gap", note: "", kind: "slide", from: 0, to: 24, step: 1, show: v => v },
         { page: 2, path: "windows.between", name: "Between two", note: "", kind: "slide", from: 0, to: 24, step: 2, show: v => v },
@@ -170,10 +170,12 @@ Singleton {
         { page: 10, path: "servers.services", name: "System services", note: "The ones you name", kind: "flip" },
         { page: 10, path: "servers.alert", name: "Say when one crashes", note: "A notification, for containers", kind: "flip", needs: [["servers.docker", true]] },
         { page: 10, path: "servers.hide", name: "Hide when nothing runs", note: "Super + R and \"servers\" still opens the menu", kind: "flip" },
+        { page: 10, path: "servers.count", name: "Services count as running", note: "Off: they never keep the button on the bar", kind: "flip", needs: [["servers.services", true]] },
         { page: 10, path: "servers.units", name: "Which services", note: "With spaces between", kind: "own", show: v => v || "None", needs: [["servers.services", true]] },
         { page: 10, path: "servers.ignore", name: "Ports to leave out", note: "With spaces between", kind: "own", show: v => v || "None" },
         { page: 10, path: "bluetooth.battery", name: "Device batteries on the bar", note: "Under the Bluetooth sign, for those that say", kind: "flip" },
         { page: 10, path: "volume.step", name: "Volume keys", note: "Each press", kind: "slide", from: 1, to: 10, step: 1, show: percent },
+        { page: 10, path: "volume.sound", name: "Sound when it changes", note: "A short tick, while nothing else plays", kind: "flip" },
         { page: 10, path: "brightness.step", name: "Brightness keys", note: "Each press", kind: "slide", from: 1, to: 20, step: 1, show: percent },
         { page: 10, path: "brightness.min", name: "Dimmest screen", note: "Never goes fully black", kind: "slide", from: 1, to: 20, step: 1, show: percent },
         { page: 10, path: "temperature.critical", name: "Too hot at", note: "The reading turns orange", kind: "slide", from: 60, to: 100, step: 5, show: v => v + "\u00b0" },
@@ -283,6 +285,8 @@ Singleton {
     property var shots: []             // this time's, for the pages
     readonly property int skipped: files.filter(f => f.bytes > Config.launcher.maxMb * 1e6).length
     function shot(i, big) { const f = shots.length > 0 ? shots[i % shots.length] : null; return f ? Clipboard.address(big ? f.big : f.small) : ""; }
+    // The picture itself, for where the smaller copies would look soft. Ask for a sourceSize with it.
+    function photo(i) { const f = shots.length > 0 ? shots[i % shots.length] : null; return f ? Clipboard.address(f.bytes < 12e6 ? f.path : f.big) : ""; }
     readonly property string pictures: Config.session.pictures
     onPicturesChanged: if (present) looking.running = true
     Process {

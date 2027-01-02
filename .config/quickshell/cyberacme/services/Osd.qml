@@ -11,6 +11,8 @@ Singleton {
     property var data: ({})            // what an event was about
     property string screen: ""
     property bool open: false
+    // A full-screen app covers the bars there. One that only fills the space between them does not count.
+    readonly property bool full: Hyprland.monitors.values.find(m => m.name === screen)?.activeWorkspace?.toplevels.values.some(t => t.lastIpcObject?.fullscreen >= 2) ?? false
     property bool present: false       // stays true while it slides away
     property bool lowBattery: false    // comes back until plugged in or dismissed
     property var waiting: null
@@ -33,7 +35,8 @@ Singleton {
         device:     { style: "event",  rank: 0, popout: "bluetooth" },
         network:    { style: "event",  rank: 0, popout: "network" },
         screenshot: { style: "event",  rank: 1 },
-        preset:     { style: "event",  rank: 1 }
+        preset:     { style: "event",  rank: 1 },
+        opacity:    { style: "level",  rank: 1 }
     })
     readonly property string style: kinds[kind]?.style ?? ""
     readonly property bool clickable: kind === "low" || kind === "screenshot"

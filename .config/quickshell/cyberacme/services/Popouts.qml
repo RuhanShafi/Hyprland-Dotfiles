@@ -14,13 +14,13 @@ Singleton {
     property string leavingScreen: ""
     property bool keys: false          // being used from the keyboard, so show where you are
     property string side: "top"        // the bar it hangs from
-    property string traySide: "rail"   // and the one the tray does
     property string subject: ""        // which group is open
+    property var app: null             // the app in the system tray whose menu is unfolded
     property real at: 0                // middle of the item that opened it, along its bar
 
     property real wide: 0              // how wide the open one is
 
-    // The panels in modules/popouts, and which bar they hang from without a widget of theirs. The tray has its own window.
+    // The panels in modules/popouts, and which bar they hang from without a widget of theirs.
     readonly property var panels: ({
         system:    { file: "System.qml",    width: 740, bar: "top" },
         network:   { file: "Network.qml",   width: 600, bar: "top" },
@@ -32,16 +32,18 @@ Singleton {
         battery:   { file: "Battery.qml",   width: 640, bar: "rail" },
         bluetooth: { file: "Bluetooth.qml", width: 560, bar: "rail" },
         notifications: { file: "Notifications.qml", width: 600, bar: "rail" },
+        drawer:    { file: "Drawer.qml",    width: 400, bar: "rail" },
+        tray:      { file: "Tray.qml",      width: 340, bar: "rail" },
         group:     { file: "Folded.qml",    width: 200, bar: "" },      // what is in a folded group
         edit:      { file: "Edit.qml",      width: 590, bar: "" }       // services/Widgets.qml opens it, on the bar with the widget
     })
-    readonly property var built: ["tray", ...Object.keys(panels)]
+    readonly property var built: Object.keys(panels)
 
     function isOpen(name, onScreen) { return current === name && screen === onScreen; }
     function toggle(name, onScreen, position, from) {
         if (isOpen(name, onScreen)) return close();
         close();
-        if (name === "tray") traySide = from ?? "rail";
+        app = null;
         if (built.includes(name)) { screen = onScreen; side = from ?? (panels[name]?.bar || "rail"); at = position; current = name; }
     }
     function close() {
@@ -60,7 +62,8 @@ Singleton {
         const here = focused();
         // A group by its name, such as group:1.
         if (name.startsWith("group")) { const g = Widgets.items.find(i => i.moduleId === name && i.bar.screen.name === here && i.there && i.interactive); if (g) Widgets.openGroup(g); return g !== undefined; }
-        const item = items.find(i => i.popout === name && i.there && i.bar.screen.name === here);
+        // One that waits in the drawer opens there.
+        const near = items.filter(i => i.bar.screen.name === here), item = near.find(i => i.popout === name && i.there) ?? (near.some(i => i.popout === name && i.waits) ? near.find(i => i.popout === "drawer" && i.there) : undefined);
         // Without its item it hangs from the edge all the same, near where that would be.
         const empty = name === "edit" || (name === "music" && !Media.present) || (name === "battery" && !Power.present);
         if (!item && (!ready || empty || !(name in panels))) return false;

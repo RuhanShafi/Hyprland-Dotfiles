@@ -7,10 +7,10 @@ import qs.services as S
 
 Item {
     id: root
-    readonly property real tall: 1290
+    readonly property real tall: 1416
     property real start: 0             // how far down it opens
     signal go(real y)
-    Component.onCompleted: { const aim = S.Settings.aim; S.Settings.aim = ""; if (/^(servers|bluetooth)\./.test(aim)) start = 912; }
+    Component.onCompleted: { const aim = S.Settings.aim; S.Settings.aim = ""; if (/^(servers|bluetooth)\./.test(aim)) start = 976; }
     property date now: new Date()
     Timer { interval: 30000; running: true; repeat: true; onTriggered: root.now = new Date() }
     readonly property int minute: now.getHours() * 60 + now.getMinutes()
@@ -80,6 +80,7 @@ Item {
     Column {
         y: 612; width: 690
         Option { path: "volume.step" }
+        Option { path: "volume.sound" }
         Option { path: "brightness.step" }
         Option { path: "brightness.min" }
         Line {
@@ -115,7 +116,7 @@ Item {
     }
 
     // ---- Servers, and batteries of Bluetooth devices
-    Title { y: 936; font.pixelSize: 30; text: "Servers and devices" }
+    Title { y: 1000; font.pixelSize: 30; text: "Servers and devices" }
     component Words: Line {
         id: words
         Rectangle {
@@ -136,14 +137,15 @@ Item {
         }
     }
     Column {
-        y: 990; width: 690
+        y: 1054; width: 690
         Option { path: "servers.local" }
         Option { path: "servers.docker" }
         Option { path: "servers.services" }
+        Option { path: "servers.count" }
         Words { path: "servers.units" }
     }
     Column {
-        x: 770; y: 990; width: 690
+        x: 770; y: 1054; width: 690
         Option { path: "servers.alert" }
         Option { path: "servers.hide" }
         Words { path: "servers.ignore" }

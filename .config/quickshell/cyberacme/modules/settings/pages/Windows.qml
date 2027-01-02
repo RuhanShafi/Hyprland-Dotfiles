@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import qs.theme
 import qs.config
 import qs.components
@@ -27,9 +28,21 @@ Item {
         readonly property real half: now.between * 5
         readonly property real edge: 90 + now.edge * 10
         width: 900; height: 936; clip: true
-        Shot { width: 1664; height: 936; source: S.Settings.shot(1, true); raw: true; light: Theme.mix(Theme.tile, Theme.bone, 0.05); hot: Theme.mix(Theme.tile, Theme.bone, 0.2) }
+        // One of your pictures, and what of it comes through the windows: as blurred, and as much, as they really let through.
+        Image { id: back; x: -380; width: 1664; height: 936; asynchronous: true; fillMode: Image.PreserveAspectCrop; sourceSize.width: 1664; source: S.Settings.photo(1) }
+        Item {
+            id: panes
+            anchors.fill: parent; visible: false; layer.enabled: true
+            Pane { x: 490 - view.half - width; y: view.edge; width: 900; height: 1300; zoom: 10; color: "white"; edge: "white" }
+            Pane { x: 490 + view.half; y: view.edge; width: 900; height: 1300; zoom: 10; color: "white"; edge: "white" }
+        }
+        Item {
+            anchors.fill: parent; visible: view.now.blur > 0
+            layer.enabled: visible; layer.effect: MultiEffect { maskEnabled: true; maskSource: panes; maskThresholdMin: 0.5; maskSpreadAtMin: 0.2 }
+            MultiEffect { x: -380; width: 1664; height: 936; source: back; blurEnabled: true; blur: Math.min(1, view.now.blur / 10 + 0.2); blurMax: 64; autoPaddingEnabled: false }
+        }
         Pane { x: 490 - view.half - width; y: view.edge; width: 900; height: 1300; zoom: 10; color: Qt.alpha(Theme.ink, view.now.active / 100) }
-        Pane { x: 490 + view.half; y: view.edge; width: 900; height: 1300; zoom: 10; color: Qt.alpha(Theme.ink, view.now.others / 100 - 0.08); edge: Theme.mix(Theme.line, view.now.tint ? Theme.accent : Theme.line, 0.3) }
+        Pane { x: 490 + view.half; y: view.edge; width: 900; height: 1300; zoom: 10; color: Qt.alpha(Theme.ink, view.now.others / 100); edge: Theme.mix(Theme.line, view.now.tint ? Theme.accent : Theme.line, 0.3) }
         Rectangle { width: 900; height: 90; color: Theme.ink; Title { x: 28; y: 32; font.pixelSize: 24; text: "Top bar"; color: Theme.mix(Theme.dim, Theme.bone, 0.3) } }
         Dim { visible: view.now.edge > 0; x: 130; y: 90; width: 3; height: view.now.edge * 10; down: true }
         Tag { x: 156; y: Math.max(98, 90 + view.now.edge * 5 - 20); size: view.now.edge; word: "Edge gap" }

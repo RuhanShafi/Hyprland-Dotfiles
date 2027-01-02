@@ -10,17 +10,31 @@ Item {
     readonly property int most: Config.notifications.popups
     Item {
         width: 700; height: 936; clip: true
-        Shot { width: 1664; height: 936; source: S.Settings.shot(6, true) }
-        Rectangle { width: 64; height: 936; color: Theme.ink; Glyph { x: 18; y: 884; width: 28; height: 28; name: S.Notifications.silenced ? "bell-off" : "bell"; color: Theme.accent } }
-        Repeater { model: root.most; Note { required property int index; x: 84; y: 790 - index * 134; opacity: (S.Notifications.silenced ? 0.25 : 1) * (1 - index * 0.16) } }
-        Rectangle { x: 522; y: 914 - height; width: 3; height: root.most * 134 - 10; color: Theme.bone }
-        Block { x: 546; y: 914 - root.most * 67 - 37; width: 126; height: 74; Title { x: 14; y: 12; font.pixelSize: 34; text: root.most } Small { x: 14; y: 50; font.pixelSize: 12; text: "at once" } }
-        Block {
-            x: 84; y: 40; width: 560; height: 122; outline: Theme.bone; outlineWidth: 2; topRight: 24
-            Title { x: 24; y: 24; font.pixelSize: 68; text: S.Audio.percent }
-            SegmentBar { x: 170; y: 46; width: 350; height: 34; count: 30; value: S.Audio.percent / 100 }
+        // The corner of your screen where they appear, life size.
+        readonly property string side: S.Sides.of(S.Settings.screen, "rail") === "right" ? "right" : "left"
+        readonly property bool far: side === "right"
+        readonly property int beside: 48
+        id: corner
+        MiniBars { anchors.fill: parent; zoom: 1; picture: 6; screen: S.Settings.output; topAt: "off"; railAt: corner.side }
+        Column {
+            id: cards
+            x: corner.far ? 700 - 420 - corner.beside : corner.beside; y: 914 - height; spacing: 12; opacity: S.Notifications.silenced ? 0.25 : 1
+            Repeater { model: root.most; Note { required property int modelData; index: root.most - 1 - modelData; far: corner.far } }
         }
-        Block { x: 84; y: 166; width: 270; height: 34; Small { x: 12; y: 8; color: Theme.bone; font.bold: true; text: "Gone after " + Config.osd.levelMs / 1000 + " s" } }
+        Item {
+            id: span
+            x: corner.far ? 60 : 490; y: cards.y; width: 150; height: cards.height
+            Rectangle { x: corner.far ? 147 : 0; width: 3; height: parent.height; color: Theme.bone }
+            Block { x: corner.far ? 0 : 24; y: (parent.height - 74) / 2; width: 126; height: 74; Title { x: 14; y: 12; font.pixelSize: 34; text: root.most } Small { x: 14; y: 50; font.pixelSize: 12; text: "at once" } }
+        }
+        // What the volume keys show.
+        Item {
+            x: corner.far ? 700 - width - corner.beside : corner.beside; y: 30; width: 594; height: 102
+            Block { anchors.fill: parent; outline: Theme.accent; topRight: 30; flipX: corner.far }
+            Rectangle { x: corner.far ? 546 : 0; width: 48; height: 102; color: Theme.accent; Glyph { x: 12; y: 39; name: "volume"; color: Theme.on(Theme.accent) } }
+            Item { x: corner.far ? 0 : 48; Title { x: 20; y: 20; font.pixelSize: 68; text: S.Audio.percent } Ruler { x: 224; y: 12; value: S.Audio.percent / 100 } Small { x: 224; y: 76; color: Theme.quiet; text: S.Audio.sink?.description || "Speakers"; width: 298; elide: Text.ElideRight } }
+        }
+        Block { x: corner.far ? 700 - width - corner.beside : corner.beside; y: 138; width: 270; height: 34; Small { x: 12; y: 8; color: Theme.bone; font.bold: true; text: "Gone after " + Config.osd.levelMs / 1000 + " s" } }
     }
     Column {
         x: 748; y: -8; width: 712

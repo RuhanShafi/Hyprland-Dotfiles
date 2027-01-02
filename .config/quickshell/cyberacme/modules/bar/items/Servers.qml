@@ -10,7 +10,7 @@ BarItem {
     id: root
     readonly property bool alarm: Servers.alarm
     readonly property color front: alarm && !hovered ? Theme.ink : Servers.count > 0 ? Theme.bone : Theme.quiet
-    available: Servers.count > 0 || alarm || open || edited || preview || !Config.servers.hide
+    available: Servers.count > 0 || alarm || open || edited || preview || (bar.drawer ?? false) || !Config.servers.hide
     implicitHeight: 46
     ownAlarm: true
     Rectangle { anchors { fill: parent; topMargin: 3; bottomMargin: 3 } visible: root.alarm && !root.hovered; color: Theme.signal }

@@ -18,7 +18,7 @@ PanelWindow {
     anchors { bottom: true; left: !far; right: far }
     readonly property var bell: S.Popouts.items.find(i => i.popout === "notifications" && i.bar.side === "rail" && i.bar.screen.name === S.Notifications.screen) ?? null
     // A panel open from the rail keeps its place, and these sit beside it.
-    readonly property int beside: S.Popouts.screen !== S.Notifications.screen ? 0 : S.Popouts.current === "tray" ? 300 : S.Popouts.current !== "" && S.Popouts.side === "rail" ? S.Popouts.wide : 0
+    readonly property int beside: S.Popouts.screen !== S.Notifications.screen ? 0 : S.Popouts.current !== "" && S.Popouts.side === "rail" ? S.Popouts.wide : 0
     property real below: 0             // from the bottom of the bell to the bottom of the screen
     Component.onCompleted: below = Math.max(S.Sides.bottom(on), bell ? screen.height - bell.middle() - bell.height / 2 : Theme.gap)
     readonly property real away: beside > 0 ? beside + Theme.gap : 0

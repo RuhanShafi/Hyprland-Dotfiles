@@ -181,7 +181,7 @@ Item {
             // Over the middle of a group, it goes in. Measured without the gap, which would push the group away.
             for (const b of near ? ["top"] : beside ? ["rail"] : []) {
                 const lie = lay(b, true), v = b === "top" ? x : y;
-                const into = lie.list.find(n => Registry.kind(n) === "group" && v > lie.spots[n][0] + lie.spots[n][1] * 0.2 && v < lie.spots[n][0] + lie.spots[n][1] * 0.8);
+                const into = lie.list.find(n => S.Bars.holds(n) && v > lie.spots[n][0] + lie.spots[n][1] * 0.2 && v < lie.spots[n][0] + lie.spots[n][1] * 0.8);
                 if (into && S.Bars.takes(into, root.held, root.heldFrom)) { root.over = into; root.at = 99; return; }
             }
             root.over = bar;
@@ -241,7 +241,7 @@ Item {
             Column {
                 visible: !root.adding
                 y: 64; width: 640; spacing: 16
-                Members { visible: Registry.kind(root.picked) === "group"; group: visible ? root.picked : ""; onWanted: name => root.pick(name, root.picked) }
+                Members { visible: Registry.kind(root.picked) === "group" || (root.picked === "drawer" && S.Bars.drawer); group: visible ? root.picked : ""; onWanted: name => root.pick(name, root.picked) }
                 Column {
                     width: parent.width; visible: tiles.looks.length > 0
                     Title { height: 34; verticalAlignment: Text.AlignVCenter; text: "Look" }

@@ -10,7 +10,7 @@ Singleton {
     readonly property var nodes: Pipewire.nodes.values.filter(n => n.audio !== null)
     readonly property var outputs: nodes.filter(n => !n.isStream && n.isSink)
     readonly property var inputs: nodes.filter(n => !n.isStream && !n.isSink)
-    readonly property var apps: nodes.filter(n => n.type === PwNodeType.AudioOutStream)
+    readonly property var apps: nodes.filter(n => n.type === PwNodeType.AudioOutStream && n.name !== Ticks.node)
     PwObjectTracker { objects: root.wanted ? [...root.outputs, ...root.inputs, ...root.apps] : [] }
 
     function title(node) {

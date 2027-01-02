@@ -20,7 +20,8 @@ Item {
     property bool ownAlarm: false      // its own look shows by itself that something is wrong
     readonly property bool red: mood === 2 && (custom || !ownAlarm)
     property bool available: true      // false removes the item and closes the gap
-    readonly property bool there: available && (preview || open || Widgets.shows(moduleId, bar))
+    readonly property bool waits: !preview && !(bar.drawer ?? false) && Widgets.rests(moduleId, bar.screen?.name ?? "") // in the drawer for now
+    readonly property bool there: available && !waits && (preview || open || Widgets.shows(moduleId, bar))
     property bool stretch: false       // takes the space nothing else needs
     property bool see: false           // leaves out the dark background, so the wallpaper shows
     property string extra: ""          // more words at the end of a look from Looks.qml
@@ -51,7 +52,7 @@ Item {
 
     // Marks the item whose popout is open.
     Rectangle {
-        z: 10; visible: (root.open && root.popout !== "tray") || root.edited; color: Theme.acid
+        z: 10; visible: root.open || root.edited; color: Theme.acid
         width: root.bar.horizontal ? parent.width : 4; height: root.bar.horizontal ? 3 : parent.height
         x: root.far && !root.bar.horizontal ? parent.width - width : 0; y: root.bar.horizontal && !root.far ? parent.height - height : 0
     }

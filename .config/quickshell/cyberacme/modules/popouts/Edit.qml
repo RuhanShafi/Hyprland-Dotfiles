@@ -33,7 +33,7 @@ Item {
     Column {
         id: body
         x: 32; y: 74; width: parent.width - 58; spacing: 14
-        Members { visible: Registry.kind(root.name) === "group"; group: visible ? root.name : ""; onWanted: name => S.Widgets.editNamed(name) }
+        Members { visible: S.Bars.holds(root.name); group: visible ? root.name : ""; onWanted: name => S.Widgets.editNamed(name) }
         Tiles { visible: root.tab === "Look" && looks.length > 0; widget: root.name; width: parent.width; tall: S.Widgets.bar === "rail" && !root.folded; screen: Quickshell.screens.find(s => s.name === S.Popouts.screen) ?? null }
         Group { visible: root.tab === "Look" && keys.length > 0; widget: root.name }
         Group { visible: root.tab === "When" && keys.length > 0; widget: root.name; part: "when" }

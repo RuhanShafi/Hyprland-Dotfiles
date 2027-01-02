@@ -88,7 +88,7 @@ Singleton {
 
     // Apps, most used first, one of each name.
     readonly property var everyApp: {
-        if (!present) return [];
+        if (!present && !Settings.present) return []; // the settings show it too
         const seen = new Set();
         return DesktopEntries.applications.values.filter(e => !e.noDisplay && e.name && e.command.length > 0)
             .sort((a, b) => (Config.launcher.often ? (counts[b.id] ?? 0) - (counts[a.id] ?? 0) : 0) || a.name.localeCompare(b.name))

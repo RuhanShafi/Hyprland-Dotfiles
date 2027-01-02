@@ -29,8 +29,8 @@ ANSI = re.compile(r"\x1b(\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(\x07|\x1b\\)|.)|[\x0
 
 lock, out = threading.RLock(), threading.Lock()
 wake = queue.Queue()
-want = {"local": True, "docker": True, "units": [], "ignore": []}
-opened = False
+want = {"local": True, "docker": True, "units": [], "ignore": [], "count": False}
+opened, checked = False, 0
 last = {}
 
 
@@ -497,7 +497,7 @@ def act(what, key):
 
 
 def orders():
-    global opened
+    global opened, checked
     for line in sys.stdin:
         try:
             o = json.loads(line)
@@ -505,6 +505,7 @@ def orders():
             continue
         if "set" in o:
             want.update(o["set"])
+            checked = 0
             wake.put("docker")
         if "open" in o:
             opened = o["open"]
@@ -532,6 +533,7 @@ def units():
 
 
 def main():
+    global checked
     threading.Thread(target=orders, daemon=True).start()
     threading.Thread(target=events, daemon=True).start()
     first = True
@@ -556,11 +558,14 @@ def main():
         except (OSError, RuntimeError, ValueError, http.client.HTTPException):
             boxes.clear()
             say("docker", {"there": False, "groups": [], "unused": []})
-        if opened:
+        # Closed, only when they count, and then a look now and then is enough.
+        if opened or want["count"] and time.monotonic() - checked > 20:
+            checked = time.monotonic()
             try:
                 say("services", units())
             except (OSError, subprocess.SubprocessError):
                 pass
+        if opened:
             say("busy", busy(), True)
 
 

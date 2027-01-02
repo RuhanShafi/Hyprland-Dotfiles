@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Services.SystemTray
 import qs.config
 
 // What can be changed about each widget on the bars: its looks, when it shows, when it warns, and what clicks do.
@@ -22,16 +23,25 @@ Singleton {
             acts: ["overview", "launcher"], left: null, scrolls: ["used", "ten"], scroll: "used" },
         wallpaper: { icon: "app-picture", options: [{ key: "spectrum", name: "Sound in the strip", note: "Bars that move with the music, on the horizontal bar", kind: "flip", path: "bar.spectrum" }] },
         status: { icon: "awake", acts: ["awake"], left: "awake" },
-        tray: { icon: "chevron-right", acts: ["menu"], left: "menu" },
+        drawer: {
+            icon: "drawer", options: [
+                { key: "style", part: "fixed", kind: "pick", options: [["Folded", "folded"]], def: "folded" }, // as a folded group
+                { key: "count", name: "How many apps", note: "Beside the arrow, while the system tray is in it", kind: "flip", def: true },
+                { key: "opens", name: "Opens", kind: "pick", options: [["On a click", "click"], ["When I point", "point"]], def: "click" },
+                { key: "closes", name: "Closes", note: "Once you leave it", kind: "pick", options: [["At once", "leave"], ["After 5 s", "late"], ["On a click", "click"]], def: "click" },
+                { key: "out", name: "Comes out by itself", note: "A widget in it that turns red", kind: "flip", def: true }],
+            acts: ["menu"], left: "menu" },
+        tray: { icon: "tray", looks: [["icons", "App icons"], ["number", "How many"], ["icon", "Icon"]], matters: "When one asks", acts: ["menu"], left: "menu" },
         servers: {
             icon: "server", looks: [["blocks", "Blocks"], ["icon", "Icon"], ["number", "How many"]], saves: true,
-            options: [{ key: "hide", part: "when", name: "Show it", kind: "pick", options: [["Always", false], ["While one runs", true]], path: "servers.hide" }],
+            options: [{ key: "hide", part: "when", name: "Show it", kind: "pick", options: [["Always", false], ["While one runs", true]], path: "servers.hide" },
+                { key: "count", part: "when", name: "Services count too", note: "Such as tailscaled, while they are on", kind: "flip", path: "servers.count" }], rest: "drawer",
             acts: ["menu", "visit"], left: "menu", right: "visit" },
         bluetooth: {
             icon: "bluetooth", looks: [["full", "Batteries"], ["icon", "Icon"], ["names", "Names"]], matters: "While connected", saves: true,
             options: [{ key: "battery", name: "Battery of each device", note: "For those that say", kind: "flip", path: "bluetooth.battery", looks: ["full"] }],
             acts: ["menu", "bluetooth", "blueman"], left: "menu", right: "blueman" },
-        volume: { icon: "volume", looks: [["blocks", "Blocks"], ["icon", "Icon"], ["number", "Number"], ["output", "With the output"]], matters: "After a change", acts: ["menu", "mute", "microphone"], left: "menu", right: "mute", scroll: "volume" },
+        volume: { icon: "volume", looks: [["blocks", "Blocks"], ["icon", "Icon"], ["number", "Number"], ["output", "With the output"]], matters: "After a change", options: [{ key: "sound", name: "Sound when it changes", note: "While nothing else plays", kind: "flip", path: "volume.sound" }], acts: ["menu", "mute", "microphone"], left: "menu", right: "mute", scroll: "volume" },
         battery: {
             icon: "battery", looks: [["full", "Battery"], ["icon", "Icon"], ["number", "Number"], ["blocks", "Blocks"], ["time", "Time left"]], matters: "When low",
             warn: { from: 0, to: 60, low: true, hot: "battery.critical", least: 5, most: 50 }, acts: ["menu", "power", "session"], left: "menu", right: "session" },
@@ -84,7 +94,7 @@ Singleton {
         gap: { icon: "gap", options: [{ key: "size", name: "Size", note: "Those that fill share the room that is left", kind: "pick", options: [["Fills", "fill"], ["Small", "small"], ["Medium", "medium"], ["Large", "large"]], def: "fill" }] },
         // The ones you made. All of it is in Config.own.widgets, by name.
         own: {
-            icon: "add", looks: [["number", "What it says"], ["blocks", "Blocks"], ["graph", "Graph"], ["icon", "Icon"]],
+            icon: "add", rest: "hide", looks: [["number", "What it says"], ["blocks", "Blocks"], ["graph", "Graph"], ["icon", "Icon"]],
             options: [
                 { key: "name", part: "make", name: "Name", kind: "words", def: "New widget" },
                 { key: "command", part: "make", name: "Command", kind: "words", def: "", hint: "checkupdates | wc -l" },
@@ -107,6 +117,7 @@ Singleton {
             if (w.looks) d.look = { name: "Look", kind: "pick", options: w.looks.map(l => [l[1], l[0]]), def: w.looks[0][0] };
             for (const o of w.options ?? []) d[o.key] = o;
             if (w.matters) d.when = { part: "when", name: "Show it", kind: "pick", options: [["Always", "always"], [w.matters, "matters"], ["When I point", "point"]], def: "always" };
+            if (w.matters || w.rest) d.rest = { part: "when", name: "While not in use", note: "It comes back by itself", kind: "pick", options: [["Hidden", "hide"], ["In the drawer", "drawer"]], def: w.rest ?? "hide" };
             if (w.saves && Power.present) d.unplugged = { part: "when", name: "On battery", kind: "pick", options: [["The same", "same"], ["Icon", "icon"], ["Hide", "hide"]], def: "same" };
             if (w.warn) {
                 d.warm = { part: "line", name: "Warning", kind: "line", def: w.warn.low ? w.warn.from : w.warn.to };
@@ -129,7 +140,7 @@ Singleton {
         const own = defs[Registry.kind(name)] ?? {};
         return Object.keys(own).filter(key => {
             const d = own[key];
-            return key !== "look" && (!d.folded || get(name, "style") === "folded") && (d.part ?? "") === part && (!d.looks || d.looks.includes(get(name, "look"))) && (!d.with || get(name, d.with) === "command");
+            return key !== "look" && (key !== "rest" || (Bars.drawer && hides(name))) && (!d.folded || get(name, "style") === "folded") && (d.part ?? "") === part && (!d.looks || d.looks.includes(get(name, "look"))) && (!d.with || get(name, d.with) === "command");
         });
     }
     function def(name, key) { return defs[Registry.kind(name)]?.[key] ?? null; }
@@ -222,7 +233,9 @@ Singleton {
         if (what === "command") { const run = get(item.moduleId, button + "Run").trim(); if (run) Quickshell.execDetached(["sh", "-c", run]); }
         else if (what) acts[what].run(item);
     }
+    // A folded group, or the drawer.
     function openGroup(item) {
+        if (item.popout !== "group") { acts.menu.run(item); return; }
         if (Popouts.current === "group" && Popouts.subject !== item.moduleId) Popouts.close();
         if (Popouts.current !== "group") Popouts.subject = item.moduleId;
         Popouts.toggle("group", item.bar.screen.name, item.middle(), item.bar.side);
@@ -233,8 +246,8 @@ Singleton {
     readonly property real load: { const last = SystemStats.cpuHistory.slice(-3); return last.length ? last.reduce((a, b) => a + b, 0) / last.length * 100 : 0; }
     function level(name) { return name === "cpu" ? load : name === "memory" ? SystemStats.memory * 100 : name === "temperature" ? SystemStats.degrees : name === "battery" ? Power.percent : NaN; }
     function state(name) {
-        // Folded, a group is red for one that does not come out.
-        if (Registry.kind(name) === "group") return get(name, "style") === "folded" && !get(name, "out") && Bars.members(name).some(n => mood(n) === 2) ? 2 : 0;
+        // Folded, a group is red for one that does not come out. So is the drawer.
+        if (Bars.holds(name)) return get(name, "style") === "folded" && !get(name, "out") && Bars.members(name).some(n => mood(n) === 2) ? 2 : 0;
         if (Registry.kind(name) === "own") return Own.warns(name) ? 2 : 0;
         if (name === "servers") return Servers.alarm ? 2 : 0;
         if (name === "network") { const on = get(name, "alarm"); return on !== "never" && !Network.online ? 2 : on === "weak" && weak ? 1 : 0; }
@@ -276,13 +289,24 @@ Singleton {
     function matters(name) {
         const own = {
             bluetooth: () => BluetoothInfo.connected.length > 0, volume: () => heard || Audio.muted, battery: () => unplugged && Power.percent <= Math.max(Config.battery.warn, get("battery", "warm")),
-            notifications: () => Notifications.count > 0, music: () => Media.playing, network: () => !Network.online || weak, weather: () => Weather.wet !== null && Weather.wet.chance >= 50 && Weather.wet.hours <= 3,
+            notifications: () => Notifications.count > 0, tray: () => SystemTray.items.values.some(i => i.status === Status.NeedsAttention), music: () => Media.playing, network: () => !Network.online || weak, weather: () => Weather.wet !== null && Weather.wet.chance >= 50 && Weather.wet.hours <= 3,
             clock: () => Agenda.near || Focus.active
         };
         return name in own ? own[name]() : state(name) > 0;
     }
+    // Could it go away when it is not in use?
+    function hides(name) { return name === "servers" ? Config.servers.hide : Registry.kind(name) === "own" || get(name, "when") === "matters"; }
+    // Not in use now, so it is in the drawer instead of on the bar, if that screen has one. Not when there is nothing of it.
+    function rests(name, screen) {
+        if (get(name, "rest") !== "drawer" || isEdited(name) || !hides(name) || !Bars.has(screen, "drawer") || (unplugged && get(name, "unplugged") === "hide")) return false;
+        if (name === "servers") return Servers.count === 0 && !Servers.alarm;
+        if (Registry.kind(name) === "own") return Own.hidden(name);
+        const gone = { music: () => !Media.present, battery: () => !Power.present, bluetooth: () => !BluetoothInfo.present, tray: () => SystemTray.items.values.length === 0 };
+        return !matters(name) && !(name in gone && gone[name]());
+    }
     function shows(name, bar) {
         if (isEdited(name)) return true;
+        if (bar.drawer && rests(name, bar.screen?.name ?? "")) return true;
         if (Registry.kind(name) === "own" && Own.hidden(name)) return false;
         if (!Config.bar.twice && elsewhere(name, bar.screen?.name ?? "")) return false;
         if (unplugged && get(name, "unplugged") === "hide") return false;

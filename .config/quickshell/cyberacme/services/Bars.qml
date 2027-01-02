@@ -5,7 +5,8 @@ import qs.config
 
 // What is on each bar, and everything that moves it. Config.bar.top and Config.bar.rail hold names in order.
 // Gaps, dividers and groups have a number, such as "gap:1", and what you chose for them is in Config.bar.extras,
-// where a group also has the widgets in it: { "group:1": { items: ["volume", "battery"], style: "joined" } }.
+// where a group also has the widgets in it: { "group:1": { items: ["volume", "battery"], style: "joined" } }. So does the
+// drawer, which there is one of: { drawer: { items: ["tray", "cpu"] } }. It is the same one on every screen.
 Singleton {
     id: root
     readonly property var extras: Config.bar.extras
@@ -19,32 +20,41 @@ Singleton {
     function has(screen, name) {
         return ["top", "rail"].some(b => Sides.on(screen, b) && on(screen, b).some(n => n === name || (Registry.kind(n) === "group" && members(n).includes(name))));
     }
+    // What waits in the drawer of a screen while it is not in use, wherever it is otherwise.
+    function resting(screen) {
+        const bars = [].concat(...["top", "rail"].filter(b => Sides.on(screen, b)).map(b => on(screen, b))), all = bars.concat(...bars.filter(n => Registry.kind(n) === "group").map(members));
+        return [...new Set(all.concat(all.includes("drawer") ? members("drawer") : []))].filter(n => Widgets.rests(n, screen));
+    }
     // Everything on any screen, also in groups.
-    readonly property var everywhere: { const bars = [].concat(...["", ...Object.keys(Config.bar.screens)].map(s => on(s, "top").concat(on(s, "rail")))); return [...new Set(bars.concat(...bars.filter(n => Registry.kind(n) === "group").map(members)))]; }
+    readonly property var everywhere: { const bars = [].concat(...["", ...Object.keys(Config.bar.screens)].map(s => on(s, "top").concat(on(s, "rail")))); const all = bars.concat(...bars.filter(n => Registry.kind(n) === "group").map(members)); return [...new Set(all.includes("drawer") ? all.concat(members("drawer")) : all)]; }
     // Everything there is, without what you can have several of.
     readonly property var widgets: Object.keys(Registry.items).filter(n => !Registry.items[n].made).concat(Object.keys(Config.own.widgets).filter(n => Registry.kind(n) === "own"))
     readonly property var groups: top.concat(rail).filter(n => Registry.kind(n) === "group")
+    // What widgets can be in: the groups, and the drawer while it is on a bar or in a group.
+    readonly property bool drawer: top.includes("drawer") || rail.includes("drawer") || groups.some(g => members(g).includes("drawer"))
+    readonly property var holders: groups.concat(drawer ? ["drawer"] : [])
+    function holds(name) { return Registry.kind(name) === "group" || name === "drawer"; }
     // A gap, divider or group, which is gone once it is off the bars.
     function made(name) { return name.includes(":") && Registry.kind(name) !== "own"; }
     // Widgets that can be in a group: all but those that take whatever room is left.
     function joins(name) { return name !== "wallpaper" && widgets.includes(name); }
-    function members(group) { const list = extras[group]?.items; return Array.isArray(list) ? [...new Set(list)].filter(joins) : []; }
-    // What is in a place: a bar, a group, or "" for put away.
+    function members(group) { const list = extras[group]?.items ?? (group === "drawer" ? ["tray"] : null); return Array.isArray(list) ? [...new Set(list)].filter(n => joins(n) && n !== group) : []; }
+    // What is in a place: a bar, a group, the drawer, or "" for put away.
     function list(place) { return place === "top" ? top : place === "rail" ? rail : place === "" ? away : members(place); }
-    function bar(place) { return place === "top" || place === "rail" ? place : top.includes(place) ? "top" : rail.includes(place) ? "rail" : ""; }
+    function bar(place) { return place === "top" || place === "rail" ? place : place === "" ? "" : bar(root.place(place)); }
     // Where a widget is. It can be on both bars, and then this is the first.
-    function place(name) { return top.includes(name) ? "top" : rail.includes(name) ? "rail" : groups.find(g => members(g).includes(name)) ?? ""; }
+    function place(name) { return top.includes(name) ? "top" : rail.includes(name) ? "rail" : holders.find(g => members(g).includes(name)) ?? ""; }
     readonly property var away: widgets.filter(n => n !== "wallpaper" && place(n) === "")
     // What you can add as often as you like, and the opening onto the wallpaper once for each bar.
     readonly property var adds: ["group", "line", "gap"].concat(top.includes("wallpaper") && rail.includes("wallpaper") ? [] : ["wallpaper"])
     readonly property var stay: ["menu", "workspaces"]
     function fills(name) { return name === "wallpaper" || (Registry.kind(name) === "gap" && Widgets.get(name, "size") === "fill"); }
-    function where(place) { return place === "top" ? "On the horizontal bar" : place === "rail" ? "On the vertical bar" : place === "" ? "Put away" : "In " + Widgets.title(place); }
+    function where(place) { return place === "top" ? "On the horizontal bar" : place === "rail" ? "On the vertical bar" : place === "" ? "Put away" : place === "drawer" ? "In the drawer" : "In " + Widgets.title(place); }
 
     // Can this go there?
     function takes(place, name, from) {
         if (place === "top" || place === "rail") return Registry.kind(name) in Registry.items && (from === place || !list(place).includes(name));
-        return groups.includes(place) && joins(name) && (from === place || !members(place).includes(name));
+        return holders.includes(place) && joins(name) && name !== place && (from === place || !members(place).includes(name));
     }
     function fresh(kind) { const used = everywhere.concat(Object.keys(extras)).filter(n => n.startsWith(kind + ":")).map(n => Number(n.split(":")[1]) || 0); return kind + ":" + (Math.max(0, ...used) + 1); }
 
@@ -55,6 +65,8 @@ Singleton {
         if (!(kind in Registry.items) || (to !== "" && !takes(to, name, from)) || (to === "" && (stay.includes(name) || from === ""))) return "";
         const lists = { top: [...top], rail: [...rail] }, next = JSON.parse(JSON.stringify(extras)), id = making ? fresh(kind) : name;
         const open = place => { if (place in lists) return lists[place]; next[place] = Object.assign({}, next[place], { items: [...members(place)] }); return next[place].items; };
+        // It may still be in the drawer, which was put away with what is in it.
+        if (from === "" && !drawer && members("drawer").includes(name)) open("drawer").splice(members("drawer").indexOf(name), 1);
         if (from !== "") {
             const list = open(from), here = list.indexOf(name);
             if (here < 0) return "";
@@ -71,7 +83,7 @@ Singleton {
         return now >= 0 && next >= 0 && next < list.length && move(name, place, place, next) !== "";
     }
     // Out of a group, to just after it on the bar.
-    function out(name, group) { const on = bar(group); return takes(on, name, group) ? move(name, group, on, list(on).indexOf(group) + 1) : move(name, group, "", 0); }
+    function out(name, group) { const on = bar(group); const at = list(on).indexOf(group) < 0 ? list(on).indexOf(place(group)) : list(on).indexOf(group); return takes(on, name, group) ? move(name, group, on, at + 1) : move(name, group, "", 0); }
 
     // ---- Bars of its own for a screen
     // The same bars again, whose groups, gaps and dividers are its own too.
