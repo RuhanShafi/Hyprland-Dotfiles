@@ -23,6 +23,7 @@ Singleton {
         calendar:  { file: "Calendar.qml",  width: Agenda.present ? 1056 : 636, bar: "top" },
         music:     { file: "Music.qml",     width: 640, bar: "top" },
         volume:    { file: "Volume.qml",    width: 640, bar: "rail" },
+        servers:   { file: "Servers.qml",   width: 1060, bar: "rail" },
         battery:   { file: "Battery.qml",   width: 640, bar: "rail" },
         bluetooth: { file: "Bluetooth.qml", width: 560, bar: "rail" },
         notifications: { file: "Notifications.qml", width: 600, bar: "rail" }

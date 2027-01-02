@@ -14,6 +14,7 @@ Singleton {
         status:        { title: "Awake, caps",   bars: ["rail"],        popout: "",              file: "items/Status.qml" },
         tray:          { title: "Hidden apps",   bars: ["rail"],        popout: "tray",          file: "items/Tray.qml" },
         bluetooth:     { title: "Bluetooth",     bars: ["rail"],        popout: "bluetooth",     file: "items/Bluetooth.qml" },
+        servers:       { title: "Servers",       bars: ["rail"],        popout: "servers",       file: "items/Servers.qml" },
         volume:        { title: "Volume",        bars: ["rail"],        popout: "volume",        file: "items/Volume.qml" },
         battery:       { title: "Battery",       bars: ["rail"],        popout: "battery",       file: "items/Battery.qml" },
         notifications: { title: "Notifications", bars: ["rail"],        popout: "notifications", file: "items/Notifications.qml" },

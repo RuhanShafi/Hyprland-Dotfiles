@@ -10,7 +10,7 @@ import qs.services as S
 // so that moving a piece never takes away what is being held.
 Item {
     id: root
-    readonly property var icons: ({ menu: "logo", workspaces: "app-window", wallpaper: "app-picture", status: "awake", tray: "chevron-right", bluetooth: "bluetooth", volume: "volume", battery: "battery", notifications: "bell", music: "music", cpu: "app-settings", memory: "storage", temperature: "temperature", network: "wifi", weather: "rain", clock: "app-document" })
+    readonly property var icons: ({ menu: "logo", workspaces: "app-window", wallpaper: "app-picture", status: "awake", tray: "chevron-right", bluetooth: "bluetooth", servers: "server", volume: "volume", battery: "battery", notifications: "bell", music: "music", cpu: "app-settings", memory: "storage", temperature: "temperature", network: "wifi", weather: "rain", clock: "app-document" })
     readonly property var stay: ["menu", "workspaces"]
     readonly property var usableTop: Registry.usable(Config.bar.top, "top")
     readonly property var usableRail: Registry.usable(Config.bar.rail, "rail")

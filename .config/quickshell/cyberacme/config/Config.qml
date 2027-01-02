@@ -12,7 +12,7 @@ Singleton {
     readonly property var defaults: ({
         bar: {
             top: ["music", "wallpaper", "cpu", "memory", "temperature", "network", "weather", "clock"],
-            rail: ["menu", "workspaces", "wallpaper", "status", "tray", "bluetooth", "volume", "battery", "notifications"],
+            rail: ["menu", "workspaces", "wallpaper", "status", "tray", "servers", "bluetooth", "volume", "battery", "notifications"],
             spectrum: true,
             // Which edge, for each screen: on its own, and what differs while another one is connected.
             places: {},
@@ -68,6 +68,11 @@ Singleton {
         // The focus timer, in minutes: how long, and the break after it.
         focus: { minutes: 25, rest: 5 },
         volume: { step: 5 },
+        // battery: how full each connected device is, on the bar.
+        bluetooth: { battery: true },
+        // local, docker, services: what the Servers menu lists. units: which services, ignore: ports it leaves out, both with
+        // spaces between. alert: a notification when a container crashes. hide: not on the bar while nothing runs.
+        servers: { local: true, docker: true, services: true, units: "tailscaled vsftpd sshd", ignore: "", alert: true, hide: true },
         brightness: { step: 5, min: 1 },
         // soon: minutes before an event that the clock counts down, or 0. add: the calendar new events go to, by its id.
         // stay: reminders wait until you close them.
@@ -121,6 +126,10 @@ Singleton {
     readonly property var standby: JSON.parse(standbyText)
     readonly property string focusText: JSON.stringify(section("focus"))
     readonly property var focus: JSON.parse(focusText)
+    readonly property string bluetoothText: JSON.stringify(section("bluetooth"))
+    readonly property var bluetooth: JSON.parse(bluetoothText)
+    readonly property string serversText: JSON.stringify(section("servers"))
+    readonly property var servers: JSON.parse(serversText)
     readonly property string volumeText: JSON.stringify(section("volume"))
     readonly property var volume: JSON.parse(volumeText)
     readonly property string brightnessText: JSON.stringify(section("brightness"))

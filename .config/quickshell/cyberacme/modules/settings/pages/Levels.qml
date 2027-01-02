@@ -7,6 +7,10 @@ import qs.services as S
 
 Item {
     id: root
+    readonly property real tall: 1290
+    property real start: 0             // how far down it opens
+    signal go(real y)
+    Component.onCompleted: { const aim = S.Settings.aim; S.Settings.aim = ""; if (/^(servers|bluetooth)\./.test(aim)) start = 912; }
     property date now: new Date()
     Timer { interval: 30000; running: true; repeat: true; onTriggered: root.now = new Date() }
     readonly property int minute: now.getHours() * 60 + now.getMinutes()
@@ -108,5 +112,41 @@ Item {
             }
         }
         Small { topPadding: 14; text: "Press Enter to look up another town or city" }
+    }
+
+    // ---- Servers, and batteries of Bluetooth devices
+    Title { y: 936; font.pixelSize: 30; text: "Servers and devices" }
+    component Words: Line {
+        id: words
+        Rectangle {
+            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+            width: 317; height: 42; color: Theme.bone; border { width: 3; color: input.activeFocus ? Theme.acid : Theme.bone }
+            TextInput {
+                id: input
+                anchors { fill: parent; leftMargin: 14; rightMargin: 14 }
+                verticalAlignment: TextInput.AlignVCenter; clip: true; maximumLength: 200; activeFocusOnTab: true; selectByMouse: true
+                font { family: Theme.mono; pixelSize: 16; bold: true } color: Theme.ink; selectionColor: Theme.acid; selectedTextColor: Theme.ink
+                text: Config.value(words.path)
+                function back() { text = Qt.binding(() => Config.value(words.path)); }
+                function keep() { S.Settings.set(words.path, S.Servers.words(text).join(" ")); back(); }
+                onAccepted: { keep(); focus = false; }
+                onActiveFocusChanged: if (!activeFocus && text !== Config.value(words.path)) keep()
+                Keys.onEscapePressed: { back(); focus = false; }
+            }
+        }
+    }
+    Column {
+        y: 990; width: 690
+        Option { path: "servers.local" }
+        Option { path: "servers.docker" }
+        Option { path: "servers.services" }
+        Words { path: "servers.units" }
+    }
+    Column {
+        x: 770; y: 990; width: 690
+        Option { path: "servers.alert" }
+        Option { path: "servers.hide" }
+        Words { path: "servers.ignore" }
+        Option { path: "bluetooth.battery" }
     }
 }

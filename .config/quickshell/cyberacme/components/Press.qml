@@ -33,7 +33,8 @@ Rectangle {
         id: row
         visible: !root.bare
         anchors.centerIn: parent
-        columns: root.stacked ? 1 : 2; spacing: 8
+        // A second column would count even when empty, and push the first off centre.
+        columns: root.stacked || root.icon === "" || root.text === "" ? 1 : 2; spacing: 8
         horizontalItemAlignment: Grid.AlignHCenter; verticalItemAlignment: Grid.AlignVCenter
         Glyph { visible: root.icon !== ""; width: root.stacked ? 22 : 18; height: width; name: root.icon || "close"; color: root.front }
         Label { visible: root.text !== ""; text: root.text; font { bold: true; pixelSize: root.size } color: root.front }

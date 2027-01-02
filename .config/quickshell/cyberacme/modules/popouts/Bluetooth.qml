@@ -28,10 +28,7 @@ Item {
         if (on && controls.length > 0 && !warning) { warning = true; return; }
         warning = false; adapter.enabled = !on;
     }
-    function icon(d) {
-        const i = d.icon;
-        return /mouse/.test(i) ? "mouse" : /keyboard/.test(i) ? "keyboard" : /gaming/.test(i) ? "controller" : /head|audio/.test(i) ? "headphones" : /phone|computer|display/.test(i) ? "monitor" : "bluetooth";
-    }
+    function icon(d) { return S.BluetoothInfo.icon(d); }
 
     Label { x: 22; y: 28; role: "display"; font.pixelSize: 32; text: "Bluetooth" }
     Switch { anchors { right: parent.right; rightMargin: 42 } y: 34; focus: true; on: root.on; enabled: root.adapter !== null; onToggled: root.flip() }

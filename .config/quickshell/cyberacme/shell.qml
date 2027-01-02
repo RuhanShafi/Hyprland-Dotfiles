@@ -129,6 +129,8 @@ ShellRoot {
     IpcHandler { target: "focus"; function toggle(): void { Focus.toggle(); } function reset(): void { Focus.reset(); } function start(minutes: int): void { Focus.start(minutes); } function left(): string { return Focus.text; } }
     // For the lock screen
     IpcHandler { target: "switches"; function state(): string { return JSON.stringify(Switches.list); } function flip(name: string): void { Switches.flip(name); } }
+    // The server you opened last, in the browser
+    IpcHandler { target: "servers"; function open(): bool { return Servers.visitLast(); } function count(): int { return Servers.count; } }
     IpcHandler { target: "awake"; function toggle(): void { Awake.toggle(); } }
     IpcHandler { target: "night"; function toggle(): void { NightLight.toggle(); } }
     IpcHandler { target: "power"; function next(): void { PowerMode.next(); } }

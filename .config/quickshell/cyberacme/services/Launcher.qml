@@ -82,8 +82,8 @@ Singleton {
         .map(e => ({ key: "event:" + e.key, kind: "event", event: e, name: e.title, note: Agenda.short(e.first), more: Agenda.when(e) + (e.place ? ", " + e.place : ""), look: "", symbol: "calendar" }))
     readonly property var planning: { const m = find.match(/^add\s+(\S.*)$/i); return !m || !Agenda.present || !Agenda.place ? [] : [{ key: "add", kind: "add", name: m[1].trim(), note: "New event", more: "Goes to " + Agenda.place.name + ". Say when in plain words, such as fri 3pm", look: "", symbol: "calendar" }]; }
     // The settings menu and its pages, by name.
-    readonly property var pages: text.length < 2 ? [] : [{ page: -1, name: "Settings", words: "settings shell preferences" }].concat(Settings.pages.map((p, i) => ({ page: i, name: p.name + " settings", words: (p.name + " settings " + p.about).toLowerCase() })))
-        .filter(p => words.every(w => p.words.includes(w))).slice(0, 2).map(p => ({ key: "settings:" + p.page, kind: "settings", name: p.name, note: "Shell", more: "Change how the shell looks and works", look: "", symbol: "settings", page: p.page }))
+    readonly property var pages: text.length < 2 ? [] : [{ page: -1, name: "Settings", words: "settings shell preferences" }].concat([{ page: -2, name: "Servers", words: "servers docker containers ports localhost services" }], Settings.pages.map((p, i) => ({ page: i, name: p.name + " settings", words: (p.name + " settings " + p.about).toLowerCase() })))
+        .filter(p => words.every(w => p.words.includes(w))).slice(0, 2).map(p => ({ key: "settings:" + p.page, kind: "settings", name: p.name, note: "Shell", more: p.page === -2 ? "What runs on this computer and in Docker" : "Change how the shell looks and works", look: "", symbol: p.page === -2 ? "server" : "settings", page: p.page }))
     readonly property var totals: text === "" ? [] : groups.map((g, i) => g.name === "Apps" ? apps.length : listOf(i).length)
 
     // Apps, most used first, one of each name.
@@ -232,7 +232,7 @@ Singleton {
         if (k === "command") return [{ text: "Run in terminal", run: () => perform(thing.name, true) }, { text: "Run hidden", run: () => perform(thing.name, false) }];
         if (k === "event") return [{ text: "Show the day", run: () => Agenda.show(thing.event.first) }].concat(thing.event.video ? [{ text: "Join call", run: () => Agenda.join(thing.event) }] : [], [{ text: "Copy", run: () => Agenda.copy(thing.event) }]);
         if (k === "add") return [{ text: "Add", run: () => Agenda.add(thing.name, false) }];
-        if (k === "settings") return [{ text: "Open", run: () => Settings.show(thing.page) }];
+        if (k === "settings") return [{ text: "Open", run: () => { if (thing.page === -2) Qt.callLater(Popouts.openFrom, "servers"); else Settings.show(thing.page); } }];
         if (k === "sum") return [{ text: "Copy", run: () => start(["wl-copy", "--", thing.name]) }];
         return [{ text: "Search the web", run: () => start(["sh", "-c", 'command -v firefox >/dev/null && exec firefox --search "$1"; exec xdg-open "https://duckduckgo.com/?q=$2"', "sh", find.trim(), encodeURIComponent(find.trim())]) }];
     }
